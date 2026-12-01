@@ -30,6 +30,7 @@ public class NewTripPlannerTests : PageTest
             Assert.Ignore("These tests need the fake planner model.");
         }
 
+        await TestBrowser.ClearNewTripChatAsync(Page.APIRequest);
         await Page.GotoAsync("/");
         await Expect(Page.GetByTestId("app-bar")).ToBeVisibleAsync();
     }
