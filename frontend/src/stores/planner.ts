@@ -1,4 +1,4 @@
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { defineStore } from 'pinia'
 import {
   applyPlan,
@@ -6,11 +6,24 @@ import {
   sendNewTripPlannerMessage,
   sendPlannerMessage,
 } from '@/api/planner'
-import type { PlanChange, PlannerMessage, PlannerPage, PlanTrip } from '@/types/planner'
+import {
+  MAX_PLANNER_HISTORY,
+  type PlanChange,
+  type PlannerMessage,
+  type PlannerPage,
+  type PlanTrip,
+} from '@/types/planner'
 import { errorMessage } from '@/utils/errors'
+import { currentLocale, t } from '@/i18n'
 import { changesLabel } from '@/utils/planner'
+import { recentHistory, saveConversation, savedConversation } from '@/utils/plannerHistory'
 
 const NEW_TRIP_SCOPE = 'new-trip'
+
+interface Proposal {
+  trip: PlanTrip | null
+  changes: PlanChange[]
+}
 
 export interface ApplyResult {
   applied: boolean
@@ -32,6 +45,14 @@ export const usePlannerStore = defineStore('planner', () => {
   const isNewTrip = computed(() => scope.value === NEW_TRIP_SCOPE)
   const hasProposal = computed(() => changes.value.length > 0 || trip.value !== null)
 
+  const proposals = new Map<string, Proposal>()
+
+  watch([scope, messages], ([current, value]) => {
+    if (current) {
+      saveConversation(current, value)
+    }
+  })
+
   function open(id: string | null): void {
     const next = id ?? NEW_TRIP_SCOPE
 
@@ -39,16 +60,27 @@ export const usePlannerStore = defineStore('planner', () => {
       return
     }
 
+    if (scope.value) {
+      proposals.set(scope.value, { trip: trip.value, changes: changes.value })
+    }
+
+    const proposal = proposals.get(next)
     scope.value = next
-    startOver()
+    messages.value = savedConversation(next)
+    trip.value = proposal?.trip ?? null
+    changes.value = proposal?.changes ?? []
+    error.value = null
   }
 
-  function ask(message: string, history: PlannerMessage[]) {
+  function ask(message: string, conversation: PlannerMessage[]) {
+    const history = recentHistory(conversation, MAX_PLANNER_HISTORY)
+
     if (tripId.value) {
       return sendPlannerMessage(tripId.value, {
         message,
         history,
         page: page.value,
+        locale: currentLocale(),
         changes: changes.value,
       })
     }
@@ -57,6 +89,7 @@ export const usePlannerStore = defineStore('planner', () => {
       message,
       history,
       page: page.value,
+      locale: currentLocale(),
       trip: trip.value,
       changes: changes.value,
     })
@@ -102,7 +135,7 @@ export const usePlannerStore = defineStore('planner', () => {
     try {
       if (tripId.value) {
         await applyPlan(tripId.value, changes.value)
-        say(`Applied ${changesLabel(changes.value.length)} to your trip.`)
+        say(t('planner.applied', { changes: changesLabel(changes.value.length) }))
         changes.value = []
         appliedCount.value++
         return { applied: true, createdTripId: null }
@@ -113,7 +146,12 @@ export const usePlannerStore = defineStore('planner', () => {
       }
 
       const created = await createPlannedTrip(trip.value, changes.value)
-      startOver()
+      saveConversation(NEW_TRIP_SCOPE, [])
+      proposals.delete(NEW_TRIP_SCOPE)
+      scope.value = created.id
+      trip.value = null
+      changes.value = []
+      say(t('planner.created', { name: created.name }))
       return { applied: true, createdTripId: created.id }
     } catch (e) {
       error.value = errorMessage(e)

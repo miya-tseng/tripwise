@@ -48,7 +48,6 @@ async function apply() {
   const result = await planner.apply()
 
   if (result.createdTripId) {
-    open.value = false
     router?.push({ name: 'trip-schedule', params: { id: result.createdTripId } })
   }
 }

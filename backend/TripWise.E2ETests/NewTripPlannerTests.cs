@@ -17,7 +17,7 @@ public class NewTripPlannerTests : PageTest
     [SetUp]
     public async Task OpenHomePage()
     {
-        await DevToolsOverlay.HideAsync(Context);
+        await TestBrowser.PrepareAsync(Context);
 
         var response = await Page.APIRequest.PostAsync("/api/planner/messages", new()
         {
@@ -74,6 +74,8 @@ public class NewTripPlannerTests : PageTest
         await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Kyoto" })).ToBeVisibleAsync();
         await Expect(Page.GetByTestId("schedule-day").First.GetByTestId("activity-name"))
             .ToHaveTextAsync(["Fushimi Inari Taisha", "Kiyomizu-dera"]);
+        await Expect(Planner().GetByTestId("planner-message").First).ToHaveTextAsync("2031-03-10 去京都玩 2 天，幫我排行程");
+        await Expect(Planner().GetByTestId("planner-message").Last).ToHaveTextAsync("Created \"Kyoto\". Ask me to change anything in it.");
     }
 
     [Test]

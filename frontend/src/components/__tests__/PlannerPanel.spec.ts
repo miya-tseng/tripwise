@@ -81,6 +81,30 @@ describe('PlannerPanel', () => {
     expect((input.element as HTMLTextAreaElement).value).toBe('')
   })
 
+  it('puts the message back when sending fails', async () => {
+    const panel = mountPanel()
+    const input = panel.find('textarea')
+
+    await input.setValue('Plan day 1')
+    await input.trigger('keydown', { key: 'Enter' })
+    await panel.setProps({ sending: true })
+    await panel.setProps({ sending: false, error: 'You are sending messages too fast.' })
+
+    expect((input.element as HTMLTextAreaElement).value).toBe('Plan day 1')
+  })
+
+  it('keeps the input empty after a successful send', async () => {
+    const panel = mountPanel()
+    const input = panel.find('textarea')
+
+    await input.setValue('Plan day 1')
+    await input.trigger('keydown', { key: 'Enter' })
+    await panel.setProps({ sending: true })
+    await panel.setProps({ sending: false })
+
+    expect((input.element as HTMLTextAreaElement).value).toBe('')
+  })
+
   it('keeps Shift+Enter for a new line', async () => {
     const panel = mountPanel()
     const input = panel.find('textarea')

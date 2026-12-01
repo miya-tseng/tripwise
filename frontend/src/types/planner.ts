@@ -38,6 +38,7 @@ export interface PlanRequest {
   message: string
   history: PlannerMessage[]
   page?: PlannerPage
+  locale?: string
   trip?: PlanTrip | null
   changes: PlanChange[]
 }
@@ -49,3 +50,4 @@ export interface PlanReply {
 }
 
 export const MAX_PLANNER_MESSAGE_LENGTH = 2000
+export const MAX_PLANNER_HISTORY = 30

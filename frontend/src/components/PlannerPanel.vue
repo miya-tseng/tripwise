@@ -7,6 +7,7 @@ import {
   type PlanTrip,
 } from '@/types/planner'
 import { changesLabel, planChangeView, planTripSummary, sortedChanges } from '@/utils/planner'
+import { I18nT, useI18n } from 'vue-i18n'
 
 const props = withDefaults(
   defineProps<{
@@ -37,25 +38,21 @@ const emit = defineEmits<{
   dismissError: []
 }>()
 
-const TRIP_EXAMPLES = [
-  'Fill my empty days with food and museums',
-  'Plan a relaxed day 1 with no early start',
-  'Add a famous sight near my hotel on day 2',
-]
+const EXAMPLE_INDEXES = [0, 1, 2]
 
-const NEW_TRIP_EXAMPLES = [
-  '4 days in Kyoto in December, love temples and food',
-  'Plan 3 days in Tokyo next month',
-  '12 月想去京都玩 4 天，喜歡寺廟和美食',
-]
+const { t } = useI18n()
 
 const titleId = useId()
 const draft = ref('')
+const lastSent = ref('')
 const thread = ref<HTMLElement | null>(null)
 const input = ref<HTMLTextAreaElement | null>(null)
 
 const isNewTrip = computed(() => props.tripStart === null)
-const examples = computed(() => (isNewTrip.value ? NEW_TRIP_EXAMPLES : TRIP_EXAMPLES))
+const examples = computed(() => {
+  const group = isNewTrip.value ? 'newTrip' : 'trip'
+  return EXAMPLE_INDEXES.map((index) => t(`planner.examples.${group}.${index}`))
+})
 const start = computed(() => props.tripStart ?? props.proposedTrip?.startDate ?? '')
 const ordered = computed(() =>
   sortedChanges(props.changes).map((change) => ({
@@ -66,10 +63,12 @@ const ordered = computed(() =>
 const hasProposal = computed(() => ordered.value.length > 0 || props.proposedTrip !== null)
 const applyLabel = computed(() => {
   if (props.applying) {
-    return isNewTrip.value ? 'Creating...' : 'Applying...'
+    return isNewTrip.value ? t('planner.creating') : t('planner.applying')
   }
 
-  return isNewTrip.value ? 'Create trip' : `Apply ${changesLabel(ordered.value.length)}`
+  return isNewTrip.value
+    ? t('planner.createTrip')
+    : t('planner.applyChanges', { changes: changesLabel(ordered.value.length) })
 })
 const canSend = computed(() => draft.value.trim() !== '' && !props.sending)
 
@@ -97,9 +96,19 @@ function submit() {
     return
   }
 
-  emit('send', draft.value.trim())
+  lastSent.value = draft.value.trim()
+  emit('send', lastSent.value)
   draft.value = ''
 }
+
+watch(
+  () => props.sending,
+  (sending, wasSending) => {
+    if (wasSending && !sending && props.error && draft.value === '') {
+      draft.value = lastSent.value
+    }
+  },
+)
 
 function onKeydown(event: KeyboardEvent) {
   if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
@@ -134,8 +143,8 @@ function useExample(example: string) {
     >
       <header class="planner-header">
         <div>
-          <span class="eyebrow">AI planner</span>
-          <h2 :id="titleId" class="section-title">✨ Plan with AI</h2>
+          <span class="eyebrow">{{ t('planner.eyebrow') }}</span>
+          <h2 :id="titleId" class="section-title">{{ t('planner.title') }}</h2>
         </div>
         <div class="header-actions">
           <button
@@ -146,12 +155,12 @@ function useExample(example: string) {
             :disabled="sending || applying"
             @click="emit('startOver')"
           >
-            Start over
+            {{ t('planner.startOver') }}
           </button>
           <button
             type="button"
             class="btn btn-ghost btn-small"
-            aria-label="Close"
+            :aria-label="t('planner.close')"
             data-testid="close-planner"
             @click="emit('close')"
           >
@@ -162,16 +171,16 @@ function useExample(example: string) {
 
       <div ref="thread" class="thread" data-testid="planner-thread">
         <div v-if="messages.length === 0" class="intro" data-testid="planner-intro">
-          <p v-if="isNewTrip">
-            Tell me where and when you want to go and what you like. I will create the trip and plan
-            every day. Nothing is saved until you press <strong>Create trip</strong>. Ask in any
-            language and I will answer in it.
-          </p>
-          <p v-else>
-            Tell me what kind of trip you want. I will suggest real places and times, and nothing
-            changes until you press <strong>Apply</strong>. Ask in any language and I will answer in
-            it.
-          </p>
+          <I18nT v-if="isNewTrip" keypath="planner.intro.newTrip" tag="p" scope="global">
+            <template #action>
+              <strong>{{ t('planner.createTrip') }}</strong>
+            </template>
+          </I18nT>
+          <I18nT v-else keypath="planner.intro.trip" tag="p" scope="global">
+            <template #action>
+              <strong>{{ t('planner.apply') }}</strong>
+            </template>
+          </I18nT>
           <div class="examples">
             <button
               v-for="example in examples"
@@ -199,13 +208,13 @@ function useExample(example: string) {
 
         <p v-if="sending" class="bubble from-planner thinking" data-testid="planner-thinking">
           <span class="dot" /><span class="dot" /><span class="dot" />
-          <span class="visually-hidden">Planning…</span>
+          <span class="visually-hidden">{{ t('planner.thinking') }}</span>
         </p>
 
         <section
           v-if="hasProposal"
           class="proposal"
-          aria-label="Proposed changes"
+          :aria-label="t('planner.proposal')"
           data-testid="planner-proposal"
         >
           <div v-if="proposedTrip" class="proposed-trip" data-testid="planner-trip">
@@ -216,7 +225,7 @@ function useExample(example: string) {
             </span>
           </div>
           <h3 v-if="ordered.length > 0" class="proposal-title">
-            {{ isNewTrip ? 'Activities' : 'Proposed changes' }}
+            {{ isNewTrip ? t('planner.activities') : t('planner.proposedChanges') }}
             <span class="chip">{{ ordered.length }}</span>
           </h3>
           <ul v-if="ordered.length > 0" class="changes">
@@ -246,7 +255,7 @@ function useExample(example: string) {
               :disabled="applying"
               @click="emit('discard')"
             >
-              Discard
+              {{ t('planner.discard') }}
             </button>
             <button
               type="button"
@@ -266,7 +275,7 @@ function useExample(example: string) {
         <button
           type="button"
           class="alert-close"
-          aria-label="Dismiss"
+          :aria-label="t('planner.dismiss')"
           data-testid="dismiss-planner-error"
           @click="emit('dismissError')"
         >
@@ -283,11 +292,9 @@ function useExample(example: string) {
           rows="2"
           :maxlength="MAX_PLANNER_MESSAGE_LENGTH"
           :placeholder="
-            isNewTrip
-              ? 'e.g. 4 days in Kyoto in December, love food and temples'
-              : 'e.g. make day 2 relaxed and add a ramen place'
+            isNewTrip ? t('planner.placeholder.newTrip') : t('planner.placeholder.trip')
           "
-          aria-label="Message the AI planner"
+          :aria-label="t('planner.messageLabel')"
           @keydown="onKeydown"
         />
         <button
@@ -295,7 +302,7 @@ function useExample(example: string) {
           class="btn btn-primary send"
           data-testid="planner-send"
           :disabled="!canSend"
-          aria-label="Send"
+          :aria-label="t('planner.send')"
         >
           ↑
         </button>

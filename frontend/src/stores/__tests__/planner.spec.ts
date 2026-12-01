@@ -7,6 +7,7 @@ import {
   sendPlannerMessage,
 } from '@/api/planner'
 import { ApiError } from '@/api/http'
+import { createMemoryStorage } from '@/test/memoryStorage'
 import type { PlanChange, PlanReply, PlanTrip } from '@/types/planner'
 import type { Trip } from '@/types/trip'
 import { usePlannerStore } from '../planner'
@@ -47,6 +48,66 @@ describe('planner store', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     vi.resetAllMocks()
+    vi.stubGlobal('localStorage', createMemoryStorage())
+  })
+
+  describe('keeping conversations', () => {
+    it('keeps a conversation and proposal for each trip', async () => {
+      vi.mocked(sendPlannerMessage).mockResolvedValue(reply('Added.', [sensoJi]))
+      const store = usePlannerStore()
+      store.open('tokyo')
+      await store.send('Add Senso-ji')
+
+      store.open('kyoto')
+      expect(store.messages).toEqual([])
+      expect(store.changes).toEqual([])
+
+      store.open('tokyo')
+      expect(store.messages.map((message) => message.text)).toEqual(['Add Senso-ji', 'Added.'])
+      expect(store.changes).toEqual([sensoJi])
+    })
+
+    it('still has the conversation after reloading the page', async () => {
+      vi.mocked(sendPlannerMessage).mockResolvedValue(reply('Added.'))
+      const store = usePlannerStore()
+      store.open('tokyo')
+      await store.send('Add Senso-ji')
+
+      setActivePinia(createPinia())
+      const reloaded = usePlannerStore()
+      reloaded.open('tokyo')
+
+      expect(reloaded.messages.map((message) => message.text)).toEqual(['Add Senso-ji', 'Added.'])
+    })
+
+    it('forgets the conversation when starting over', async () => {
+      vi.mocked(sendPlannerMessage).mockResolvedValue(reply('Added.'))
+      const store = usePlannerStore()
+      store.open('tokyo')
+      await store.send('Add Senso-ji')
+
+      store.startOver()
+      await Promise.resolve()
+      setActivePinia(createPinia())
+      const reloaded = usePlannerStore()
+      reloaded.open('tokyo')
+
+      expect(reloaded.messages).toEqual([])
+    })
+
+    it('sends only the recent part of a long conversation', async () => {
+      vi.mocked(sendPlannerMessage).mockResolvedValue(reply('ok'))
+      const store = usePlannerStore()
+      store.open('tokyo')
+
+      for (let index = 0; index < 20; index++) {
+        await store.send(`message ${index}`)
+      }
+
+      const history = vi.mocked(sendPlannerMessage).mock.lastCall![1].history
+      expect(history).toHaveLength(30)
+      expect(history[0]).toEqual({ role: 'User', text: 'message 4' })
+    })
   })
 
   describe('for a trip', () => {
@@ -63,12 +124,14 @@ describe('planner store', () => {
       expect(sendPlannerMessage).toHaveBeenNthCalledWith(1, 'tokyo-id', {
         message: 'A temple',
         page: 'Home',
+        locale: 'en',
         history: [],
         changes: [],
       })
       expect(sendPlannerMessage).toHaveBeenNthCalledWith(2, 'tokyo-id', {
         message: 'Thanks',
         page: 'Home',
+        locale: 'en',
         history: [
           { role: 'User', text: 'A temple' },
           { role: 'Assistant', text: '加了一間寺廟。' },
@@ -186,6 +249,7 @@ describe('planner store', () => {
       expect(sendNewTripPlannerMessage).toHaveBeenNthCalledWith(1, {
         message: '12 月去京都三天',
         page: 'Home',
+        locale: 'en',
         history: [],
         trip: null,
         changes: [],
@@ -195,19 +259,26 @@ describe('planner store', () => {
       expect(store.hasProposal).toBe(true)
     })
 
-    it('creates the trip and starts a fresh chat', async () => {
+    it('creates the trip and keeps the chat going on it', async () => {
       vi.mocked(sendNewTripPlannerMessage).mockResolvedValue(reply('好了。', [sensoJi], kyoto))
-      vi.mocked(createPlannedTrip).mockResolvedValue({ id: 'kyoto-id' } as Trip)
+      vi.mocked(createPlannedTrip).mockResolvedValue({ id: 'kyoto-id', name: 'Kyoto' } as Trip)
       const store = usePlannerStore()
       store.open(null)
       await store.send('京都')
 
       const result = await store.apply()
+      store.open('kyoto-id')
 
       expect(createPlannedTrip).toHaveBeenCalledWith(kyoto, [sensoJi])
       expect(result).toEqual({ applied: true, createdTripId: 'kyoto-id' })
-      expect(store.messages).toEqual([])
+      expect(store.tripId).toBe('kyoto-id')
+      expect(store.messages.map((message) => message.text)).toEqual([
+        '京都',
+        '好了。',
+        'Created "Kyoto". Ask me to change anything in it.',
+      ])
       expect(store.trip).toBeNull()
+      expect(store.changes).toEqual([])
     })
 
     it('does nothing to apply without a proposed trip', async () => {
