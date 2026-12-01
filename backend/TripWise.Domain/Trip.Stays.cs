@@ -35,7 +35,7 @@ public partial class Trip
     {
         if (details.CheckIn < Period.Start || details.CheckOut > LastCheckOut)
         {
-            throw new DomainException("Stay dates must be within the trip dates.");
+            throw new DomainException("Stay dates must be within the trip dates.", ErrorCodes.StayOutsideTrip);
         }
 
         var conflictingStay = _stays.FirstOrDefault(stay =>

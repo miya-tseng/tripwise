@@ -40,6 +40,8 @@ Feature: Currency
     When I add an activity "Senso-ji" on 2021-05-01 from 10:00 to 11:00 costing 10 XYZ
     Then the response status is 400
     And the error detail is "Currency XYZ is not supported."
+    And the error code is "unsupportedCurrency"
+    And the error argument "currency" is "XYZ"
 
   Scenario: Invalid currency code
     When I add an activity "Senso-ji" on 2021-05-01 from 10:00 to 11:00 costing 10 JP

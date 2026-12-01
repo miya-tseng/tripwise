@@ -51,7 +51,7 @@ public class Stay
     {
         if (!Enum.IsDefined(bookingStatus))
         {
-            throw new DomainException("Unknown booking status.");
+            throw new DomainException("Unknown booking status.", ErrorCodes.UnknownBookingStatus);
         }
 
         BookingStatus = bookingStatus;

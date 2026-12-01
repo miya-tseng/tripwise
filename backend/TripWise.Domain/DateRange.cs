@@ -9,7 +9,7 @@ public sealed record DateRange
     {
         if (start > end)
         {
-            throw new DomainException("End date must be on or after start date.");
+            throw new DomainException("End date must be on or after start date.", ErrorCodes.InvalidDateRange);
         }
 
         Start = start;

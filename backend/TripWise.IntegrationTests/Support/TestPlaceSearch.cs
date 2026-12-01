@@ -1,4 +1,3 @@
-using TripWise.Application;
 using TripWise.Application.Places;
 using TripWise.Domain;
 using TripWise.Infrastructure.Places;
@@ -61,7 +60,7 @@ public class TestPlaceSearch : IPlaceSearch
     {
         if (!Available)
         {
-            throw new ExternalServiceUnavailableException("Place search is unavailable right now. Please try again later.");
+            throw new PlaceSearchUnavailableException();
         }
     }
 }

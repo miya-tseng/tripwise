@@ -20,15 +20,18 @@ Feature: Activities
   Scenario: Add an activity to an unknown trip
     When I add an activity "Senso-ji" on 2021-05-01 from 10:00 to 11:00 to an unknown trip
     Then the response status is 404
+    And the error code is "tripNotFound"
 
   Scenario: Add an activity without times
     When I add an activity "Senso-ji" on 2021-05-01 without times
     Then the response status is 400
+    And the error code is "validationFailed"
 
   Scenario: Add an activity outside the trip dates
     When I add an activity "Senso-ji" on 2021-05-04 from 10:00 to 11:00
     Then the response status is 400
     And the error detail is "Activity date must be within the trip dates."
+    And the error code is "activityOutsideTrip"
 
   Scenario: Add an activity that ends before it starts
     When I add an activity "Senso-ji" on 2021-05-01 from 11:00 to 10:00
@@ -40,6 +43,11 @@ Feature: Activities
     When I add an activity "Ueno Park" on 2021-05-01 from 10:30 to 11:30
     Then the response status is 409
     And the error detail is "(10:00-11:00) on 2021-05-01."
+    And the error code is "activityOverlap"
+    And the error argument "name" is "Senso-ji"
+    And the error argument "start" is "10:00"
+    And the error argument "end" is "11:00"
+    And the error argument "date" is "2021-05-01"
     And the schedule on 2021-05-01 is "Senso-ji"
 
   Scenario: Add a back-to-back activity

@@ -83,12 +83,15 @@ public class Activity
 
         if (string.IsNullOrEmpty(trimmedName))
         {
-            throw new DomainException("Activity name is required.");
+            throw new DomainException("Activity name is required.", ErrorCodes.ActivityNameRequired);
         }
 
         if (trimmedName.Length > MaxNameLength)
         {
-            throw new DomainException($"Activity name cannot exceed {MaxNameLength} characters.");
+            throw new DomainException(
+                $"Activity name cannot exceed {MaxNameLength} characters.",
+                ErrorCodes.ActivityNameTooLong,
+                new Dictionary<string, object> { ["maxLength"] = MaxNameLength });
         }
 
         return trimmedName;

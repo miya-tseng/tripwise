@@ -23,7 +23,7 @@ public class SuggestionService(
         var activity = trip.Activities.FirstOrDefault(item => item.Id == activityId)
             ?? throw new ActivityNotFoundException(activityId);
         var anchor = activity.Place
-            ?? throw new DomainException("Suggestions need an activity with a place.");
+            ?? throw new DomainException("Suggestions need an activity with a place.", ErrorCodes.SuggestionsNeedPlace);
 
         var plannedThatDay = trip.Activities
             .Where(item => item.Date == activity.Date && item.Id != activity.Id)

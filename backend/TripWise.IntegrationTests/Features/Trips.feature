@@ -84,6 +84,8 @@ Feature: Trips
     When I update the trip to "Osaka" from 2021-05-01 to 2021-05-02
     Then the response status is 409
     And the error detail is "1 activity falls outside the new dates. Move or delete it first."
+    And the error code is "tripDatesConflict"
+    And the error argument "count" is "1"
     And the stored trip is "Tokyo" from 2021-05-01 to 2021-05-03
     And the schedule on 2021-05-03 is "Tokyo Tower"
 

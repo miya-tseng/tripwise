@@ -8,7 +8,7 @@ public class DomainExceptionHandler(IProblemDetailsService problemDetailsService
 {
     public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
-        if (exception is not DomainException)
+        if (exception is not DomainException domainException)
         {
             return false;
         }
@@ -37,6 +37,11 @@ public class DomainExceptionHandler(IProblemDetailsService problemDetailsService
                 Title = title,
                 Detail = exception.Message,
                 Status = status,
+                Extensions =
+                {
+                    ["code"] = domainException.Code,
+                    ["arguments"] = domainException.Arguments,
+                },
             },
         });
     }

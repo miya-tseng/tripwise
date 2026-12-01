@@ -46,7 +46,7 @@ public partial class Trip
 
         if (itemIds.Count != items.Count || itemIds.Distinct().Count() != items.Count || items.Any(item => !itemIds.Contains(item.Id)))
         {
-            throw new DomainException("The new order must list every item of the section once.");
+            throw new DomainException("The new order must list every item of the section once.", ErrorCodes.InvalidChecklistOrder);
         }
 
         for (var index = 0; index < itemIds.Count; index++)

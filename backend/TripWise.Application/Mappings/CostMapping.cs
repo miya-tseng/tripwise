@@ -17,7 +17,10 @@ internal static class CostMapping
 
         if (rates is not null && !rates.Supports(cost.Currency))
         {
-            throw new DomainException($"Currency {cost.Currency} is not supported.");
+            throw new DomainException(
+                $"Currency {cost.Currency} is not supported.",
+                ErrorCodes.UnsupportedCurrency,
+                new Dictionary<string, object> { ["currency"] = cost.Currency });
         }
 
         return cost;

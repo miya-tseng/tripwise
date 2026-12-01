@@ -10,7 +10,7 @@ builder.Services
     .AddControllers()
     .AddJsonOptions(options => ApiJsonOptions.Configure(options.JsonSerializerOptions));
 builder.Services.AddOpenApi();
-builder.Services.AddProblemDetails();
+builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = ErrorCodeProblemDetails.AddFallbackCode);
 builder.Services.AddExceptionHandler<DomainExceptionHandler>();
 builder.Services.AddExceptionHandler<ExternalServiceExceptionHandler>();
 

@@ -3,7 +3,6 @@ using System.Net.Http.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using TripWise.Application;
 using TripWise.Application.Places;
 using TripWise.Domain;
 
@@ -15,7 +14,6 @@ public class GooglePlaceSearch(
     ILogger<GooglePlaceSearch> logger) : IPlaceSearch
 {
     private const int NearestCandidates = 5;
-    private const string UnavailableMessage = "Place search is unavailable right now. Please try again later.";
     private const string AutocompleteFields = "suggestions.placePrediction.placeId,suggestions.placePrediction.structuredFormat";
     private const string DetailsFields = "id,displayName,formattedAddress,location,googleMapsUri";
     private const string TextSearchFields = "places.id,places.displayName,places.formattedAddress,places.location,places.googleMapsUri";
@@ -261,7 +259,7 @@ public class GooglePlaceSearch(
             if (!response.IsSuccessStatusCode)
             {
                 logger.LogWarning("Google Places returned {StatusCode}", (int)response.StatusCode);
-                throw new ExternalServiceUnavailableException(UnavailableMessage);
+                throw new PlaceSearchUnavailableException();
             }
 
             return await response.Content.ReadFromJsonAsync<T>(cancellationToken);
@@ -274,7 +272,7 @@ public class GooglePlaceSearch(
             }
 
             logger.LogWarning(exception, "Google Places could not be reached");
-            throw new ExternalServiceUnavailableException(UnavailableMessage, exception);
+            throw new PlaceSearchUnavailableException(exception);
         }
     }
 

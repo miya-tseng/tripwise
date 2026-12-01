@@ -60,6 +60,26 @@ describe('trips api', () => {
       await expect(fetchTrips()).rejects.toMatchObject({ status: 502, message: detail })
     })
 
+    it('keeps the error code and arguments of the server', async () => {
+      const detail = 'Search text cannot exceed 100 characters.'
+      fetchMock.mockResolvedValue(
+        jsonResponse({ detail, code: 'searchTextTooLong', arguments: { maxLength: 100 } }, 400),
+      )
+
+      await expect(fetchTrips()).rejects.toMatchObject({
+        status: 400,
+        message: detail,
+        code: 'searchTextTooLong',
+        args: { maxLength: 100 },
+      })
+    })
+
+    it('marks a lost connection with its own code', async () => {
+      fetchMock.mockRejectedValue(new TypeError('Failed to fetch'))
+
+      await expect(fetchTrips()).rejects.toMatchObject({ code: 'connectionFailed' })
+    })
+
     it('gets all trips', async () => {
       fetchMock.mockResolvedValue(jsonResponse([tokyo]))
 

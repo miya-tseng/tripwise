@@ -43,7 +43,7 @@ public class PlannerService(
     {
         if (plan.Changes.Count == 0)
         {
-            throw new DomainException("There are no changes to apply.");
+            throw new DomainException("There are no changes to apply.", ErrorCodes.NoChangesToApply);
         }
 
         ValidateCount(plan.Changes);
@@ -55,7 +55,7 @@ public class PlannerService(
 
     public async Task<TripDto> ApplyNewTripAsync(ApplyNewTripPlanDto plan, CancellationToken cancellationToken = default)
     {
-        var proposed = plan.Trip ?? throw new DomainException("There is no trip to create.");
+        var proposed = plan.Trip ?? throw new DomainException("There is no trip to create.", ErrorCodes.NoTripToCreate);
         ValidateCount(plan.Changes);
 
         var destination = await placeResolver.ResolveAsync(proposed.Destination?.PlaceId, null, null, cancellationToken);
@@ -159,7 +159,7 @@ public class PlannerService(
                     break;
 
                 default:
-                    throw new DomainException("Unknown plan change.");
+                    throw new DomainException("Unknown plan change.", ErrorCodes.UnknownPlanChange);
             }
         }
     }
@@ -168,7 +168,10 @@ public class PlannerService(
     {
         if (changes.Count > PlanDraft.MaxChanges)
         {
-            throw new DomainException($"A plan cannot have more than {PlanDraft.MaxChanges} changes.");
+            throw new DomainException(
+                $"A plan cannot have more than {PlanDraft.MaxChanges} changes.",
+                ErrorCodes.PlanTooManyChanges,
+                new Dictionary<string, object> { ["maxChanges"] = PlanDraft.MaxChanges });
         }
     }
 
@@ -178,22 +181,28 @@ public class PlannerService(
 
         if (message.Length == 0)
         {
-            throw new DomainException("Tell the planner what you would like.");
+            throw new DomainException("Tell the planner what you would like.", ErrorCodes.PlannerMessageRequired);
         }
 
         if (message.Length > MaxMessageLength)
         {
-            throw new DomainException($"A message cannot exceed {MaxMessageLength} characters.");
+            throw new DomainException(
+                $"A message cannot exceed {MaxMessageLength} characters.",
+                ErrorCodes.PlannerMessageTooLong,
+                new Dictionary<string, object> { ["maxLength"] = MaxMessageLength });
         }
 
         if (request.History.Count > MaxHistoryMessages)
         {
-            throw new DomainException($"The conversation cannot have more than {MaxHistoryMessages} messages. Start a new chat.");
+            throw new DomainException(
+                $"The conversation cannot have more than {MaxHistoryMessages} messages. Start a new chat.",
+                ErrorCodes.ConversationTooLong,
+                new Dictionary<string, object> { ["maxMessages"] = MaxHistoryMessages });
         }
 
         if (request.History.Any(item => item.Text.Length > MaxMessageLength * 4))
         {
-            throw new DomainException("A message in the conversation is too long.");
+            throw new DomainException("A message in the conversation is too long.", ErrorCodes.ConversationMessageTooLong);
         }
 
         return message;
@@ -212,5 +221,8 @@ public class PlannerService(
     private static Guid ExistingId(string reference) =>
         Guid.TryParse(reference, out var id)
             ? id
-            : throw new DomainException($"\"{reference}\" is not an activity of this trip.");
+            : throw new DomainException(
+                $"\"{reference}\" is not an activity of this trip.",
+                ErrorCodes.NotATripActivity,
+                new Dictionary<string, object> { ["reference"] = reference });
 }

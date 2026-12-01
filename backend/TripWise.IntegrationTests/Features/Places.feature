@@ -30,12 +30,15 @@ Feature: Places
     When I search places with 101 characters
     Then the response status is 400
     And the error detail is "Search text cannot exceed 100 characters."
+    And the error code is "searchTextTooLong"
+    And the error argument "maxLength" is "100"
 
   Scenario: Place search is unavailable
     Given place search is unavailable
     When I search places for "senso"
     Then the response status is 502
     And the error detail is "Place search is unavailable right now."
+    And the error code is "placeSearchUnavailable"
 
   Scenario: Get place details
     When I get the place "fake-senso-ji"

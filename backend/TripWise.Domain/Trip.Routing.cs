@@ -10,7 +10,7 @@ public partial class Trip
     {
         if (!Period.Contains(date))
         {
-            throw new DomainException("The day must be within the trip dates.");
+            throw new DomainException("The day must be within the trip dates.", ErrorCodes.DayOutsideTrip);
         }
 
         var moved = startTimes
@@ -20,7 +20,10 @@ public partial class Trip
 
                 if (activity.Date != date)
                 {
-                    throw new DomainException($"\"{activity.Name}\" is not on {date:yyyy-MM-dd}.");
+                    throw new DomainException(
+                        $"\"{activity.Name}\" is not on {date:yyyy-MM-dd}.",
+                        ErrorCodes.ActivityNotOnDay,
+                        new Dictionary<string, object> { ["name"] = activity.Name, ["date"] = date.ToString("yyyy-MM-dd") });
                 }
 
                 return (Activity: activity, Slot: activity.TimeSlot.StartingAt(entry.Value));

@@ -8,7 +8,7 @@ public class ExternalServiceExceptionHandler(IProblemDetailsService problemDetai
 {
     public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
-        if (exception is not ExternalServiceUnavailableException)
+        if (exception is not ExternalServiceUnavailableException unavailableException)
         {
             return false;
         }
@@ -28,6 +28,7 @@ public class ExternalServiceExceptionHandler(IProblemDetailsService problemDetai
                 Title = title,
                 Detail = exception.Message,
                 Status = status,
+                Extensions = { ["code"] = unavailableException.Code },
             },
         });
     }

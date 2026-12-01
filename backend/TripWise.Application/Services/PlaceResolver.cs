@@ -24,6 +24,6 @@ public class PlaceResolver(IPlaceSearch placeSearch)
         }
 
         return await placeSearch.GetDetailsAsync(trimmedId, sessionToken, cancellationToken)
-            ?? throw new DomainException("Place not found.");
+            ?? throw new DomainException("Place not found.", ErrorCodes.PlaceNotFound);
     }
 }

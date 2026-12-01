@@ -3,7 +3,6 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
-using TripWise.Application;
 using TripWise.Application.Places;
 using TripWise.Infrastructure.Places;
 
@@ -177,7 +176,7 @@ public class GooglePlaceSearchTests
     {
         _handler.Respond(status, "{}");
 
-        Assert.ThrowsAsync<ExternalServiceUnavailableException>(() => _search.AutocompleteAsync("senso", null, null));
+        Assert.ThrowsAsync<PlaceSearchUnavailableException>(() => _search.AutocompleteAsync("senso", null, null));
     }
 
     [Test]
@@ -185,7 +184,7 @@ public class GooglePlaceSearchTests
     {
         _handler.Throw(new HttpRequestException("connection refused"));
 
-        Assert.ThrowsAsync<ExternalServiceUnavailableException>(() => _search.GetDetailsAsync("id", null));
+        Assert.ThrowsAsync<PlaceSearchUnavailableException>(() => _search.GetDetailsAsync("id", null));
     }
 
     [Test]
@@ -388,7 +387,7 @@ public class GooglePlaceSearchTests
     {
         _handler.Respond(HttpStatusCode.BadRequest, """{ "error": { "status": "INVALID_ARGUMENT" } }""");
 
-        Assert.ThrowsAsync<ExternalServiceUnavailableException>(() =>
+        Assert.ThrowsAsync<PlaceSearchUnavailableException>(() =>
             _search.SearchNearbyAsync(new NearbySearch(new GeoPoint(35.7, 139.8), 2_000, ["restaurant"], [], 20)));
     }
 

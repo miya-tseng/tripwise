@@ -21,12 +21,15 @@ public class PlannerConversationService(ITripRepository repository, IPlannerConv
 
         if (conversation.Messages.Any(message => !Enum.IsDefined(message.Role)))
         {
-            throw new DomainException("A message has an unknown role.");
+            throw new DomainException("A message has an unknown role.", ErrorCodes.UnknownMessageRole);
         }
 
         if (conversation.Messages.Any(message => message.Text.Length > MaxTextLength))
         {
-            throw new DomainException($"A message cannot exceed {MaxTextLength} characters.");
+            throw new DomainException(
+                $"A message cannot exceed {MaxTextLength} characters.",
+                ErrorCodes.PlannerMessageTooLong,
+                new Dictionary<string, object> { ["maxLength"] = MaxTextLength });
         }
 
         await store.SaveAsync(tripId, conversation.Messages.TakeLast(MaxMessages).ToList(), cancellationToken);

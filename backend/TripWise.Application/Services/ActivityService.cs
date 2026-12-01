@@ -73,7 +73,7 @@ public class ActivityService(
 
         var currentPlace = trip.Activities.FirstOrDefault(activity => activity.Id == activityId)?.Place;
         var place = await placeResolver.ResolveAsync(dto.PlaceId, sessionToken: null, currentPlace, cancellationToken)
-            ?? throw new DomainException("Place is required.");
+            ?? throw new DomainException("Place is required.", ErrorCodes.PlaceRequired);
         var activity = trip.ReplaceActivityPlace(activityId, place);
         await repository.UpdateAsync(trip, cancellationToken);
         var rates = await exchangeRateProvider.GetLatestAsync(cancellationToken);

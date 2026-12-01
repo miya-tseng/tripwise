@@ -29,6 +29,7 @@ export const i18n = createI18n<[typeof en], Locale, false>({
 })
 
 export const t = i18n.global.t
+export const te = i18n.global.te
 
 export function currentLocale(): Locale {
   return i18n.global.locale.value

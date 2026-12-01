@@ -66,7 +66,7 @@ public partial class Trip
 
         if (!Period.Contains(date))
         {
-            throw new DomainException("Activity date must be within the trip dates.");
+            throw new DomainException("Activity date must be within the trip dates.", ErrorCodes.ActivityOutsideTrip);
         }
 
         var conflictingActivity = _activities.FirstOrDefault(activity =>

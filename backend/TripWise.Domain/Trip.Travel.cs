@@ -8,7 +8,7 @@ public partial class Trip
     {
         if (mode is { } value && !Enum.IsDefined(value))
         {
-            throw new DomainException("Unknown travel mode.");
+            throw new DomainException("Unknown travel mode.", ErrorCodes.UnknownTravelMode);
         }
 
         var activity = FindActivity(activityId);

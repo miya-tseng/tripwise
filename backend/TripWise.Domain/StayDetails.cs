@@ -28,7 +28,7 @@ public sealed record StayDetails
 
         if (string.IsNullOrEmpty(trimmedName))
         {
-            throw new DomainException("Stay name is required.");
+            throw new DomainException("Stay name is required.", ErrorCodes.StayNameRequired);
         }
 
         if (trimmedName.Length > Stay.MaxNameLength)
@@ -38,19 +38,22 @@ public sealed record StayDetails
 
         if (checkOut <= checkIn)
         {
-            throw new DomainException("Check-out must be after check-in.");
+            throw new DomainException("Check-out must be after check-in.", ErrorCodes.InvalidStayDates);
         }
 
         if (!Enum.IsDefined(bookingStatus))
         {
-            throw new DomainException("Unknown booking status.");
+            throw new DomainException("Unknown booking status.", ErrorCodes.UnknownBookingStatus);
         }
 
         var trimmedCode = confirmationCode?.Trim() ?? string.Empty;
 
         if (trimmedCode.Length > ActivityDetails.MaxConfirmationCodeLength)
         {
-            throw new DomainException($"Confirmation code cannot exceed {ActivityDetails.MaxConfirmationCodeLength} characters.");
+            throw new DomainException(
+                $"Confirmation code cannot exceed {ActivityDetails.MaxConfirmationCodeLength} characters.",
+                ErrorCodes.ConfirmationCodeTooLong,
+                new Dictionary<string, object> { ["maxLength"] = ActivityDetails.MaxConfirmationCodeLength });
         }
 
         Name = trimmedName;

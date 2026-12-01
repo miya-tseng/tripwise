@@ -59,7 +59,7 @@ public partial class Trip
 
         if (_stays.Any(stay => stay.CheckIn < period.Start || stay.CheckOut > period.End.AddDays(1)))
         {
-            throw new DomainException("A stay falls outside the new dates. Change or delete it first.");
+            throw new DomainException("A stay falls outside the new dates. Change or delete it first.", ErrorCodes.StayOutsideNewDates);
         }
 
         Period = period;
@@ -71,12 +71,15 @@ public partial class Trip
 
         if (string.IsNullOrEmpty(trimmedName))
         {
-            throw new DomainException("Trip name is required.");
+            throw new DomainException("Trip name is required.", ErrorCodes.TripNameRequired);
         }
 
         if (trimmedName.Length > MaxNameLength)
         {
-            throw new DomainException($"Trip name cannot exceed {MaxNameLength} characters.");
+            throw new DomainException(
+                $"Trip name cannot exceed {MaxNameLength} characters.",
+                ErrorCodes.TripNameTooLong,
+                new Dictionary<string, object> { ["maxLength"] = MaxNameLength });
         }
 
         return trimmedName;
@@ -88,7 +91,10 @@ public partial class Trip
 
         if (period.Days > MaxDays)
         {
-            throw new DomainException($"A trip cannot be longer than {MaxDays} days.");
+            throw new DomainException(
+                $"A trip cannot be longer than {MaxDays} days.",
+                ErrorCodes.TripTooLong,
+                new Dictionary<string, object> { ["maxDays"] = MaxDays });
         }
 
         return period;

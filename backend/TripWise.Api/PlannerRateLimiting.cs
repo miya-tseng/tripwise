@@ -1,6 +1,7 @@
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Mvc;
 using TripWise.Application.Planning;
+using TripWise.Domain;
 
 namespace TripWise.Api;
 
@@ -37,6 +38,7 @@ public static class PlannerRateLimiting
                         Title = "Too many requests",
                         Detail = "You are sending messages too fast. Please wait a minute and try again.",
                         Status = StatusCodes.Status429TooManyRequests,
+                        Extensions = { ["code"] = ErrorCodes.TooManyRequests },
                     },
                     options: null,
                     contentType: "application/problem+json",

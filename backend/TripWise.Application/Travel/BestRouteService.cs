@@ -17,7 +17,7 @@ public class BestRouteService(ITripRepository repository, IRouteProvider routes)
 
         if (!trip.Period.Contains(date))
         {
-            throw new DomainException("The day must be within the trip dates.");
+            throw new DomainException("The day must be within the trip dates.", ErrorCodes.DayOutsideTrip);
         }
 
         var day = trip.Activities.Where(activity => activity.Date == date).OrderBy(activity => activity.TimeSlot.Start).ToList();

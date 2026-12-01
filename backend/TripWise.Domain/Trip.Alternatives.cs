@@ -10,7 +10,10 @@ public partial class Trip
 
         if (activity.Place is not null)
         {
-            throw new DomainException($"\"{activity.Name}\" already has a place.");
+            throw new DomainException(
+                $"\"{activity.Name}\" already has a place.",
+                ErrorCodes.ActivityAlreadyHasPlace,
+                new Dictionary<string, object> { ["name"] = activity.Name });
         }
 
         activity.LinkPlace(place);

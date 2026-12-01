@@ -72,6 +72,7 @@ Feature: Plan with AI
     Given the planner is unavailable
     When I ask the planner "Add Senso-ji"
     Then the response status is 502
+    And the error code is "plannerUnavailable"
 
   Scenario: Planning an unknown trip
     When I ask the planner about an unknown trip
@@ -97,12 +98,14 @@ Feature: Plan with AI
     When I ask the planner "Hi" 11 times
     Then the response status is 429
     And the error detail is "You are sending messages too fast. Please wait a minute and try again."
+    And the error code is "tooManyRequests"
 
   Scenario: The planner stops for the day when the daily limit is reached
     Given the planner can make 0 more model calls today
     When I ask the planner "Add Senso-ji on day 1"
     Then the response status is 429
     And the error detail is "The AI planner has reached today's limit. Please try again tomorrow."
+    And the error code is "plannerLimitReached"
 
   Scenario: The planner returns its draft when the daily limit runs out mid-plan
     Given the planner can make 1 more model calls today

@@ -48,17 +48,20 @@ public class ChecklistItem
 
         if (string.IsNullOrEmpty(trimmed))
         {
-            throw new DomainException("Checklist item text is required.");
+            throw new DomainException("Checklist item text is required.", ErrorCodes.ChecklistItemTextRequired);
         }
 
         if (trimmed.Length > MaxTextLength)
         {
-            throw new DomainException($"Checklist item text cannot exceed {MaxTextLength} characters.");
+            throw new DomainException(
+                $"Checklist item text cannot exceed {MaxTextLength} characters.",
+                ErrorCodes.ChecklistItemTextTooLong,
+                new Dictionary<string, object> { ["maxLength"] = MaxTextLength });
         }
 
         return trimmed;
     }
 
     private static ChecklistSection ValidSection(ChecklistSection section) =>
-        Enum.IsDefined(section) ? section : throw new DomainException("Unknown checklist section.");
+        Enum.IsDefined(section) ? section : throw new DomainException("Unknown checklist section.", ErrorCodes.UnknownChecklistSection);
 }

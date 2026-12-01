@@ -9,7 +9,7 @@ public sealed record TimeSlot
     {
         if (end <= start)
         {
-            throw new DomainException("End time must be later than start time.");
+            throw new DomainException("End time must be later than start time.", ErrorCodes.InvalidTimeSlot);
         }
 
         Start = start;
@@ -22,7 +22,7 @@ public sealed record TimeSlot
     {
         if (start.ToTimeSpan() + Duration >= TimeSpan.FromDays(1))
         {
-            throw new DomainException("The activity would end after midnight.");
+            throw new DomainException("The activity would end after midnight.", ErrorCodes.ActivityPastMidnight);
         }
 
         return new TimeSlot(start, start.Add(Duration));

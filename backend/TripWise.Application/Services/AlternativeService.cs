@@ -20,7 +20,7 @@ public class AlternativeService(ITripRepository repository, IPlaceSearch placeSe
     {
         if (!Enum.IsDefined(reason))
         {
-            throw new DomainException("Unknown reason.");
+            throw new DomainException("Unknown reason.", ErrorCodes.UnknownAlternativeReason);
         }
 
         var trip = await repository.GetRequiredAsync(tripId, cancellationToken);
@@ -28,7 +28,10 @@ public class AlternativeService(ITripRepository repository, IPlaceSearch placeSe
         var activity = trip.Activities.FirstOrDefault(item => item.Id == activityId)
             ?? throw new ActivityNotFoundException(activityId);
         var (center, originalPlaceId) = await AnchorAsync(activity, trip, cancellationToken)
-            ?? throw new DomainException($"Could not find where \"{activity.Name}\" is. Edit the activity and choose its place.");
+            ?? throw new DomainException(
+                $"Could not find where \"{activity.Name}\" is. Edit the activity and choose its place.",
+                ErrorCodes.ActivityLocationUnknown,
+                new Dictionary<string, object> { ["name"] = activity.Name });
 
         var kinds = AlternativeKinds.For(activity.Details.Category, reason);
         var candidates = await placeSearch.SearchNearbyAsync(

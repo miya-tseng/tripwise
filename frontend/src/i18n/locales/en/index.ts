@@ -8,6 +8,7 @@ import stay from './stay'
 import overview from './overview'
 import checklist from './checklist'
 import planner from './planner'
+import errors from './errors'
 
 export default {
   common,
@@ -20,4 +21,5 @@ export default {
   overview,
   checklist,
   planner,
+  errors,
 }

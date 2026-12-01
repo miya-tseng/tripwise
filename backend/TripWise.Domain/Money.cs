@@ -17,24 +17,30 @@ public sealed partial record Money
     {
         if (amount < 0)
         {
-            throw new DomainException("Amount cannot be negative.");
+            throw new DomainException("Amount cannot be negative.", ErrorCodes.AmountNegative);
         }
 
         if (amount > MaxAmount)
         {
-            throw new DomainException($"Amount cannot exceed {MaxAmount:N2}.");
+            throw new DomainException(
+                $"Amount cannot exceed {MaxAmount:N2}.",
+                ErrorCodes.AmountTooLarge,
+                new Dictionary<string, object> { ["max"] = MaxAmount.ToString("N2") });
         }
 
         if (decimal.Round(amount, DecimalPlaces) != amount)
         {
-            throw new DomainException($"Amount cannot have more than {DecimalPlaces} decimal places.");
+            throw new DomainException(
+                $"Amount cannot have more than {DecimalPlaces} decimal places.",
+                ErrorCodes.AmountTooManyDecimals,
+                new Dictionary<string, object> { ["decimalPlaces"] = DecimalPlaces });
         }
 
         var normalizedCurrency = currency?.Trim().ToUpperInvariant() ?? string.Empty;
 
         if (!CurrencyCodePattern().IsMatch(normalizedCurrency))
         {
-            throw new DomainException("Currency must be a 3-letter ISO 4217 code.");
+            throw new DomainException("Currency must be a 3-letter ISO 4217 code.", ErrorCodes.InvalidCurrency);
         }
 
         Amount = amount;
@@ -47,7 +53,7 @@ public sealed partial record Money
     {
         if (left.Currency != right.Currency)
         {
-            throw new DomainException("Cannot add amounts in different currencies.");
+            throw new DomainException("Cannot add amounts in different currencies.", ErrorCodes.CurrencyMismatch);
         }
 
         return new Money(left.Amount + right.Amount, left.Currency);

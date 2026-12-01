@@ -37,6 +37,10 @@ Feature: Stays
     When I add a stay "Ryokan" from 2021-05-02 to 2021-05-04 costing 20000 TWD
     Then the response status is 409
     And the error detail is "These nights overlap with \"Hotel Gracery\" (2021-05-01 to 2021-05-03)."
+    And the error code is "stayOverlap"
+    And the error argument "name" is "Hotel Gracery"
+    And the error argument "checkIn" is "2021-05-01"
+    And the error argument "checkOut" is "2021-05-03"
 
   Scenario: Stays must be within the trip
     When I add a stay "Hotel" from 2021-04-30 to 2021-05-02 costing 0 TWD

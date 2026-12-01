@@ -23,18 +23,18 @@ public sealed record ActivityDetails
     {
         if (!Enum.IsDefined(category))
         {
-            throw new DomainException("Unknown activity category.");
+            throw new DomainException("Unknown activity category.", ErrorCodes.UnknownActivityCategory);
         }
 
         if (!Enum.IsDefined(bookingStatus))
         {
-            throw new DomainException("Unknown booking status.");
+            throw new DomainException("Unknown booking status.", ErrorCodes.UnknownBookingStatus);
         }
 
         Category = category;
         BookingStatus = bookingStatus;
-        Notes = Limited(notes, MaxNotesLength, "Notes");
-        ConfirmationCode = Limited(confirmationCode, MaxConfirmationCodeLength, "Confirmation code");
+        Notes = Limited(notes, MaxNotesLength, "Notes", ErrorCodes.NotesTooLong);
+        ConfirmationCode = Limited(confirmationCode, MaxConfirmationCodeLength, "Confirmation code", ErrorCodes.ConfirmationCodeTooLong);
         Link = NormalizeLink(link);
     }
 
@@ -43,13 +43,16 @@ public sealed record ActivityDetails
     public ActivityDetails WithBookingStatus(BookingStatus bookingStatus) =>
         new(Category, bookingStatus, Notes, ConfirmationCode, Link);
 
-    private static string Limited(string? value, int maxLength, string field)
+    private static string Limited(string? value, int maxLength, string field, string tooLongCode)
     {
         var trimmed = value?.Trim() ?? string.Empty;
 
         if (trimmed.Length > maxLength)
         {
-            throw new DomainException($"{field} cannot exceed {maxLength} characters.");
+            throw new DomainException(
+                $"{field} cannot exceed {maxLength} characters.",
+                tooLongCode,
+                new Dictionary<string, object> { ["maxLength"] = maxLength });
         }
 
         return trimmed;
@@ -68,7 +71,7 @@ public sealed record ActivityDetails
             || !Uri.TryCreate(trimmed, UriKind.Absolute, out var uri)
             || uri.Scheme != Uri.UriSchemeHttps)
         {
-            throw new DomainException("Link must be an https URL.");
+            throw new DomainException("Link must be an https URL.", ErrorCodes.InvalidLink);
         }
 
         return trimmed;

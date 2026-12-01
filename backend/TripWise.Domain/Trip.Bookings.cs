@@ -22,7 +22,7 @@ public partial class Trip
     {
         if (status == BookingStatus.NotNeeded)
         {
-            throw new DomainException("This item does not need booking.");
+            throw new DomainException("This item does not need booking.", ErrorCodes.BookingNotNeeded);
         }
     }
 

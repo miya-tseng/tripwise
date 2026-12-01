@@ -26,7 +26,10 @@ public class PlaceService(IPlaceSearch placeSearch)
 
         if (trimmedQuery.Length > MaxQueryLength)
         {
-            throw new DomainException($"Search text cannot exceed {MaxQueryLength} characters.");
+            throw new DomainException(
+                $"Search text cannot exceed {MaxQueryLength} characters.",
+                ErrorCodes.SearchTextTooLong,
+                new Dictionary<string, object> { ["maxLength"] = MaxQueryLength });
         }
 
         var near = latitude is { } lat && longitude is { } lng ? new GeoPoint(lat, lng) : null;
