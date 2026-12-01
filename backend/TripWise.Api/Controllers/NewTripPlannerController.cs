@@ -7,8 +7,22 @@ namespace TripWise.Api.Controllers;
 
 [ApiController]
 [Route("api/planner")]
-public class NewTripPlannerController(PlannerService plannerService) : ControllerBase
+public class NewTripPlannerController(PlannerService plannerService, PlannerConversationService conversations) : ControllerBase
 {
+    [HttpGet("conversation")]
+    public async Task<ActionResult<PlannerConversationDto>> GetConversation(CancellationToken cancellationToken)
+    {
+        return await conversations.GetAsync(null, cancellationToken);
+    }
+
+    [HttpPut("conversation")]
+    public async Task<IActionResult> SaveConversation(PlannerConversationDto conversation, CancellationToken cancellationToken)
+    {
+        await conversations.SaveAsync(null, conversation, cancellationToken);
+
+        return NoContent();
+    }
+
     [HttpPost("messages")]
     [EnableRateLimiting(PlannerRateLimiting.Policy)]
     public async Task<ActionResult<PlanReplyDto>> Send(PlanRequestDto request, CancellationToken cancellationToken)

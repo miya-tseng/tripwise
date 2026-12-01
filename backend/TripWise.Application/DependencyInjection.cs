@@ -24,6 +24,7 @@ public static class DependencyInjection
         services.TryAddSingleton(new PlannerLimits());
         services.AddSingleton<PlannerBudget>();
         services.AddScoped<PlannerService>();
+        services.AddScoped<PlannerConversationService>();
 
         return services;
     }

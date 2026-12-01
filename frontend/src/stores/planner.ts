@@ -1,8 +1,10 @@
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import {
   applyPlan,
   createPlannedTrip,
+  fetchConversation,
+  saveConversation,
   sendNewTripPlannerMessage,
   sendPlannerMessage,
 } from '@/api/planner'
@@ -16,7 +18,7 @@ import {
 import { errorMessage } from '@/utils/errors'
 import { currentLocale, t } from '@/i18n'
 import { changesLabel } from '@/utils/planner'
-import { recentHistory, saveConversation, savedConversation } from '@/utils/plannerHistory'
+import { recentHistory } from '@/utils/plannerHistory'
 
 const NEW_TRIP_SCOPE = 'new-trip'
 
@@ -47,17 +49,29 @@ export const usePlannerStore = defineStore('planner', () => {
 
   const proposals = new Map<string, Proposal>()
 
-  watch([scope, messages], ([current, value]) => {
-    if (current) {
-      saveConversation(current, value)
-    }
-  })
+  const tripIdOf = (value: string) => (value === NEW_TRIP_SCOPE ? null : value)
 
-  function open(id: string | null): void {
+  function persist(target: string, value: PlannerMessage[]): Promise<void> {
+    return saveConversation(tripIdOf(target), value).catch(() => undefined)
+  }
+
+  async function load(target: string): Promise<void> {
+    try {
+      const saved = await fetchConversation(tripIdOf(target))
+
+      if (scope.value === target && messages.value.length === 0) {
+        messages.value = saved
+      }
+    } catch {
+      return
+    }
+  }
+
+  function open(id: string | null): Promise<void> {
     const next = id ?? NEW_TRIP_SCOPE
 
     if (scope.value === next) {
-      return
+      return Promise.resolve()
     }
 
     if (scope.value) {
@@ -66,10 +80,11 @@ export const usePlannerStore = defineStore('planner', () => {
 
     const proposal = proposals.get(next)
     scope.value = next
-    messages.value = savedConversation(next)
+    messages.value = []
     trip.value = proposal?.trip ?? null
     changes.value = proposal?.changes ?? []
     error.value = null
+    return load(next)
   }
 
   function ask(message: string, conversation: PlannerMessage[]) {
@@ -102,18 +117,31 @@ export const usePlannerStore = defineStore('planner', () => {
       return false
     }
 
+    const target = scope.value
     const history = messages.value
-    messages.value = [...history, { role: 'User', text: message }]
+    const asked: PlannerMessage[] = [...history, { role: 'User', text: message }]
+    messages.value = asked
     sending.value = true
     error.value = null
 
     try {
       const reply = await ask(message, history)
-      messages.value = [...messages.value, { role: 'Assistant', text: reply.message }]
+      const answered: PlannerMessage[] = [...asked, { role: 'Assistant', text: reply.message }]
+      void persist(target, answered)
+
+      if (scope.value !== target) {
+        return true
+      }
+
+      messages.value = answered
       trip.value = isNewTrip.value ? reply.trip : null
       changes.value = reply.changes
       return true
     } catch (e) {
+      if (scope.value !== target) {
+        return false
+      }
+
       messages.value = history
       error.value = errorMessage(e)
       return false
@@ -146,7 +174,7 @@ export const usePlannerStore = defineStore('planner', () => {
       }
 
       const created = await createPlannedTrip(trip.value, changes.value)
-      saveConversation(NEW_TRIP_SCOPE, [])
+      void persist(NEW_TRIP_SCOPE, [])
       proposals.delete(NEW_TRIP_SCOPE)
       scope.value = created.id
       trip.value = null
@@ -167,6 +195,10 @@ export const usePlannerStore = defineStore('planner', () => {
 
   function say(text: string): void {
     messages.value = [...messages.value, { role: 'Assistant', text }]
+
+    if (scope.value) {
+      void persist(scope.value, messages.value)
+    }
   }
 
   function discard(): void {
@@ -175,6 +207,10 @@ export const usePlannerStore = defineStore('planner', () => {
   }
 
   function startOver(): void {
+    if (scope.value) {
+      void persist(scope.value, [])
+    }
+
     messages.value = []
     changes.value = []
     trip.value = null

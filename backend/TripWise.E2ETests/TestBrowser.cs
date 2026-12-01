@@ -16,4 +16,7 @@ public static class TestBrowser
         """;
 
     public static Task PrepareAsync(IBrowserContext context) => context.AddInitScriptAsync(Script);
+
+    public static Task ClearNewTripChatAsync(IAPIRequestContext api) =>
+        api.PutAsync("/api/planner/conversation", new() { DataObject = new { messages = Array.Empty<object>() } });
 }

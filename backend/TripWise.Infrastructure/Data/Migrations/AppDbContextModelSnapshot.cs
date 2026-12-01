@@ -351,6 +351,29 @@ namespace TripWise.Infrastructure.Data.Migrations
                     b.ToTable("Trips");
                 });
 
+            modelBuilder.Entity("TripWise.Infrastructure.Data.Planning.PlannerConversationRecord", b =>
+                {
+                    b.Property<string>("Scope")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<string>("Messages")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<Guid?>("TripId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Scope");
+
+                    b.HasIndex("TripId");
+
+                    b.ToTable("PlannerConversations", (string)null);
+                });
+
             modelBuilder.Entity("TripWise.Domain.Activity", b =>
                 {
                     b.HasOne("TripWise.Domain.Trip", null)
@@ -376,6 +399,14 @@ namespace TripWise.Infrastructure.Data.Migrations
                         .HasForeignKey("TripId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("TripWise.Infrastructure.Data.Planning.PlannerConversationRecord", b =>
+                {
+                    b.HasOne("TripWise.Domain.Trip", null)
+                        .WithMany()
+                        .HasForeignKey("TripId")
+                        .OnDelete(DeleteBehavior.Cascade);
                 });
 
             modelBuilder.Entity("TripWise.Domain.Trip", b =>

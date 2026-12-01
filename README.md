@@ -118,6 +118,8 @@ Every page has a ✨ button in the bottom-right corner that opens a chat with a 
 - It knows which page is open and gets that page's data, so it can answer questions such as "what does this chart mean?" on the overview or "what is left to book?" on the checklist.
 - On the home and all trips pages, describe where and when to go (e.g. "4 days in Kyoto in December, love temples and food"). It proposes a new trip with its activities, and the trip is created only after pressing **Create trip**.
 - On a trip's pages, ask for changes (e.g. "make day 2 relaxed"). Changes are applied only after pressing **Apply**. The chat follows the trip across its pages.
+- Chats are saved in the database: one per trip and one for planning a new trip. They are kept across devices and deleted with their trip; only the latest 60 messages are kept.
+- Trips and activities are named in the language of the question. When the question has no clear language (only dates or numbers), the language of the app is used.
 
 It uses function calling to create a trip and to add, move and remove activities. Places are resolved with Google Places, and every proposal goes through the same domain rules as manual edits. It uses the same `Gemini:ApiKey`. Without a key, a fake planner is used. It understands "Kyoto for 2 days from 2026-12-10", "把淺草寺加到第 1 天", "Remove Breakfast", "Plan my trip", and questions about the current page.
 

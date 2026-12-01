@@ -35,12 +35,14 @@ public class NewTripPlannerTests : PageTest
     }
 
     [TearDown]
-    public async Task DeleteCreatedTrip()
+    public async Task DeleteCreatedTripAndChat()
     {
         if (_createdTripId is not null)
         {
             await Page.APIRequest.DeleteAsync($"/api/trips/{_createdTripId}");
         }
+
+        await TestBrowser.ClearNewTripChatAsync(Page.APIRequest);
     }
 
     private ILocator Planner() => Page.GetByTestId("planner-panel");

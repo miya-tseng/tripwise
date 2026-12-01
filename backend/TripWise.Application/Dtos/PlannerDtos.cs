@@ -69,3 +69,8 @@ public class ApplyNewTripPlanDto
 
     public List<PlanChangeDto> Changes { get; set; } = [];
 }
+
+public class PlannerConversationDto
+{
+    public List<PlannerMessageDto> Messages { get; set; } = [];
+}

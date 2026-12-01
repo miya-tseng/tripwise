@@ -10,6 +10,7 @@ using TripWise.Application.Suggestions;
 using TripWise.Domain;
 using TripWise.Infrastructure.Currencies;
 using TripWise.Infrastructure.Data;
+using TripWise.Infrastructure.Data.Planning;
 using TripWise.Infrastructure.Data.Repositories;
 using TripWise.Infrastructure.Places;
 using TripWise.Infrastructure.Gemini;
@@ -28,6 +29,7 @@ public static class DependencyInjection
             options.UseNpgsql(configuration.GetConnectionString(ConnectionStringName)));
 
         services.AddScoped<ITripRepository, TripRepository>();
+        services.AddScoped<IPlannerConversationStore, PlannerConversationStore>();
 
         AddExchangeRates(services, configuration);
         AddPlaceSearch(services, configuration);

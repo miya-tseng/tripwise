@@ -3,12 +3,13 @@ import { createPinia, setActivePinia } from 'pinia'
 import {
   applyPlan,
   createPlannedTrip,
+  fetchConversation,
+  saveConversation,
   sendNewTripPlannerMessage,
   sendPlannerMessage,
 } from '@/api/planner'
 import { ApiError } from '@/api/http'
-import { createMemoryStorage } from '@/test/memoryStorage'
-import type { PlanChange, PlanReply, PlanTrip } from '@/types/planner'
+import type { PlanChange, PlannerMessage, PlanReply, PlanTrip } from '@/types/planner'
 import type { Trip } from '@/types/trip'
 import { usePlannerStore } from '../planner'
 
@@ -45,54 +46,97 @@ function reply(
 }
 
 describe('planner store', () => {
+  let savedChats: Map<string, PlannerMessage[]>
+
   beforeEach(() => {
     setActivePinia(createPinia())
     vi.resetAllMocks()
-    vi.stubGlobal('localStorage', createMemoryStorage())
+    savedChats = new Map()
+    vi.mocked(fetchConversation).mockImplementation(async (tripId) => [
+      ...(savedChats.get(tripId ?? 'new-trip') ?? []),
+    ])
+    vi.mocked(saveConversation).mockImplementation(async (tripId, messages) => {
+      savedChats.set(tripId ?? 'new-trip', [...messages])
+    })
   })
 
   describe('keeping conversations', () => {
     it('keeps a conversation and proposal for each trip', async () => {
       vi.mocked(sendPlannerMessage).mockResolvedValue(reply('Added.', [sensoJi]))
       const store = usePlannerStore()
-      store.open('tokyo')
+      await store.open('tokyo')
       await store.send('Add Senso-ji')
 
-      store.open('kyoto')
+      await store.open('kyoto')
       expect(store.messages).toEqual([])
       expect(store.changes).toEqual([])
 
-      store.open('tokyo')
+      await store.open('tokyo')
       expect(store.messages.map((message) => message.text)).toEqual(['Add Senso-ji', 'Added.'])
       expect(store.changes).toEqual([sensoJi])
     })
 
-    it('still has the conversation after reloading the page', async () => {
+    it('saves the conversation on the server', async () => {
       vi.mocked(sendPlannerMessage).mockResolvedValue(reply('Added.'))
       const store = usePlannerStore()
-      store.open('tokyo')
+      await store.open('tokyo')
       await store.send('Add Senso-ji')
 
-      setActivePinia(createPinia())
-      const reloaded = usePlannerStore()
-      reloaded.open('tokyo')
+      expect(saveConversation).toHaveBeenLastCalledWith('tokyo', [
+        { role: 'User', text: 'Add Senso-ji' },
+        { role: 'Assistant', text: 'Added.' },
+      ])
+    })
 
-      expect(reloaded.messages.map((message) => message.text)).toEqual(['Add Senso-ji', 'Added.'])
+    it('loads the saved conversation on another device', async () => {
+      savedChats.set('tokyo', [
+        { role: 'User', text: 'Add Senso-ji' },
+        { role: 'Assistant', text: 'Added.' },
+      ])
+      const store = usePlannerStore()
+
+      await store.open('tokyo')
+
+      expect(store.messages.map((message) => message.text)).toEqual(['Add Senso-ji', 'Added.'])
+    })
+
+    it('still works when the saved conversation cannot be loaded', async () => {
+      vi.mocked(fetchConversation).mockRejectedValue(new ApiError('down', 502))
+      const store = usePlannerStore()
+
+      await store.open('tokyo')
+
+      expect(store.messages).toEqual([])
+      expect(store.error).toBeNull()
     })
 
     it('forgets the conversation when starting over', async () => {
       vi.mocked(sendPlannerMessage).mockResolvedValue(reply('Added.'))
       const store = usePlannerStore()
-      store.open('tokyo')
+      await store.open('tokyo')
       await store.send('Add Senso-ji')
 
       store.startOver()
-      await Promise.resolve()
-      setActivePinia(createPinia())
-      const reloaded = usePlannerStore()
-      reloaded.open('tokyo')
 
-      expect(reloaded.messages).toEqual([])
+      expect(saveConversation).toHaveBeenLastCalledWith('tokyo', [])
+    })
+
+    it('keeps a reply with the trip it was asked on', async () => {
+      let answer: (value: PlanReply) => void = () => undefined
+      vi.mocked(sendPlannerMessage).mockReturnValue(new Promise((resolve) => (answer = resolve)))
+      const store = usePlannerStore()
+      await store.open('tokyo')
+
+      const sending = store.send('Add Senso-ji')
+      await store.open('kyoto')
+      answer(reply('Added.'))
+      await sending
+
+      expect(store.messages).toEqual([])
+      expect(savedChats.get('tokyo')?.map((message) => message.text)).toEqual([
+        'Add Senso-ji',
+        'Added.',
+      ])
     })
 
     it('sends only the recent part of a long conversation', async () => {
