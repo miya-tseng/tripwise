@@ -7,6 +7,7 @@ using Microsoft.Extensions.Options;
 using TripWise.Application.Places;
 using TripWise.Application.Planning;
 using TripWise.Application.Suggestions;
+using TripWise.Application.Travel;
 using TripWise.Domain;
 using TripWise.Infrastructure.Currencies;
 using TripWise.Infrastructure.Data;
@@ -16,6 +17,7 @@ using TripWise.Infrastructure.Places;
 using TripWise.Infrastructure.Gemini;
 using TripWise.Infrastructure.Planning;
 using TripWise.Infrastructure.Suggestions;
+using TripWise.Infrastructure.Travel;
 
 namespace TripWise.Infrastructure;
 
@@ -67,11 +69,27 @@ public static class DependencyInjection
         services.Configure<GooglePlacesOptions>(section);
         var placesOptions = section.Get<GooglePlacesOptions>() ?? new GooglePlacesOptions();
 
+        var routesSection = configuration.GetSection(GoogleRoutesOptions.SectionName);
+        services.Configure<GoogleRoutesOptions>(routesSection);
+
         if (!placesOptions.UsesGoogle)
         {
             services.AddSingleton<IPlaceSearch, FakePlaceSearch>();
+            services.AddSingleton<IRouteProvider, FakeRouteProvider>();
             return;
         }
+
+        var routesOptions = routesSection.Get<GoogleRoutesOptions>() ?? new GoogleRoutesOptions();
+        services.AddMemoryCache();
+        services.AddHttpClient<GoogleRouteProvider>(client =>
+        {
+            client.BaseAddress = routesOptions.BaseUrl;
+            client.Timeout = routesOptions.Timeout;
+        });
+        services.AddScoped<IRouteProvider>(provider => new CachedRouteProvider(
+            provider.GetRequiredService<GoogleRouteProvider>(),
+            provider.GetRequiredService<IMemoryCache>(),
+            provider.GetRequiredService<IOptions<GoogleRoutesOptions>>()));
 
         services.AddHttpClient<IPlaceSearch, GooglePlaceSearch>(client =>
         {

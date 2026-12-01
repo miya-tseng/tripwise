@@ -93,4 +93,21 @@ export default {
     loading: 'Loading map...',
     error: 'The map could not be loaded. The Google Maps links still work.',
   },
+  travel: {
+    modeLabel: 'How to get to {name}',
+    modes: {
+      Transit: 'Transit',
+      Walk: 'Walk',
+      Drive: 'Drive',
+    },
+    minutes: '{n} min',
+    hours: '{n} h',
+    hoursMinutes: '{hours} h {minutes} min',
+    meters: '{n} m',
+    kilometers: '{n} km',
+    transfers: '{n} transfer | {n} transfers',
+    notFound: 'No route found',
+    notEnoughTime: 'Not enough time to get there',
+    gap: 'Only {gap} between activities',
+  },
 }

@@ -11,6 +11,7 @@ public class Activity
     public Money Cost { get; private set; } = Money.Zero;
     public Place? Place { get; private set; }
     public ActivityDetails Details { get; private set; } = ActivityDetails.Default;
+    public TravelMode? ArrivalMode { get; private set; }
 
     private Activity() { }
 
@@ -44,6 +45,11 @@ public class Activity
     internal void ChangeBookingStatus(BookingStatus bookingStatus)
     {
         Details = Details.WithBookingStatus(bookingStatus);
+    }
+
+    internal void ChangeArrivalMode(TravelMode? mode)
+    {
+        ArrivalMode = mode;
     }
 
     internal void MoveTo(DateOnly date, TimeSlot timeSlot)

@@ -32,6 +32,7 @@ public class Hooks(IObjectContainer container)
         _factory.PlaceSearch.Reset();
         _factory.Suggestions.Reset();
         _factory.Planner.Reset();
+        _factory.Routes.Reset();
         _factory.ResetPlannerBudget();
     }
 }

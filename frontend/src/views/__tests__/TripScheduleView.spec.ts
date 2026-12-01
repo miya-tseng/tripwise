@@ -24,11 +24,13 @@ import SuggestionsPanel from '@/components/SuggestionsPanel.vue'
 import { createMemoryStorage } from '@/test/memoryStorage'
 import TableView from '@/components/TableView.vue'
 import TripScheduleView from '../TripScheduleView.vue'
+import { fetchTravel } from '@/api/travel'
 
 vi.mock('@/api/activities')
 vi.mock('@/api/trips')
 vi.mock('@/api/exchangeRates')
 vi.mock('@/api/stays')
+vi.mock('@/api/travel')
 
 const shibuya: Activity = {
   id: 'shibuya-id',
@@ -47,6 +49,7 @@ const shibuya: Activity = {
 }
 
 function mockLoadedTrip() {
+  vi.mocked(fetchTravel).mockResolvedValue([])
   vi.mocked(fetchTrip).mockResolvedValue({
     id: 'tokyo-id',
     name: 'Tokyo',

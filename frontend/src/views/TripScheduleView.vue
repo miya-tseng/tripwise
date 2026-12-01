@@ -34,6 +34,7 @@ import { slotAfter } from '@/utils/schedule'
 import { extendedByOneNight, firstFreeNight, nextCheckInAfter } from '@/utils/stays'
 import { todayIso } from '@/utils/trips'
 import { dateFormat } from '@/i18n/format'
+import { useTravel } from '@/composables/useTravel'
 
 const props = withDefaults(
   defineProps<{
@@ -73,6 +74,17 @@ const {
   suggestionsLoading,
   suggestionsError,
 } = storeToRefs(store)
+
+const travel = useTravel(
+  computed(() => trip.value?.id ?? null),
+  days,
+)
+
+watch(travel.error, (message) => {
+  if (message) {
+    error.value = message
+  }
+})
 
 const planner = usePlannerStore()
 
@@ -372,6 +384,7 @@ async function saveTrip(input: UpdateTripInput): Promise<boolean> {
           <ScheduleDays
             :days="filters.visibleDays.value"
             :area="trip?.destination?.name ?? null"
+            :legs="travel.legsByActivity.value"
             :today="today"
             :active-date="paged ? currentDayDate : null"
             :editing-id="editing?.id ?? null"
@@ -383,6 +396,7 @@ async function saveTrip(input: UpdateTripInput): Promise<boolean> {
             @add-stay="(date) => openStayDialog({ checkIn: date })"
             @edit-stay="(stay) => openStayDialog({ stay })"
             @extend-stay="extendStay"
+            @travel-mode="travel.chooseMode"
           />
           <DayPager
             v-if="paged && dates.length > 1"

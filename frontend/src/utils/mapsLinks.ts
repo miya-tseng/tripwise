@@ -1,5 +1,6 @@
 import type { Activity } from '@/types/activity'
 import type { Place } from '@/types/place'
+import type { TravelMode } from '@/types/travel'
 
 const MAPS_SEARCH_URL = 'https://www.google.com/maps/search/'
 const MAPS_DIRECTIONS_URL = 'https://www.google.com/maps/dir/'
@@ -30,7 +31,13 @@ export function searchLink(text: string): string {
   return `${MAPS_SEARCH_URL}?${params}`
 }
 
-export function directionsLink(from: Place, to: Place): string {
+const MAPS_TRAVEL_MODES: Record<TravelMode, string> = {
+  Transit: 'transit',
+  Walk: 'walking',
+  Drive: 'driving',
+}
+
+export function directionsLink(from: Place, to: Place, mode?: TravelMode): string {
   const params = new URLSearchParams({
     api: '1',
     origin: coordinates(from),
@@ -38,6 +45,10 @@ export function directionsLink(from: Place, to: Place): string {
     destination: coordinates(to),
     destination_place_id: to.placeId,
   })
+
+  if (mode) {
+    params.set('travelmode', MAPS_TRAVEL_MODES[mode])
+  }
 
   return `${MAPS_DIRECTIONS_URL}?${params}`
 }

@@ -5,14 +5,16 @@ import ActivityItem from '@/components/ActivityItem.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import DayStayRow from '@/components/DayStayRow.vue'
 import DayMap, { type DayMapStop } from '@/components/DayMap.vue'
+import TravelLegRow from '@/components/TravelLegRow.vue'
 import type { Activity, ScheduleDay } from '@/types/activity'
 import type { Stay } from '@/types/stay'
+import type { TravelLeg, TravelMode } from '@/types/travel'
 import { dateParts, formatDayLabel } from '@/utils/date'
 import { dayCosts, dayTotalInTwd, formatTotals, formatTwd, totalsByCurrency } from '@/utils/money'
 import { dayRouteLink, directionsLink, placesOf, previousPlaceOf } from '@/utils/mapsLinks'
 import { hasMapsKey } from '@/utils/googleMaps'
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     days: ScheduleDay[]
     editingId?: string | null
@@ -20,9 +22,11 @@ withDefaults(
     today?: string | null
     activeDate?: string | null
     area?: string | null
+    legs?: Record<string, TravelLeg>
   }>(),
   {
     area: null,
+    legs: () => ({}),
     editingId: null,
     deletingId: null,
     today: null,
@@ -38,6 +42,7 @@ const emit = defineEmits<{
   addStay: [date: string]
   editStay: [stay: Stay]
   extendStay: [stay: Stay]
+  travelMode: [activityId: string, mode: TravelMode]
 }>()
 
 const { t } = useI18n()
@@ -78,9 +83,10 @@ async function selectFromMap(activityId: string) {
 }
 
 function directionsFor(activities: Activity[], index: number): string | null {
-  const place = activities[index]?.place
+  const activity = activities[index]
+  const place = activity?.place
   const previous = previousPlaceOf(activities, index)
-  return place && previous ? directionsLink(previous, place) : null
+  return place && previous ? directionsLink(previous, place, props.legs[activity.id]?.mode) : null
 }
 
 function previousPlaceName(activities: Activity[], index: number): string {
@@ -198,19 +204,13 @@ function confirmDelete() {
             class="directions"
             data-testid="directions"
           >
-            <a
-              :href="directionsFor(day.activities, activityIndex)!"
-              target="_blank"
-              rel="noopener noreferrer"
-              data-testid="directions-link"
-            >
-              <span class="directions-full">{{
-                t('schedule.days.directionsFrom', {
-                  name: previousPlaceName(day.activities, activityIndex),
-                })
-              }}</span>
-              <span class="directions-short">{{ t('schedule.days.directions') }}</span> ↗
-            </a>
+            <TravelLegRow
+              :leg="legs[activity.id] ?? null"
+              :to-name="activity.name"
+              :from-name="previousPlaceName(day.activities, activityIndex)"
+              :directions-url="directionsFor(day.activities, activityIndex)!"
+              @mode="emit('travelMode', activity.id, $event)"
+            />
           </li>
           <ActivityItem
             :activity="activity"
@@ -407,16 +407,6 @@ function confirmDelete() {
   font-size: 0.78rem;
 }
 
-.directions a {
-  color: var(--color-primary);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.directions a:hover {
-  text-decoration: underline;
-}
-
 .map-toggle {
   margin-top: 0.2rem;
   padding: 0;
@@ -448,19 +438,7 @@ function confirmDelete() {
   display: none;
 }
 
-.directions-short {
-  display: none;
-}
-
 @media (max-width: 560px) {
-  .directions-full {
-    display: none;
-  }
-
-  .directions-short {
-    display: inline;
-  }
-
   .day {
     padding: 1rem 0.9rem 1.1rem;
   }

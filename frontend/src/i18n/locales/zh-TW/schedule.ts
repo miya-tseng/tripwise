@@ -95,4 +95,21 @@ export default {
     loading: '地圖載入中…',
     error: '無法載入地圖，但 Google 地圖連結仍可使用。',
   },
+  travel: {
+    modeLabel: '前往{name}的方式',
+    modes: {
+      Transit: '大眾運輸',
+      Walk: '步行',
+      Drive: '開車',
+    },
+    minutes: '{n} 分鐘',
+    hours: '{n} 小時',
+    hoursMinutes: '{hours} 小時 {minutes} 分鐘',
+    meters: '{n} 公尺',
+    kilometers: '{n} 公里',
+    transfers: '轉乘 {n} 次 | 轉乘 {n} 次',
+    notFound: '找不到路線',
+    notEnoughTime: '時間不夠趕過去',
+    gap: '活動之間只有 {gap}',
+  },
 } satisfies typeof en

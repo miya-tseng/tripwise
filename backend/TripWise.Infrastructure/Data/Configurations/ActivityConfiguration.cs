@@ -77,6 +77,10 @@ public class ActivityConfiguration : IEntityTypeConfiguration<Activity>
                 .HasMaxLength(ActivityDetails.MaxLinkLength);
         });
 
+        builder.Property(activity => activity.ArrivalMode)
+            .HasConversion<string>()
+            .HasMaxLength(20);
+
         builder.HasIndex(TripIdColumn, nameof(Activity.Date));
     }
 }

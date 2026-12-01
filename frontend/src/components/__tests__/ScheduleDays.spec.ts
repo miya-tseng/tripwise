@@ -323,6 +323,40 @@ describe('ScheduleDays', () => {
       )
     })
 
+    it('shows the travel time to each place and passes on a new mode', async () => {
+      const wrapper = mount(ScheduleDays, {
+        props: {
+          days: [{ date: '2026-12-01', activities: [morning, freeTime, evening] }],
+          legs: {
+            evening: {
+              fromActivityId: 'morning',
+              toActivityId: 'evening',
+              date: '2026-12-01',
+              mode: 'Walk',
+              modeChosen: true,
+              found: true,
+              distanceMeters: 2100,
+              durationMinutes: 26,
+              transfers: 0,
+              gapMinutes: 120,
+              notEnoughTime: false,
+            },
+          },
+        },
+      })
+
+      expect(wrapper.get('[data-testid="travel-summary"]').text()).toBe('26 min · 2.1 km')
+      expect(
+        new URL(
+          wrapper.get('[data-testid="directions-link"]').attributes('href')!,
+        ).searchParams.get('travelmode'),
+      ).toBe('walking')
+
+      await wrapper.get('[data-testid="travel-mode"]').setValue('Drive')
+
+      expect(wrapper.emitted('travelMode')).toEqual([['evening', 'Drive']])
+    })
+
     it('shows directions from the previous place, skipping activities without a place', () => {
       const wrapper = mountWithPlaces([morning, freeTime, evening])
 

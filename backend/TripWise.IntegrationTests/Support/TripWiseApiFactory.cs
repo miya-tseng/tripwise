@@ -10,6 +10,7 @@ using TripWise.Application.Currencies;
 using TripWise.Application.Places;
 using TripWise.Application.Planning;
 using TripWise.Application.Suggestions;
+using TripWise.Application.Travel;
 using TripWise.Infrastructure.Data;
 
 namespace TripWise.IntegrationTests.Support;
@@ -25,6 +26,8 @@ public class TripWiseApiFactory : WebApplicationFactory<Program>
     public TestSuggestionGenerator Suggestions { get; } = new();
 
     public TestPlannerModel Planner { get; } = new();
+
+    public TestRouteProvider Routes { get; } = new();
 
     public PlannerBudget PlannerBudget { get; private set; } = null!;
 
@@ -52,6 +55,7 @@ public class TripWiseApiFactory : WebApplicationFactory<Program>
             services.Replace(ServiceDescriptor.Singleton<IPlaceSearch>(PlaceSearch));
             services.Replace(ServiceDescriptor.Singleton<ISuggestionGenerator>(Suggestions));
             services.Replace(ServiceDescriptor.Singleton<IPlannerModel>(Planner));
+            services.Replace(ServiceDescriptor.Singleton<IRouteProvider>(Routes));
             services.Replace(ServiceDescriptor.Transient(_ => PlannerBudget));
             services.AddSingleton<IStartupFilter, TestClientAddressStartupFilter>();
         });

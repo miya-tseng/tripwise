@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using TripWise.Application.Planning;
 using TripWise.Application.Services;
+using TripWise.Application.Travel;
 
 namespace TripWise.Application;
 
@@ -25,6 +26,7 @@ public static class DependencyInjection
         services.AddSingleton<PlannerBudget>();
         services.AddScoped<PlannerService>();
         services.AddScoped<PlannerConversationService>();
+        services.AddScoped<TravelService>();
 
         return services;
     }

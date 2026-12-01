@@ -73,6 +73,12 @@ describe('directionsLink', () => {
     })
   })
 
+  it('opens the chosen way to travel', () => {
+    expect(params(directionsLink(sensoji, skytree, 'Transit')).get('travelmode')).toBe('transit')
+    expect(params(directionsLink(sensoji, skytree, 'Walk')).get('travelmode')).toBe('walking')
+    expect(params(directionsLink(sensoji, skytree, 'Drive')).get('travelmode')).toBe('driving')
+  })
+
   it('encodes unusual place ids', () => {
     const url = directionsLink(place('a&b=c', 1, 2), skytree)
 
