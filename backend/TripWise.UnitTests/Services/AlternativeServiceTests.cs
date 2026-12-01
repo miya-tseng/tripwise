@@ -121,6 +121,17 @@ public class AlternativeServiceTests
         Assert.That(center, Is.EqualTo(new GeoPoint(_lunch.Place!.Latitude, _lunch.Place.Longitude)));
     }
 
+    [TestCase("麥當勞 (機場中央客運廊(禁區))", false)]
+    [TestCase("Plaza Premium Lounge (Near Gate 35)", false)]
+    [TestCase("美國運通百夫長卡貴賓室", false)]
+    [TestCase("星巴克 (香港國際機場店)", true)]
+    public void IsOpenToEveryone_LeavesOutPlacesTravellersCannotEnter(string name, bool open)
+    {
+        var place = new Place("id", name, "Airport", 22.3, 113.9, "https://maps.google.com/?cid=1");
+
+        Assert.That(AlternativeService.IsOpenToEveryone(place), Is.EqualTo(open));
+    }
+
     [TestCase("晚餐：麥奀雲吞麵世家", "麥奀雲吞麵世家")]
     [TestCase("Lunch: Tim Ho Wan", "Tim Ho Wan")]
     [TestCase("太平山頂", "太平山頂")]

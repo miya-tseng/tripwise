@@ -320,6 +320,7 @@ function formatRating(alternative: Alternative): string | null {
 
 .body {
   flex: 1;
+  min-width: 0;
   min-height: 0;
   overflow-y: auto;
   padding: 1rem 1.4rem;
@@ -424,6 +425,7 @@ function formatRating(alternative: Alternative): string | null {
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  min-width: 0;
   padding: 0.85rem 0.9rem;
   background: var(--color-surface-muted);
   border: 1px solid var(--color-border);
@@ -496,6 +498,10 @@ function formatRating(alternative: Alternative): string | null {
   .alternative {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .alternative-main {
+    width: 100%;
   }
 }
 </style>

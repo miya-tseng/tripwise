@@ -172,11 +172,14 @@ defineExpose({ panel })
 
 @media (max-width: 560px) {
   .backdrop.sheet {
+    grid-template-columns: minmax(0, 1fr);
     place-items: end stretch;
     padding: 0;
   }
 
   .dialog.sheet {
+    width: 100%;
+    min-width: 0;
     max-width: none !important;
     max-height: 92vh;
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;

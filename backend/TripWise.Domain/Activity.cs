@@ -51,6 +51,7 @@ public class Activity
     {
         Name = NormalizeName(string.Empty, place);
         Place = place;
+        Details = Details.ForAnotherPlace();
     }
 
     internal void ChangeBookingStatus(BookingStatus bookingStatus)

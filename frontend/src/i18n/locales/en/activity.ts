@@ -104,6 +104,6 @@ export default {
     chooseError: "Couldn't switch the place. Please try again.",
     searchLabel: 'Or search for a place yourself',
     searchPlaceholder: 'Search a restaurant, sight or shop',
-    keepNote: 'The day, time and notes stay the same.',
+    keepNote: 'The day, time and notes stay the same; the old booking is cleared.',
   },
 }

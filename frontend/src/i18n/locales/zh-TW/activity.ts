@@ -106,6 +106,6 @@ export default {
     chooseError: '無法更換地點，請再試一次。',
     searchLabel: '或自己搜尋地點',
     searchPlaceholder: '搜尋餐廳、景點或店家',
-    keepNote: '日期、時間和備註都會保留。',
+    keepNote: '日期、時間和備註都會保留，舊的預訂資料會清除。',
   },
 } satisfies typeof en

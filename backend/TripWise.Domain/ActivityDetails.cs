@@ -40,6 +40,12 @@ public sealed record ActivityDetails
 
     public bool NeedsBooking => BookingStatus == BookingStatus.ToBook;
 
+    public ActivityDetails ForAnotherPlace() =>
+        new(
+            Category,
+            BookingStatus is BookingStatus.Booked or BookingStatus.Paid ? BookingStatus.ToBook : BookingStatus,
+            Notes);
+
     public ActivityDetails WithBookingStatus(BookingStatus bookingStatus) =>
         new(Category, bookingStatus, Notes, ConfirmationCode, Link);
 

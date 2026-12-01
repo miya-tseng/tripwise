@@ -12,6 +12,11 @@ public class AlternativeService(ITripRepository repository, IPlaceSearch placeSe
     public const double SearchRadiusMeters = 2_000;
     public const int CandidatesToRank = 20;
 
+    private static readonly string[] OffLimitsWords = ["禁區", "貴賓室", "Lounge", "airside", "restricted area"];
+
+    public static bool IsOpenToEveryone(Place place) =>
+        !OffLimitsWords.Any(word => place.Name.Contains(word, StringComparison.OrdinalIgnoreCase));
+
     public async Task<IReadOnlyList<AlternativeDto>> FindAsync(
         Guid tripId,
         Guid activityId,
@@ -45,6 +50,7 @@ public class AlternativeService(ITripRepository repository, IPlaceSearch placeSe
             .ToHashSet(StringComparer.Ordinal);
 
         return candidates
+            .Where(candidate => IsOpenToEveryone(candidate.Place))
             .Where(candidate => seenPlaceIds.Add(candidate.Place.PlaceId))
             .Where(candidate => !candidate.Place.Name.Contains(SearchTextOf(activity.Name), StringComparison.OrdinalIgnoreCase))
             .Select(candidate => (

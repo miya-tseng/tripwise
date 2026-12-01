@@ -39,7 +39,7 @@ public class TripReplaceActivityPlaceTests
     }
 
     [Test]
-    public void ReplaceActivityPlace_KeepsTheDayTimeCostAndDetails()
+    public void ReplaceActivityPlace_KeepsTheDayTimeCostAndNotesButNotTheOldBooking()
     {
         var details = new ActivityDetails(ActivityCategory.Food, BookingStatus.Booked, "Counter seats", "ABC123", "https://example.com/booking");
         var lunch = _trip.AddActivity("Lunch", FirstDay.AddDays(1), Slot("12:00", "13:00"), new Money(3000, "JPY"), Daikokuya, details);
@@ -51,8 +51,24 @@ public class TripReplaceActivityPlaceTests
             Assert.That(lunch.Date, Is.EqualTo(FirstDay.AddDays(1)));
             Assert.That(lunch.TimeSlot, Is.EqualTo(Slot("12:00", "13:00")));
             Assert.That(lunch.Cost, Is.EqualTo(new Money(3000, "JPY")));
-            Assert.That(lunch.Details, Is.EqualTo(details));
+            Assert.That(lunch.Details.Category, Is.EqualTo(ActivityCategory.Food));
+            Assert.That(lunch.Details.Notes, Is.EqualTo("Counter seats"));
+            Assert.That(lunch.Details.BookingStatus, Is.EqualTo(BookingStatus.ToBook));
+            Assert.That(lunch.Details.ConfirmationCode, Is.Empty);
+            Assert.That(lunch.Details.Link, Is.Null);
         });
+    }
+
+    [TestCase(BookingStatus.NotNeeded, BookingStatus.NotNeeded)]
+    [TestCase(BookingStatus.ToBook, BookingStatus.ToBook)]
+    [TestCase(BookingStatus.Paid, BookingStatus.ToBook)]
+    public void ReplaceActivityPlace_AsksToBookTheNewPlaceWhenTheOldOneWasBooked(BookingStatus before, BookingStatus after)
+    {
+        var lunch = _trip.AddActivity("Lunch", FirstDay, Slot("12:00", "13:00"), place: Daikokuya, details: new ActivityDetails(ActivityCategory.Food, before));
+
+        _trip.ReplaceActivityPlace(lunch.Id, Yoroiya);
+
+        Assert.That(lunch.Details.BookingStatus, Is.EqualTo(after));
     }
 
     [Test]
