@@ -14,4 +14,12 @@ public static class PlaceMapping
         Longitude = place.Longitude,
         GoogleMapsUri = place.GoogleMapsUri,
     };
+
+    public static Place ToPlace(this PlaceDto place) => new(
+        place.PlaceId,
+        place.Name,
+        place.Address,
+        place.Latitude,
+        place.Longitude,
+        place.GoogleMapsUri);
 }

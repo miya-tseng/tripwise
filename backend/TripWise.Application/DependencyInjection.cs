@@ -1,4 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using TripWise.Application.Planning;
 using TripWise.Application.Services;
 
 namespace TripWise.Application;
@@ -16,6 +18,10 @@ public static class DependencyInjection
         services.AddScoped<ExchangeRateService>();
         services.AddScoped<PlaceService>();
         services.AddScoped<SuggestionService>();
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddScoped<PlannerTools>();
+        services.AddScoped<IPlannerPageContext, PlannerPageContext>();
+        services.AddScoped<PlannerService>();
 
         return services;
     }
