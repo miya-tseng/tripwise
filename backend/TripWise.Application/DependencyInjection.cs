@@ -19,6 +19,7 @@ public static class DependencyInjection
         services.AddScoped<ExchangeRateService>();
         services.AddScoped<PlaceService>();
         services.AddScoped<SuggestionService>();
+        services.AddScoped<AlternativeService>();
         services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<PlannerTools>();
         services.AddScoped<IPlannerPageContext, PlannerPageContext>();
@@ -27,6 +28,7 @@ public static class DependencyInjection
         services.AddScoped<PlannerService>();
         services.AddScoped<PlannerConversationService>();
         services.AddScoped<TravelService>();
+        services.AddScoped<PlaceLinkService>();
 
         return services;
     }

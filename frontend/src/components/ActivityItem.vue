@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
+import AlternativesDialog from '@/components/AlternativesDialog.vue'
 import type { Activity, ActivityCategory } from '@/types/activity'
 import { HOME_CURRENCY } from '@/types/currency'
 import { bookingStatusMeta, categoryMeta, notesPreview } from '@/utils/activityDetails'
-import { placeLink, searchLink } from '@/utils/mapsLinks'
+import { placeLink, placeSearchText, searchLink } from '@/utils/mapsLinks'
 import { formatCurrency, formatTwd } from '@/utils/money'
 import { formatTime } from '@/utils/schedule'
 
@@ -41,9 +42,12 @@ const searchMapLink = computed(() => {
     return null
   }
 
+  const text = placeSearchText(name)
   const area = props.area?.trim()
-  return searchLink(area && !name.includes(area) ? `${name}, ${area}` : name)
+  return searchLink(area && !text.includes(area) ? `${text}, ${area}` : text)
 })
+
+const alternativesOpen = ref(false)
 
 const isForeign = computed(
   () => props.activity.cost > 0 && props.activity.currency !== HOME_CURRENCY,
@@ -192,6 +196,17 @@ function onRowClick(event: MouseEvent) {
         <span class="action-label">{{ t('activity.item.ideas') }}</span>
       </button>
       <button
+        v-if="activity.place || searchMapLink"
+        type="button"
+        class="btn btn-ghost btn-small alternative"
+        data-testid="find-alternative"
+        :aria-label="t('activity.item.alternativeFor', { name: activity.name })"
+        @click="alternativesOpen = true"
+      >
+        <span class="action-icon" aria-hidden="true">🔄</span>
+        <span class="action-label">{{ t('activity.item.alternative') }}</span>
+      </button>
+      <button
         type="button"
         class="btn btn-ghost btn-small"
         data-testid="edit-activity"
@@ -209,6 +224,13 @@ function onRowClick(event: MouseEvent) {
         {{ deleting ? t('schedule.actions.deleting') : t('schedule.actions.delete') }}
       </button>
     </div>
+    <Teleport to="body">
+      <AlternativesDialog
+        v-if="alternativesOpen"
+        :activity="activity"
+        @close="alternativesOpen = false"
+      />
+    </Teleport>
   </li>
 </template>
 
@@ -513,7 +535,8 @@ function onRowClick(event: MouseEvent) {
     display: inline;
   }
 
-  .activity-actions .ideas {
+  .activity-actions .ideas,
+  .activity-actions .alternative {
     width: 2.25rem;
     padding: 0;
   }

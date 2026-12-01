@@ -63,6 +63,24 @@ public class ActivityService(
         return activity.ToDto(rates);
     }
 
+    public async Task<ActivityDto> ReplacePlaceAsync(
+        Guid tripId,
+        Guid activityId,
+        ReplaceActivityPlaceDto dto,
+        CancellationToken cancellationToken = default)
+    {
+        var trip = await repository.GetRequiredAsync(tripId, cancellationToken);
+
+        var currentPlace = trip.Activities.FirstOrDefault(activity => activity.Id == activityId)?.Place;
+        var place = await placeResolver.ResolveAsync(dto.PlaceId, sessionToken: null, currentPlace, cancellationToken)
+            ?? throw new DomainException("Place is required.");
+        var activity = trip.ReplaceActivityPlace(activityId, place);
+        await repository.UpdateAsync(trip, cancellationToken);
+        var rates = await exchangeRateProvider.GetLatestAsync(cancellationToken);
+
+        return activity.ToDto(rates);
+    }
+
     public async Task DeleteAsync(Guid tripId, Guid activityId, CancellationToken cancellationToken = default)
     {
         var trip = await repository.GetRequiredAsync(tripId, cancellationToken);

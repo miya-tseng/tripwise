@@ -42,6 +42,17 @@ public class Activity
         Details = details;
     }
 
+    internal void LinkPlace(Place place)
+    {
+        Place = place;
+    }
+
+    internal void ReplacePlace(Place place)
+    {
+        Name = NormalizeName(string.Empty, place);
+        Place = place;
+    }
+
     internal void ChangeBookingStatus(BookingStatus bookingStatus)
     {
         Details = Details.WithBookingStatus(bookingStatus);

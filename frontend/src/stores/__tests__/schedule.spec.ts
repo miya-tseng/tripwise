@@ -8,6 +8,7 @@ import {
   moveActivity,
   updateActivity,
 } from '@/api/activities'
+import { replaceActivityPlace } from '@/api/alternatives'
 import { fetchExchangeRates } from '@/api/exchangeRates'
 import { fetchTrip, updateTrip } from '@/api/trips'
 import { addStay, deleteStay, updateStay } from '@/api/stays'
@@ -17,6 +18,7 @@ import type { Trip } from '@/types/trip'
 import { useScheduleStore } from '../schedule'
 
 vi.mock('@/api/activities')
+vi.mock('@/api/alternatives')
 vi.mock('@/api/trips')
 vi.mock('@/api/exchangeRates')
 vi.mock('@/api/stays')
@@ -382,6 +384,30 @@ describe('schedule store', () => {
 
       expect(moved).toBe(false)
       expect(store.error).toBe('The activity overlaps with "Senso-ji"')
+      expect(namesPerDay(store)).toEqual([['Shibuya'], []])
+    })
+  })
+
+  describe('replacePlace', () => {
+    it('puts the activity with its new place in the schedule', async () => {
+      const store = await loadedStore()
+      vi.mocked(replaceActivityPlace).mockResolvedValue({ ...shibuya, name: 'Shibuya Sky' })
+
+      await store.replacePlace(shibuya.id, 'fake-shibuya-sky')
+
+      expect(replaceActivityPlace).toHaveBeenCalledWith(
+        'tokyo-id',
+        'shibuya-id',
+        'fake-shibuya-sky',
+      )
+      expect(namesPerDay(store)).toEqual([['Shibuya Sky'], []])
+    })
+
+    it('keeps the schedule and lets the caller handle a failure', async () => {
+      const store = await loadedStore()
+      vi.mocked(replaceActivityPlace).mockRejectedValue(new Error('Place not found.'))
+
+      await expect(store.replacePlace(shibuya.id, 'unknown')).rejects.toThrow('Place not found.')
       expect(namesPerDay(store)).toEqual([['Shibuya'], []])
     })
   })

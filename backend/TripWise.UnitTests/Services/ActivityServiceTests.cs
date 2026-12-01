@@ -495,4 +495,45 @@ public class ActivityServiceTests
             Assert.That(result.Link, Is.Null);
         });
     }
+
+    [Test]
+    public async Task ReplacePlaceAsync_ReplacesThePlaceAndNameAndSavesTrip()
+    {
+        var yoroiya = new Place("yoroiya-id", "Asakusa Yoroiya Ramen", "Asakusa", 35.7128, 139.7949, "https://maps.google.com/?cid=2");
+        _placeSearch.GetDetailsAsync(yoroiya.PlaceId, Arg.Any<string?>(), Arg.Any<CancellationToken>()).Returns(yoroiya);
+        var activity = _trip.AddActivity("Senso-ji", FirstDay, Slot("10:00", "11:00"), place: SensoJi, details: new ActivityDetails(notes: "Morning"));
+
+        var result = await _sut.ReplacePlaceAsync(_trip.Id, activity.Id, new ReplaceActivityPlaceDto { PlaceId = yoroiya.PlaceId });
+
+        await _repository.Received(1).UpdateAsync(_trip, Arg.Any<CancellationToken>());
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.Name, Is.EqualTo("Asakusa Yoroiya Ramen"));
+            Assert.That(result.Place!.PlaceId, Is.EqualTo("yoroiya-id"));
+            Assert.That(result.StartTime, Is.EqualTo(new TimeOnly(10, 0)));
+            Assert.That(result.Notes, Is.EqualTo("Morning"));
+        });
+    }
+
+    [Test]
+    public void ReplacePlaceAsync_WithUnknownPlace_ThrowsDomainException()
+    {
+        var activity = _trip.AddActivity("Senso-ji", FirstDay, Slot("10:00", "11:00"), place: SensoJi);
+
+        var ex = Assert.ThrowsAsync<DomainException>(() =>
+            _sut.ReplacePlaceAsync(_trip.Id, activity.Id, new ReplaceActivityPlaceDto { PlaceId = "unknown" }));
+
+        Assert.That(ex!.Message, Is.EqualTo("Place not found."));
+    }
+
+    [Test]
+    public void ReplacePlaceAsync_WithoutPlace_ThrowsDomainException()
+    {
+        var activity = _trip.AddActivity("Senso-ji", FirstDay, Slot("10:00", "11:00"), place: SensoJi);
+
+        var ex = Assert.ThrowsAsync<DomainException>(() =>
+            _sut.ReplacePlaceAsync(_trip.Id, activity.Id, new ReplaceActivityPlaceDto { PlaceId = " " }));
+
+        Assert.That(ex!.Message, Is.EqualTo("Place is required."));
+    }
 }

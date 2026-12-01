@@ -14,4 +14,8 @@ public interface IPlaceSearch
     Task<Place?> GetDetailsAsync(string placeId, string? sessionToken, CancellationToken cancellationToken = default);
 
     Task<Place?> FindAsync(string text, GeoPoint? near, CancellationToken cancellationToken = default);
+
+    Task<Place?> FindNearestAsync(string name, GeoPoint near, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<NearbyPlace>> SearchNearbyAsync(NearbySearch search, CancellationToken cancellationToken = default);
 }

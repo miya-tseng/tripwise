@@ -26,6 +26,12 @@ export function placeLink(place: Place): string {
   return `${MAPS_SEARCH_URL}?${params}`
 }
 
+export function placeSearchText(activityName: string): string {
+  const separator = Math.max(activityName.lastIndexOf('：'), activityName.lastIndexOf(':'))
+  const name = activityName.slice(separator + 1).trim()
+  return name === '' ? activityName.trim() : name
+}
+
 export function searchLink(text: string): string {
   const params = new URLSearchParams({ api: '1', query: text })
   return `${MAPS_SEARCH_URL}?${params}`

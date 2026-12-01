@@ -10,6 +10,7 @@ import {
   updateActivity,
   type MoveActivityInput,
 } from '@/api/activities'
+import { replaceActivityPlace } from '@/api/alternatives'
 import { fetchExchangeRates } from '@/api/exchangeRates'
 import { addStay, deleteStay, updateStay } from '@/api/stays'
 import { fetchTrip, updateTrip } from '@/api/trips'
@@ -139,6 +140,15 @@ export const useScheduleStore = defineStore('schedule', () => {
       error.value = errorMessage(e)
       return false
     }
+  }
+
+  async function replacePlace(activityId: string, placeId: string): Promise<void> {
+    if (!trip.value) {
+      return
+    }
+
+    const activity = await replaceActivityPlace(trip.value.id, activityId, placeId)
+    days.value = withActivity(days.value, activity)
   }
 
   async function remove(activityId: string): Promise<void> {
@@ -291,6 +301,7 @@ export const useScheduleStore = defineStore('schedule', () => {
     add,
     update,
     move,
+    replacePlace,
     remove,
     saveStay,
     removeStay,

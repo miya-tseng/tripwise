@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import type { Activity } from '@/types/activity'
 import type { Place } from '@/types/place'
-import { dayRouteLink, directionsLink, placeLink, placesOf, previousPlaceOf } from '../mapsLinks'
+import {
+  dayRouteLink,
+  directionsLink,
+  placeLink,
+  placeSearchText,
+  placesOf,
+  previousPlaceOf,
+} from '../mapsLinks'
 
 function place(id: string, latitude: number, longitude: number): Place {
   return {
@@ -127,5 +134,17 @@ describe('placesOf and previousPlaceOf', () => {
   it('finds the previous place skipping activities without a place', () => {
     expect(previousPlaceOf(activities, 2)).toEqual(sensoji)
     expect(previousPlaceOf(activities, 0)).toBeNull()
+  })
+})
+
+describe('placeSearchText', () => {
+  it('drops a meal or note in front of the place name', () => {
+    expect(placeSearchText('午餐：添好運')).toBe('添好運')
+    expect(placeSearchText('Lunch: Tim Ho Wan')).toBe('Tim Ho Wan')
+  })
+
+  it('keeps names without a prefix', () => {
+    expect(placeSearchText('太平山頂')).toBe('太平山頂')
+    expect(placeSearchText('Note:')).toBe('Note:')
   })
 })
