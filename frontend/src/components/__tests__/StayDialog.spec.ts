@@ -151,18 +151,15 @@ describe('StayDialog', () => {
     wrapper.unmount()
   })
 
-  it('sets the check-out from a quick choice up to the next stay', async () => {
-    const fourDays = ['2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05']
-    const later: Stay = { ...hotel, id: 'later', checkIn: '2026-12-04', checkOut: '2026-12-06' }
-    const { wrapper } = mountDialog({
-      dates: fourDays,
-      stays: [later],
-      initialCheckIn: '2026-12-01',
-      initialCheckOut: '2026-12-02',
-    })
+  it('stays until the end of the trip in one click', async () => {
+    const { wrapper } = mountDialog({ initialCheckIn: '2026-12-01', initialCheckOut: '2026-12-02' })
     const chips = wrapper.findAll('[data-testid="quick-check-out"]')
 
-    expect(chips.map((chip) => chip.text())).toEqual(['1 night', '2 nights', 'All 3 nights'])
+    expect(chips.map((chip) => chip.text())).toEqual([
+      '1 night',
+      '2 nights',
+      'Until the end of the trip',
+    ])
     expect(chips[0]!.attributes('aria-pressed')).toBe('true')
 
     await chips[2]!.trigger('click')
@@ -173,13 +170,33 @@ describe('StayDialog', () => {
     wrapper.unmount()
   })
 
+  it('only offers quick choices that fit before the next stay', async () => {
+    const fiveDays = ['2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05']
+    const later: Stay = { ...hotel, id: 'later', checkIn: '2026-12-03', checkOut: '2026-12-06' }
+    const { wrapper } = mountDialog({
+      dates: fiveDays,
+      stays: [later],
+      initialCheckIn: '2026-12-01',
+      initialCheckOut: '2026-12-02',
+    })
+    const chips = wrapper.findAll('[data-testid="quick-check-out"]')
+
+    expect(chips.map((chip) => chip.text())).toEqual(['1 night', '2 nights'])
+
+    await chips[1]!.trigger('click')
+
+    expect(wrapper.find('[data-testid="check-out-select"]').text()).toContain('Thu, Dec 3')
+    expect(wrapper.find('[data-testid="stay-nights"]').text()).toBe('2 nights')
+    wrapper.unmount()
+  })
+
   it('ignores the stay being edited when offering quick choices', () => {
     const { wrapper } = mountDialog({ stay: hotel, stays: [hotel] })
 
     expect(wrapper.findAll('[data-testid="quick-check-out"]').map((chip) => chip.text())).toEqual([
       '1 night',
       '2 nights',
-      'All 3 nights',
+      'Until the end of the trip',
     ])
     wrapper.unmount()
   })

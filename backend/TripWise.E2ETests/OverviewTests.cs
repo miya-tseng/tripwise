@@ -27,7 +27,7 @@ public class OverviewTests : SchedulePageTest
         await Page.GetByTestId("add-stay").ClickAsync();
         await Page.GetByTestId("use-custom-stay").ClickAsync();
         await Page.GetByLabel("Hotel or place").FillAsync("Hotel Gracery");
-        await Page.GetByTestId("stay-dialog").GetByTestId("quick-check-out").Filter(new() { HasText = "All 3 nights" }).ClickAsync();
+        await Page.GetByTestId("stay-dialog").GetByTestId("quick-check-out").Filter(new() { HasText = "Until the end of the trip" }).ClickAsync();
         await Page.GetByLabel("Total cost").FillAsync("9000");
         await Page.GetByTestId("save-stay").ClickAsync();
         await Expect(Page.GetByTestId("stay-dialog")).ToHaveCountAsync(0);

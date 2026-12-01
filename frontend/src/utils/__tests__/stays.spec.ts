@@ -134,23 +134,46 @@ describe('quick stay helpers', () => {
     expect(extendedByOneNight(stay({ cost: 0 })).cost).toBe(0)
   })
 
-  it('offers 1 to 3 nights and every free night', () => {
+  it('offers 1 to 3 nights and the rest of the trip', () => {
     expect(quickCheckOuts('2026-12-01', '2026-12-06')).toEqual([
       { label: '1 night', checkOut: '2026-12-02' },
       { label: '2 nights', checkOut: '2026-12-03' },
       { label: '3 nights', checkOut: '2026-12-04' },
-      { label: 'All 5 nights', checkOut: '2026-12-06' },
+      { label: 'Until the end of the trip', checkOut: '2026-12-06' },
     ])
   })
 
-  it('only offers choices that fit', () => {
+  it('does not repeat the night count that reaches the end of the trip', () => {
     expect(quickCheckOuts('2026-12-01', '2026-12-03')).toEqual([
       { label: '1 night', checkOut: '2026-12-02' },
-      { label: 'All 2 nights', checkOut: '2026-12-03' },
+      { label: 'Until the end of the trip', checkOut: '2026-12-03' },
     ])
     expect(quickCheckOuts('2026-12-01', '2026-12-02')).toEqual([
-      { label: '1 night', checkOut: '2026-12-02' },
+      { label: 'Until the end of the trip', checkOut: '2026-12-02' },
     ])
+  })
+
+  it('only offers choices that fit before the next stay', () => {
+    expect(quickCheckOuts('2026-12-01', '2026-12-08', '2026-12-03')).toEqual([
+      { label: '1 night', checkOut: '2026-12-02' },
+      { label: '2 nights', checkOut: '2026-12-03' },
+    ])
+    expect(quickCheckOuts('2026-12-01', '2026-12-08', '2026-12-06')).toEqual([
+      { label: '1 night', checkOut: '2026-12-02' },
+      { label: '2 nights', checkOut: '2026-12-03' },
+      { label: '3 nights', checkOut: '2026-12-04' },
+    ])
+  })
+
+  it('offers the rest of the trip when the next stay starts after it', () => {
+    expect(quickCheckOuts('2026-12-01', '2026-12-03', '2026-12-05')).toEqual([
+      { label: '1 night', checkOut: '2026-12-02' },
+      { label: 'Until the end of the trip', checkOut: '2026-12-03' },
+    ])
+  })
+
+  it('offers nothing without a valid check-in', () => {
+    expect(quickCheckOuts('', '2026-12-03')).toEqual([])
     expect(quickCheckOuts('2026-12-03', '2026-12-02')).toEqual([])
   })
 })

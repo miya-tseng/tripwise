@@ -129,12 +129,14 @@ const checkOutOptions = computed<SelectOption[]>(() =>
     })),
 )
 
-const lastFreeCheckOut = computed(() => {
+const nextCheckIn = computed(() => {
   const others = props.stays.filter((other) => other.id !== props.stay?.id)
-  return nextCheckInAfter(checkIn.value, others) ?? checkOutDates(props.dates).at(-1) ?? ''
+  return nextCheckInAfter(checkIn.value, others)
 })
 
-const quickChoices = computed(() => quickCheckOuts(checkIn.value, lastFreeCheckOut.value))
+const quickChoices = computed(() =>
+  quickCheckOuts(checkIn.value, checkOutDates(props.dates).at(-1) ?? '', nextCheckIn.value),
+)
 
 const nights = computed(() =>
   checkIn.value && checkOut.value ? countDays(checkIn.value, checkOut.value) - 1 : 0,

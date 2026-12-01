@@ -2,7 +2,6 @@ import type en from '../en/stay'
 
 export default {
   nights: '{n} 晚 | {n} 晚',
-  allNights: '全部 {n} 晚 | 全部 {n} 晚',
   range: '{from} → {to}',
   summary: {
     title: '住宿',
@@ -31,6 +30,7 @@ export default {
     checkIn: '入住',
     checkOut: '退房',
     quickCheckOut: '快速選擇退房日',
+    untilTripEnd: '住到行程結束',
     totalCost: '總費用',
     perNight: '每晚 {amount}',
     perNightWithTotal: '{perNight} · 總計約 {total}',

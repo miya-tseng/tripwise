@@ -139,12 +139,12 @@ public class StayTests : SchedulePageTest
     }
 
     [Test]
-    public async Task QuickChoice_CoversEveryNightInOneStep()
+    public async Task UntilTheEndOfTheTrip_AddsAStayForEveryNightInOneStep()
     {
         await Page.GetByTestId("add-stay").ClickAsync();
         await TypeStayNameAsync("Hotel Gracery");
 
-        await StayDialog().GetByTestId("quick-check-out").Filter(new() { HasText = "All 3 nights" }).ClickAsync();
+        await StayDialog().GetByTestId("quick-check-out").Filter(new() { HasText = "Until the end of the trip" }).ClickAsync();
         await Expect(Page.GetByTestId("stay-nights")).ToHaveTextAsync("3 nights");
         await SaveStayAsync();
 

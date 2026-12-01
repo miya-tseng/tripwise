@@ -60,16 +60,22 @@ export interface QuickCheckOut {
   checkOut: string
 }
 
-export function quickCheckOuts(checkIn: string, lastCheckOut: string): QuickCheckOut[] {
-  if (!checkIn || lastCheckOut <= checkIn) {
+export function quickCheckOuts(
+  checkIn: string,
+  tripEnd: string,
+  nextCheckIn: string | null = null,
+): QuickCheckOut[] {
+  if (!checkIn || tripEnd <= checkIn) {
     return []
   }
 
-  const maxNights = countDays(checkIn, lastCheckOut) - 1
-  const choices: QuickCheckOut[] = [1, 2, 3]
-    .filter((nights) => nights < maxNights)
+  const limit = nextCheckIn && nextCheckIn < tripEnd ? nextCheckIn : tripEnd
+  const reachesTripEnd = limit === tripEnd
+  const choices = [1, 2, 3]
     .map((nights) => ({ label: nightsLabel(nights), checkOut: addDays(checkIn, nights) }))
+    .filter((choice) => (reachesTripEnd ? choice.checkOut < tripEnd : choice.checkOut <= limit))
 
-  const allLabel = maxNights === 1 ? nightsLabel(1) : t('stay.allNights', maxNights)
-  return [...choices, { label: allLabel, checkOut: lastCheckOut }]
+  return reachesTripEnd
+    ? [...choices, { label: t('stay.dialog.untilTripEnd'), checkOut: tripEnd }]
+    : choices
 }

@@ -1,6 +1,5 @@
 export default {
   nights: '{n} night | {n} nights',
-  allNights: 'All {n} night | All {n} nights',
   range: '{from} → {to}',
   summary: {
     title: 'Stays',
@@ -29,6 +28,7 @@ export default {
     checkIn: 'Check-in',
     checkOut: 'Check-out',
     quickCheckOut: 'Quick check-out',
+    untilTripEnd: 'Until the end of the trip',
     totalCost: 'Total cost',
     perNight: '{amount} / night',
     perNightWithTotal: '{perNight} · ≈ {total} total',
