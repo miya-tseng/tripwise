@@ -35,6 +35,10 @@ import { extendedByOneNight, firstFreeNight, nextCheckInAfter } from '@/utils/st
 import { todayIso } from '@/utils/trips'
 import { dateFormat } from '@/i18n/format'
 import { useTravel } from '@/composables/useTravel'
+import { useBestRoute } from '@/composables/useBestRoute'
+import { linkPlaces } from '@/api/travel'
+import { errorMessage } from '@/utils/errors'
+import BestRouteDialog from '@/components/BestRouteDialog.vue'
 
 const props = withDefaults(
   defineProps<{
@@ -79,6 +83,55 @@ const travel = useTravel(
   computed(() => trip.value?.id ?? null),
   days,
 )
+
+const bestRoute = useBestRoute(
+  computed(() => trip.value?.id ?? null),
+  days,
+  () => store.refreshSchedule(),
+)
+
+const placeless = computed(() =>
+  days.value.flatMap((day) =>
+    day.activities.filter((activity) => !activity.place && activity.category !== 'Other'),
+  ),
+)
+const linking = ref(false)
+const linkResult = ref<string | null>(null)
+
+async function findPlaces() {
+  const id = trip.value?.id
+
+  if (!id || linking.value) {
+    return
+  }
+
+  linking.value = true
+  linkResult.value = null
+
+  try {
+    const result = await linkPlaces(id)
+    const messages = []
+
+    if (result.linked.length > 0) {
+      messages.push(t('schedule.linkPlaces.linked', result.linked.length))
+    }
+
+    if (result.notFound.length > 0) {
+      messages.push(
+        result.linked.length > 0
+          ? t('schedule.linkPlaces.notFound', { names: result.notFound.join('、') })
+          : t('schedule.linkPlaces.none'),
+      )
+    }
+
+    linkResult.value = messages.join(' ')
+    await store.refreshSchedule()
+  } catch (e) {
+    error.value = errorMessage(e)
+  } finally {
+    linking.value = false
+  }
+}
 
 watch(travel.error, (message) => {
   if (message) {
@@ -356,6 +409,74 @@ async function saveTrip(input: UpdateTripInput): Promise<boolean> {
           {{ ratesNote }}
         </p>
         <div
+          v-if="placeless.length > 0 || linkResult"
+          class="route-notice"
+          data-testid="link-places"
+        >
+          <span>{{
+            linkResult && placeless.length === 0
+              ? linkResult
+              : t('schedule.linkPlaces.missing', placeless.length)
+          }}</span>
+          <button
+            v-if="placeless.length > 0"
+            type="button"
+            class="btn btn-secondary btn-small"
+            :disabled="linking"
+            data-testid="link-places-button"
+            @click="findPlaces"
+          >
+            {{ linking ? t('schedule.linkPlaces.finding') : t('schedule.linkPlaces.button') }}
+          </button>
+          <button
+            v-else
+            type="button"
+            class="alert-close"
+            :aria-label="t('schedule.actions.dismiss')"
+            @click="linkResult = null"
+          >
+            ✕
+          </button>
+        </div>
+        <p
+          v-if="linkResult && placeless.length > 0"
+          class="link-result"
+          role="status"
+          data-testid="link-places-result"
+        >
+          {{ linkResult }}
+        </p>
+        <div
+          v-if="bestRoute.applied.value || bestRoute.undone.value"
+          role="status"
+          class="route-notice"
+          data-testid="best-route-notice-bar"
+        >
+          <span>{{
+            bestRoute.applied.value
+              ? t('schedule.bestRoute.applied', { n: bestRoute.applied.value.dayNumber })
+              : t('schedule.bestRoute.undone', { n: bestRoute.undone.value })
+          }}</span>
+          <button
+            v-if="bestRoute.applied.value"
+            type="button"
+            class="btn btn-secondary btn-small"
+            data-testid="best-route-undo"
+            @click="bestRoute.undo"
+          >
+            {{ t('schedule.bestRoute.undo') }}
+          </button>
+          <button
+            type="button"
+            class="alert-close"
+            :aria-label="t('schedule.actions.dismiss')"
+            data-testid="best-route-dismiss"
+            @click="bestRoute.dismiss"
+          >
+            ✕
+          </button>
+        </div>
+        <div
           v-if="error && !dialogOpen"
           role="alert"
           class="alert page-alert"
@@ -383,8 +504,9 @@ async function saveTrip(input: UpdateTripInput): Promise<boolean> {
         <template v-if="scheduleView === 'timeline'">
           <ScheduleDays
             :days="filters.visibleDays.value"
-            :area="trip?.destination?.name ?? null"
+            :area="trip?.destination?.name ?? trip?.name ?? null"
             :legs="travel.legsByActivity.value"
+            :return-legs="travel.returnLegs.value"
             :today="today"
             :active-date="paged ? currentDayDate : null"
             :editing-id="editing?.id ?? null"
@@ -397,6 +519,7 @@ async function saveTrip(input: UpdateTripInput): Promise<boolean> {
             @edit-stay="(stay) => openStayDialog({ stay })"
             @extend-stay="extendStay"
             @travel-mode="travel.chooseMode"
+            @best-route="bestRoute.show"
           />
           <DayPager
             v-if="paged && dates.length > 1"
@@ -456,6 +579,16 @@ async function saveTrip(input: UpdateTripInput): Promise<boolean> {
         @dismiss-error="store.clearError"
       />
 
+      <BestRouteDialog
+        :open="bestRoute.open.value"
+        :day-number="bestRoute.dayNumber.value"
+        :route="bestRoute.route.value"
+        :loading="bestRoute.loading.value"
+        :applying="bestRoute.applying.value"
+        :error="bestRoute.error.value"
+        @apply="bestRoute.apply"
+        @close="bestRoute.close"
+      />
       <StayDialog
         :open="stayDialogOpen"
         :dates="dates"
@@ -563,6 +696,26 @@ async function saveTrip(input: UpdateTripInput): Promise<boolean> {
 }
 
 .loading {
+  color: var(--color-muted);
+}
+.route-notice {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  padding: 0.6rem 0.9rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+  border-radius: var(--radius-sm);
+}
+
+.route-notice > span {
+  flex: 1;
+}
+.link-result {
+  margin-top: 0.4rem;
+  font-size: 0.85rem;
   color: var(--color-muted);
 }
 </style>

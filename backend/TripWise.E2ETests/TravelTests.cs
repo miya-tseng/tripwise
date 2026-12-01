@@ -17,7 +17,7 @@ public class TravelTests : SchedulePageTest
         await AddPlaceAsync("skytree", "Tokyo Skytree", day: 1, "10:30", "12:00");
 
         await Expect(Leg().GetByTestId("travel-summary")).ToHaveTextAsync("12 min · 1.8 km");
-        await Expect(Leg().GetByTestId("travel-mode")).ToHaveValueAsync("Transit");
+        await Expect(Leg().Locator("input[name='travel-mode']")).ToHaveValueAsync("Transit");
         await Expect(Leg().GetByTestId("travel-warning")).ToHaveCountAsync(0);
     }
 
@@ -28,11 +28,12 @@ public class TravelTests : SchedulePageTest
         await AddPlaceAsync("skytree", "Tokyo Skytree", day: 1, "10:30", "12:00");
         await Expect(Leg().GetByTestId("travel-summary")).ToHaveTextAsync("12 min · 1.8 km");
 
-        await Leg().GetByTestId("travel-mode").SelectOptionAsync("Walk");
+        await Leg().GetByTestId("travel-mode").GetByTestId("select-trigger").ClickAsync();
+        await Leg().GetByTestId("select-option").Filter(new() { HasText = "Walk" }).ClickAsync();
 
         await Expect(Leg().GetByTestId("travel-summary")).ToHaveTextAsync("23 min · 1.8 km");
         await Page.ReloadAsync();
-        await Expect(Leg().GetByTestId("travel-mode")).ToHaveValueAsync("Walk");
+        await Expect(Leg().Locator("input[name='travel-mode']")).ToHaveValueAsync("Walk");
     }
 
     [Test]

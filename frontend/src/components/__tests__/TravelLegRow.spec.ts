@@ -56,13 +56,18 @@ describe('TravelLegRow', () => {
 
   it('lets the traveller choose how to get there', async () => {
     const wrapper = mountRow()
-    const select = wrapper.get('[data-testid="travel-mode"]')
+    const mode = wrapper.get('[data-testid="travel-mode"]')
+    const trigger = mode.get('[data-testid="select-trigger"]')
 
-    expect((select.element as HTMLSelectElement).value).toBe('Transit')
-    await select.setValue('Walk')
+    expect(trigger.text()).toContain('Transit')
+    expect(trigger.attributes('aria-label')).toBe('How to get to Tokyo Skytree')
+    await trigger.trigger('click')
+    const walk = mode
+      .findAll('[data-testid="select-option"]')
+      .find((option) => option.text().includes('Walk'))
+    await walk!.trigger('click')
 
     expect(wrapper.emitted('mode')).toEqual([['Walk']])
-    expect(wrapper.text()).toContain('How to get to Tokyo Skytree')
   })
 
   it('only shows the directions link while the leg is loading', () => {

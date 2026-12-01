@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import SelectMenu, { type SelectOption } from '@/components/SelectMenu.vue'
 import { useI18n } from 'vue-i18n'
 import { TRAVEL_MODES, type TravelLeg, type TravelMode } from '@/types/travel'
 import { formatDuration, legSummary, TRAVEL_ICONS } from '@/utils/travel'
@@ -9,6 +10,7 @@ const props = defineProps<{
   toName: string
   fromName: string
   directionsUrl: string
+  fixedMode?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -19,22 +21,33 @@ const { t } = useI18n()
 
 const mode = computed(() => props.leg?.mode ?? 'Transit')
 
-function onModeChange(event: Event) {
-  emit('mode', (event.target as HTMLSelectElement).value as TravelMode)
+const modeOptions = computed<SelectOption[]>(() =>
+  TRAVEL_MODES.map((option) => ({
+    value: option,
+    label: `${TRAVEL_ICONS[option]} ${t(`schedule.travel.modes.${option}`)}`,
+  })),
+)
+
+function onModeChange(value: string) {
+  emit('mode', value as TravelMode)
 }
 </script>
 
 <template>
   <div class="travel" :class="{ tight: leg?.notEnoughTime }" data-testid="travel-leg">
     <template v-if="leg">
-      <label class="mode">
-        <span class="visually-hidden">{{ t('schedule.travel.modeLabel', { name: toName }) }}</span>
-        <select :value="mode" data-testid="travel-mode" @change="onModeChange">
-          <option v-for="option in TRAVEL_MODES" :key="option" :value="option">
-            {{ TRAVEL_ICONS[option] }} {{ t(`schedule.travel.modes.${option}`) }}
-          </option>
-        </select>
-      </label>
+      <span v-if="fixedMode" class="fixed-mode" data-testid="travel-fixed-mode">{{
+        modeOptions.find((option) => option.value === mode)?.label
+      }}</span>
+      <div v-else class="mode" data-testid="travel-mode">
+        <SelectMenu
+          :model-value="mode"
+          :options="modeOptions"
+          :label="t('schedule.travel.modeLabel', { name: toName })"
+          name="travel-mode"
+          @update:model-value="onModeChange"
+        />
+      </div>
       <span v-if="leg.found" class="summary" data-testid="travel-summary">{{
         legSummary(leg)
       }}</span>
@@ -75,17 +88,30 @@ function onModeChange(event: Event) {
   color: var(--color-muted);
 }
 
-.mode select {
-  min-height: 1.75rem;
-  padding: 0.1rem 0.4rem;
-  font: inherit;
-  font-size: 0.76rem;
+.mode :deep(.select-trigger) {
+  min-height: 1.85rem;
+  height: auto;
+  gap: 0.3rem;
+  padding: 0.15rem 0.55rem 0.15rem 0.7rem;
+  font-size: 0.78rem;
   font-weight: 600;
-  color: var(--color-text);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
   border-radius: 999px;
-  cursor: pointer;
+}
+
+.mode :deep(.select-trigger .chevron) {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+
+.mode :deep(.select-menu) {
+  min-width: 9.5rem;
+  font-size: 0.85rem;
+}
+
+.fixed-mode {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-muted);
 }
 
 .summary {

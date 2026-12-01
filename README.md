@@ -135,7 +135,11 @@ Usage limits keep the free tier from running out:
 
 ### Travel between places
 
-Between two consecutive places on a day, the itinerary shows how to get there (transit by default, or walk / drive per leg), the travel time and distance, and warns when there is not enough time between the activities. Times come from the Google **Routes API** with the same `GooglePlaces:ApiKey`, so that key must also allow `routes.googleapis.com`. Each leg is cached for 24 hours (`GoogleRoutes:CacheDuration`). Without a key, or with `GooglePlaces:Provider=Fake`, times are estimated from the straight-line distance. When no public transport route is found (Google does not offer transit routes in Japan), walking is shown.
+Between two consecutive places on a day, the itinerary shows how to get there (transit by default, or walk / drive per leg), the travel time and distance, and warns when there is not enough time between the activities. When the night before has a stay, the day starts at that hotel, and it ends with the way back to tonight's hotel. Times come from the Google **Routes API** with the same `GooglePlaces:ApiKey`, so that key must also allow `routes.googleapis.com`. Each leg is cached for 24 hours (`GoogleRoutes:CacheDuration`). Without a key, or with `GooglePlaces:Provider=Fake`, times are estimated from the straight-line distance. When no public transport route is found (Google does not offer transit routes in Japan), walking is shown for up to 2 km and driving for longer distances.
+
+### Best route for a day
+
+Each day with at least two places that can move has a **Best route** button. It reorders those places to shorten the travel (all orders are tried for up to 8 places, nearest neighbour plus 2-opt above that, starting from last night's stay and ending at tonight's stay when there are stays), then re-times them back to back with the travel time in between, keeping each activity's length. Booked or paid activities and activities without a place never move. The new order is only a preview until **Apply new order**; after applying, **Undo** puts the previous times back.
 
 ### Day map
 

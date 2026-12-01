@@ -6,8 +6,22 @@ namespace TripWise.Api.Controllers;
 
 [ApiController]
 [Route("api/trips/{tripId:guid}")]
-public class TravelController(TravelService travelService) : ControllerBase
+public class TravelController(TravelService travelService, BestRouteService bestRoute) : ControllerBase
 {
+    [HttpPost("days/{date}/best-route")]
+    public async Task<ActionResult<BestRouteDto>> ProposeBestRoute(Guid tripId, DateOnly date, CancellationToken cancellationToken)
+    {
+        return await bestRoute.ProposeAsync(tripId, date, cancellationToken);
+    }
+
+    [HttpPut("days/{date}/times")]
+    public async Task<IActionResult> SetDayTimes(Guid tripId, DateOnly date, DayTimesDto input, CancellationToken cancellationToken)
+    {
+        await bestRoute.SetTimesAsync(tripId, date, input, cancellationToken);
+
+        return NoContent();
+    }
+
     [HttpGet("travel")]
     public async Task<ActionResult<IReadOnlyList<TravelLegDto>>> GetLegs(Guid tripId, CancellationToken cancellationToken)
     {

@@ -7,6 +7,7 @@ import DayStayRow from '@/components/DayStayRow.vue'
 import DayMap, { type DayMapStop } from '@/components/DayMap.vue'
 import TravelLegRow from '@/components/TravelLegRow.vue'
 import type { Activity, ScheduleDay } from '@/types/activity'
+import type { Place } from '@/types/place'
 import type { Stay } from '@/types/stay'
 import type { TravelLeg, TravelMode } from '@/types/travel'
 import { dateParts, formatDayLabel } from '@/utils/date'
@@ -23,8 +24,10 @@ const props = withDefaults(
     activeDate?: string | null
     area?: string | null
     legs?: Record<string, TravelLeg>
+    returnLegs?: Record<string, TravelLeg>
   }>(),
   {
+    returnLegs: () => ({}),
     area: null,
     legs: () => ({}),
     editingId: null,
@@ -43,6 +46,7 @@ const emit = defineEmits<{
   editStay: [stay: Stay]
   extendStay: [stay: Stay]
   travelMode: [activityId: string, mode: TravelMode]
+  bestRoute: [date: string, dayNumber: number]
 }>()
 
 const { t } = useI18n()
@@ -82,15 +86,47 @@ async function selectFromMap(activityId: string) {
     ?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })
 }
 
-function directionsFor(activities: Activity[], index: number): string | null {
-  const activity = activities[index]
-  const place = activity?.place
-  const previous = previousPlaceOf(activities, index)
-  return place && previous ? directionsLink(previous, place, props.legs[activity.id]?.mode) : null
+function morningStay(day: ScheduleDay): Stay | null {
+  return day.checkingOut ?? (day.stay && day.stay.checkIn < day.date ? day.stay : null)
 }
 
-function previousPlaceName(activities: Activity[], index: number): string {
-  return previousPlaceOf(activities, index)?.name ?? ''
+function startOf(day: ScheduleDay, index: number): { name: string; place: Place } | null {
+  const previous = previousPlaceOf(day.activities, index)
+
+  if (previous) {
+    return { name: previous.name, place: previous }
+  }
+
+  const hotel = morningStay(day)
+  return hotel?.place ? { name: hotel.name, place: hotel.place } : null
+}
+
+function directionsFor(day: ScheduleDay, index: number): string | null {
+  const activity = day.activities[index]
+  const place = activity?.place
+  const start = startOf(day, index)
+  return place && start ? directionsLink(start.place, place, props.legs[activity.id]?.mode) : null
+}
+
+function lastPlaceOf(day: ScheduleDay): Place | null {
+  return placesOf(day.activities).at(-1) ?? null
+}
+
+function returnDirections(day: ScheduleDay): string | null {
+  const last = lastPlaceOf(day)
+  const hotel = day.stay?.place
+  return last && hotel && props.returnLegs[day.date]
+    ? directionsLink(last, hotel, props.returnLegs[day.date]!.mode)
+    : null
+}
+
+function canFindBestRoute(day: ScheduleDay): boolean {
+  return (
+    day.activities.filter(
+      (activity) =>
+        activity.place && activity.bookingStatus !== 'Booked' && activity.bookingStatus !== 'Paid',
+    ).length >= 2
+  )
 }
 
 function dayTotalText(day: ScheduleDay): string {
@@ -160,6 +196,16 @@ function confirmDelete() {
           >
             {{ openMaps.has(day.date) ? t('schedule.days.hideMap') : t('schedule.days.showMap') }}
           </button>
+          <button
+            v-if="canFindBestRoute(day)"
+            type="button"
+            class="map-toggle"
+            :aria-label="t('schedule.bestRoute.buttonLabel', { n: index + 1 })"
+            data-testid="best-route"
+            @click="emit('bestRoute', day.date, index + 1)"
+          >
+            {{ t('schedule.bestRoute.button') }}
+          </button>
           <a
             v-if="dayRouteLink(placesOf(day.activities))"
             class="day-route"
@@ -199,16 +245,12 @@ function confirmDelete() {
       </button>
       <ul v-else class="timeline">
         <template v-for="(activity, activityIndex) in day.activities" :key="activity.id">
-          <li
-            v-if="directionsFor(day.activities, activityIndex)"
-            class="directions"
-            data-testid="directions"
-          >
+          <li v-if="directionsFor(day, activityIndex)" class="directions" data-testid="directions">
             <TravelLegRow
               :leg="legs[activity.id] ?? null"
               :to-name="activity.name"
-              :from-name="previousPlaceName(day.activities, activityIndex)"
-              :directions-url="directionsFor(day.activities, activityIndex)!"
+              :from-name="startOf(day, activityIndex)!.name"
+              :directions-url="directionsFor(day, activityIndex)!"
               @mode="emit('travelMode', activity.id, $event)"
             />
           </li>
@@ -223,6 +265,15 @@ function confirmDelete() {
             @suggest="emit('suggest', $event)"
           />
         </template>
+        <li v-if="returnDirections(day)" class="directions" data-testid="directions-back">
+          <TravelLegRow
+            :leg="returnLegs[day.date] ?? null"
+            :to-name="day.stay!.name"
+            :from-name="lastPlaceOf(day)!.name"
+            :directions-url="returnDirections(day)!"
+            fixed-mode
+          />
+        </li>
       </ul>
 
       <DayStayRow

@@ -307,6 +307,21 @@ describe('ScheduleDays', () => {
       expect(wrapper.find('[data-testid="activity-map-search"]').exists()).toBe(false)
     })
 
+    it('searches only the place name without a meal in front', () => {
+      const dinner: Activity = {
+        ...freeTime,
+        id: 'dinner',
+        name: '晚餐：麥奀雲吞麵世家',
+        category: 'Food',
+      }
+      const wrapper = mount(ScheduleDays, {
+        props: { days: [{ date: '2026-12-01', activities: [dinner] }], area: '香港四天' },
+      })
+
+      const url = new URL(wrapper.get('[data-testid="activity-map-search"]').attributes('href')!)
+      expect(url.searchParams.get('query')).toBe('麥奀雲吞麵世家, 香港四天')
+    })
+
     it('does not repeat the area already in the name', () => {
       const sight: Activity = {
         ...freeTime,
@@ -352,9 +367,32 @@ describe('ScheduleDays', () => {
         ).searchParams.get('travelmode'),
       ).toBe('walking')
 
-      await wrapper.get('[data-testid="travel-mode"]').setValue('Drive')
+      await wrapper
+        .get('[data-testid="travel-mode"] [data-testid="select-trigger"]')
+        .trigger('click')
+      await wrapper
+        .findAll('[data-testid="travel-mode"] [data-testid="select-option"]')
+        .find((option) => option.text().includes('Drive'))!
+        .trigger('click')
 
       expect(wrapper.emitted('travelMode')).toEqual([['evening', 'Drive']])
+    })
+
+    it('offers the best route when two places can move', async () => {
+      const wrapper = mountWithPlaces([morning, freeTime, evening])
+
+      await wrapper.get('[data-testid="best-route"]').trigger('click')
+
+      expect(wrapper.get('[data-testid="best-route"]').attributes('aria-label')).toBe(
+        'Find the best route for day 1',
+      )
+      expect(wrapper.emitted('bestRoute')).toEqual([['2026-12-01', 1]])
+    })
+
+    it('does not offer the best route when booked places cannot move', () => {
+      const wrapper = mountWithPlaces([morning, { ...evening, bookingStatus: 'Booked' }])
+
+      expect(wrapper.find('[data-testid="best-route"]').exists()).toBe(false)
     })
 
     it('shows directions from the previous place, skipping activities without a place', () => {
@@ -563,6 +601,60 @@ describe('ScheduleDays stays', () => {
     { date: '2026-12-02', activities: [], stay: hotel },
     { date: '2026-12-03', activities: [], stay: null, checkingOut: hotel },
   ]
+
+  it('starts the day at the hotel and goes back to it at night', () => {
+    const hotelPlace = {
+      placeId: 'gracery',
+      name: 'Hotel Gracery',
+      address: 'Shinjuku',
+      latitude: 35.69,
+      longitude: 139.7,
+      googleMapsUri: 'https://maps.google.com/?cid=gracery',
+    }
+    const temple = {
+      ...sensoji,
+      id: 'temple',
+      date: '2026-12-02',
+      place: {
+        ...hotelPlace,
+        placeId: 'senso',
+        name: 'Senso-ji',
+        latitude: 35.71,
+        longitude: 139.79,
+      },
+    }
+    const stay = { ...hotel, place: hotelPlace }
+    const wrapper = mount(ScheduleDays, {
+      props: {
+        days: [{ date: '2026-12-02', activities: [temple], stay }],
+        returnLegs: {
+          '2026-12-02': {
+            fromActivityId: 'temple',
+            toActivityId: null,
+            toStayId: 'hotel',
+            date: '2026-12-02',
+            mode: 'Transit',
+            modeChosen: false,
+            found: true,
+            distanceMeters: 9000,
+            durationMinutes: 30,
+            transfers: 0,
+            gapMinutes: 0,
+            notEnoughTime: false,
+          },
+        },
+      },
+    })
+
+    const links = wrapper
+      .findAll('[data-testid="directions-link"] .directions-full')
+      .map((link) => link.text())
+    expect(links).toEqual(['Directions from Hotel Gracery', 'Directions from Senso-ji'])
+    const back = wrapper.get('[data-testid="directions-back"]')
+    expect(back.get('[data-testid="travel-summary"]').text()).toBe('30 min · 9.0 km')
+    expect(back.find('[data-testid="travel-mode"]').exists()).toBe(false)
+    expect(back.get('[data-testid="travel-fixed-mode"]').text()).toContain('Transit')
+  })
 
   it("shows tonight's stay with the night number", () => {
     const wrapper = mount(ScheduleDays, { props: { days: stayDays } })

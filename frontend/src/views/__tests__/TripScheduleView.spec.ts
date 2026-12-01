@@ -24,7 +24,7 @@ import SuggestionsPanel from '@/components/SuggestionsPanel.vue'
 import { createMemoryStorage } from '@/test/memoryStorage'
 import TableView from '@/components/TableView.vue'
 import TripScheduleView from '../TripScheduleView.vue'
-import { fetchTravel } from '@/api/travel'
+import { fetchTravel, linkPlaces } from '@/api/travel'
 
 vi.mock('@/api/activities')
 vi.mock('@/api/trips')
@@ -1286,5 +1286,51 @@ describe('TripScheduleView add flow', () => {
     expect(bar.find('h1').text()).toBe('Tokyo')
     expect(bar.find('[data-testid="trip-total"]').exists()).toBe(true)
     expect(bar.find('[data-testid="add-activity"]').exists()).toBe(true)
+  })
+
+  describe('finding the places of activities', () => {
+    beforeEach(() => {
+      vi.resetAllMocks()
+    })
+
+    it('offers to find places for activities without one and reloads the plan', async () => {
+      mockLoadedTrip()
+      const lunch = {
+        ...shibuya,
+        id: 'lunch',
+        name: 'Lunch: Tim Ho Wan',
+        category: 'Food' as const,
+        place: null,
+      }
+      vi.mocked(fetchSchedule).mockResolvedValueOnce({
+        tripId: 'tokyo-id',
+        ratesAvailable: true,
+        ratesUpdatedAt: '2026-01-01T00:00:00Z',
+        days: [
+          { date: '2026-12-01', activities: [lunch] },
+          { date: '2026-12-02', activities: [] },
+        ],
+      })
+      vi.mocked(linkPlaces).mockResolvedValue({ linked: [], notFound: ['Lunch: Tim Ho Wan'] })
+      const wrapper = await mountView()
+
+      const banner = wrapper.get('[data-testid="link-places"]')
+      expect(banner.text()).toContain(
+        '1 activity has no place yet, so maps, travel times and nearby ideas cannot use it.',
+      )
+
+      await banner.get('[data-testid="link-places-button"]').trigger('click')
+      await flushPromises()
+
+      expect(linkPlaces).toHaveBeenCalledWith('tokyo-id')
+      expect(fetchSchedule).toHaveBeenCalledTimes(2)
+    })
+
+    it('does not show the banner when every activity has a place or is not a place', async () => {
+      mockLoadedTrip()
+      const wrapper = await mountView()
+
+      expect(wrapper.find('[data-testid="link-places"]').exists()).toBe(false)
+    })
   })
 })

@@ -26,7 +26,7 @@ public static class PlannerInstructions
         text.AppendLine("- When you are done, reply with a short summary of the proposal, at most 6 lines, without listing every activity.");
         text.AppendLine("- If the request is unclear, ask one short question instead of guessing.");
         text.AppendLine();
-        text.AppendLine($"Today is {today:yyyy-MM-dd} ({today.DayOfWeek.ToString(CultureInfo.InvariantCulture)}). Use it for words like \"next month\", \"this weekend\" or \"12月\" (the next December that has not passed).");
+        text.AppendLine($"Today is {today:yyyy-MM-dd} ({today.DayOfWeek}). Use it for words like \"next month\", \"this weekend\" or \"12月\" (the next December that has not passed).");
         text.AppendLine();
 
         if (snapshot is null)

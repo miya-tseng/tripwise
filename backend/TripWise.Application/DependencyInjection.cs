@@ -28,6 +28,7 @@ public static class DependencyInjection
         services.AddScoped<PlannerService>();
         services.AddScoped<PlannerConversationService>();
         services.AddScoped<TravelService>();
+        services.AddScoped<BestRouteService>();
         services.AddScoped<PlaceLinkService>();
 
         return services;

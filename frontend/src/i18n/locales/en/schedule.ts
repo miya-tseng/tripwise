@@ -110,4 +110,32 @@ export default {
     notEnoughTime: 'Not enough time to get there',
     gap: 'Only {gap} between activities',
   },
+  bestRoute: {
+    button: '🧭 Best route',
+    buttonLabel: 'Find the best route for day {n}',
+    title: 'Best route for day {n}',
+    loading: 'Finding the shortest order…',
+    saves: 'Saves {minutes} of travel',
+    travel: 'Travel {before} → {after}',
+    fixed: 'Booked or without a place, so it stays',
+    moved: 'New time',
+    alreadyBest: 'This day is already in the best order.',
+    tooFewPlaces:
+      'There need to be at least two places that can move. Booked activities and activities without a place stay where they are.',
+    doesNotFit: 'A better order would run past midnight, so the day stays as it is.',
+    apply: 'Apply new order',
+    close: 'Close',
+    applied: 'Day {n} was reordered.',
+    undo: 'Undo',
+    undone: 'Day {n} is back to how it was.',
+  },
+  linkPlaces: {
+    missing:
+      '{n} activity has no place yet, so maps, travel times and nearby ideas cannot use it. | {n} activities have no place yet, so maps, travel times and nearby ideas cannot use them.',
+    button: '🔍 Find their places',
+    finding: 'Finding places…',
+    linked: 'Found the place of {n} activity. | Found the places of {n} activities.',
+    notFound: "Couldn't find: {names}. Edit them to choose a place.",
+    none: "Couldn't find any of them. Edit them to choose a place.",
+  },
 }

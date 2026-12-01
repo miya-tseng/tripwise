@@ -21,6 +21,19 @@ public class TravelStepDefinitions(
         factory.Routes.TransitAvailable = false;
     }
 
+    [Given("the trip has a stay at the place {string} from {DateOnly} to {DateOnly}")]
+    public async Task GivenTheTripHasAStayAtThePlace(string placeId, DateOnly checkIn, DateOnly checkOut)
+    {
+        var created = await client.PostAsJsonAsync($"{TripUrl}/stays", new SaveStayDto
+        {
+            Name = string.Empty,
+            CheckIn = checkIn,
+            CheckOut = checkOut,
+            PlaceId = placeId,
+        }, ApiJson.Options);
+        created.EnsureSuccessStatusCode();
+    }
+
     [When("I get the travel between places")]
     public async Task WhenIGetTheTravelBetweenPlaces()
     {
@@ -63,10 +76,20 @@ public class TravelStepDefinitions(
     {
         var legs = (await client.GetFromJsonAsync<List<TravelLegDto>>($"{TripUrl}/travel", ApiJson.Options))!;
         var activities = await ActivitiesAsync();
+        var schedule = (await client.GetFromJsonAsync<ScheduleDto>($"{TripUrl}/schedule", ApiJson.Options))!;
         var names = activities.ToDictionary(activity => activity.Id, activity => activity.Name);
 
-        var described = legs.Select(leg =>
-            $"{names[leg.FromActivityId]} → {names[leg.ToActivityId]}: {leg.Mode}{(leg.ModeChosen ? " (chosen)" : string.Empty)} " +
+        foreach (var stay in schedule.Stays)
+        {
+            names[stay.Id] = stay.Name;
+        }
+
+        var described = legs
+            .OrderBy(leg => leg.Date)
+            .ThenBy(leg => leg.FromStayId is null ? 1 : 0)
+            .ThenBy(leg => leg.ToStayId is null ? 0 : 1)
+            .Select(leg =>
+            $"{names[(leg.FromActivityId ?? leg.FromStayId)!.Value]} → {names[(leg.ToActivityId ?? leg.ToStayId)!.Value]}: {leg.Mode}{(leg.ModeChosen ? " (chosen)" : string.Empty)} " +
             $"{leg.DurationMinutes} min, {leg.DistanceMeters} m, gap {leg.GapMinutes} min" +
             (leg.NotEnoughTime ? ", not enough time" : string.Empty));
 

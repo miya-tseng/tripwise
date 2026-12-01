@@ -3,7 +3,7 @@ import { fetchTravel, setArrivalMode } from '@/api/travel'
 import type { ScheduleDay } from '@/types/activity'
 import { DEFAULT_TRAVEL_MODE, type TravelLeg, type TravelMode } from '@/types/travel'
 import { errorMessage } from '@/utils/errors'
-import { legsByDestination } from '@/utils/travel'
+import { legsByDestination, returnLegsByDate } from '@/utils/travel'
 
 export function useTravel(tripId: Ref<string | null>, days: Ref<ScheduleDay[]>) {
   const legs = ref<TravelLeg[]>([])
@@ -54,6 +54,7 @@ export function useTravel(tripId: Ref<string | null>, days: Ref<ScheduleDay[]>) 
   return {
     legs,
     legsByActivity: computed(() => legsByDestination(legs.value)),
+    returnLegs: computed(() => returnLegsByDate(legs.value)),
     error,
     chooseMode,
     reload: load,

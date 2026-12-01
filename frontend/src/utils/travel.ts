@@ -36,5 +36,11 @@ export function legSummary(leg: TravelLeg): string {
 }
 
 export function legsByDestination(legs: TravelLeg[]): Record<string, TravelLeg> {
-  return Object.fromEntries(legs.map((leg) => [leg.toActivityId, leg]))
+  return Object.fromEntries(
+    legs.flatMap((leg) => (leg.toActivityId ? [[leg.toActivityId, leg] as const] : [])),
+  )
+}
+
+export function returnLegsByDate(legs: TravelLeg[]): Record<string, TravelLeg> {
+  return Object.fromEntries(legs.flatMap((leg) => (leg.toStayId ? [[leg.date, leg] as const] : [])))
 }

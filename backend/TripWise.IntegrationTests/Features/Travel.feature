@@ -41,12 +41,26 @@ Feature: Travel between places
     When I choose to get to "Tokyo Skytree" by default
     Then the travel is "Senso-ji → Tokyo Skytree: Transit 12 min, 1783 m, gap 30 min"
 
-  Scenario: Walking is shown when there is no public transport
+  Scenario: Walking is shown for a short way when there is no public transport
     Given the trip has the place "fake-senso-ji" on 2021-05-01 from 09:00 to 10:00
     And the trip has the place "fake-tokyo-skytree" on 2021-05-01 from 10:30 to 12:00
     And public transport routes are not available
     When I get the travel between places
     Then the travel is "Senso-ji → Tokyo Skytree: Walk 23 min, 1783 m, gap 30 min"
+
+  Scenario: Driving is shown for a long way when there is no public transport
+    Given the trip has the place "fake-senso-ji" on 2021-05-01 from 09:00 to 10:00
+    And the trip has the place "fake-tokyo-tower" on 2021-05-01 from 11:00 to 12:00
+    And public transport routes are not available
+    When I get the travel between places
+    Then the travel is "Senso-ji → Tokyo Tower: Drive 28 min, 10106 m, gap 60 min"
+
+  Scenario: The day starts and ends at the hotel
+    Given the trip has a stay at the place "fake-tokyo-tower" from 2021-05-01 to 2021-05-03
+    And the trip has the place "fake-senso-ji" on 2021-05-02 from 09:00 to 10:00
+    And the trip has the place "fake-tokyo-skytree" on 2021-05-02 from 10:30 to 12:00
+    When I get the travel between places
+    Then the travel is "Tokyo Tower → Senso-ji: Transit 40 min, 10106 m, gap 0 min | Senso-ji → Tokyo Skytree: Transit 12 min, 1783 m, gap 30 min | Tokyo Skytree → Tokyo Tower: Transit 42 min, 10682 m, gap 0 min"
 
   Scenario: Choosing how to get to an unknown activity
     When I choose to get to an unknown activity by "Walk"

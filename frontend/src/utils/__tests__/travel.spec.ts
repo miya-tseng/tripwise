@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { formatDistance, formatDuration, legsByDestination, legSummary } from '../travel'
+import {
+  formatDistance,
+  formatDuration,
+  legsByDestination,
+  legSummary,
+  returnLegsByDate,
+} from '../travel'
 import type { TravelLeg } from '@/types/travel'
 
 const leg: TravelLeg = {
@@ -40,5 +46,12 @@ describe('travel formatting', () => {
 
   it('finds each leg by the activity it leads to', () => {
     expect(legsByDestination([leg])).toEqual({ b: leg })
+  })
+
+  it('keeps the way back to the hotel apart, by day', () => {
+    const back = { ...leg, fromActivityId: 'b', toActivityId: null, toStayId: 'hotel' }
+
+    expect(legsByDestination([leg, back])).toEqual({ b: leg })
+    expect(returnLegsByDate([leg, back])).toEqual({ '2026-12-01': back })
   })
 })

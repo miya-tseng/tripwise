@@ -17,8 +17,10 @@ const props = withDefaults(
     name?: string
     placeholder?: string
     align?: 'start' | 'end'
+    label?: string
   }>(),
   {
+    label: undefined,
     name: undefined,
     placeholder: undefined,
     align: 'start',
@@ -145,6 +147,7 @@ function onKeydown(event: KeyboardEvent) {
       class="text-input select-trigger"
       role="combobox"
       aria-haspopup="listbox"
+      :aria-label="label"
       :aria-expanded="open"
       :aria-controls="listboxId"
       :aria-activedescendant="activeOptionId"
