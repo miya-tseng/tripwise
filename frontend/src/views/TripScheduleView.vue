@@ -19,6 +19,7 @@ import { useActivityFilters } from '@/composables/useActivityFilters'
 import { useElementHeight } from '@/composables/useElementHeight'
 import { useMediaQuery } from '@/composables/useMediaQuery'
 import { useScheduleView } from '@/composables/useScheduleView'
+import { usePlannerStore } from '@/stores/planner'
 import { useScheduleStore } from '@/stores/schedule'
 import type { Activity, SaveActivityInput } from '@/types/activity'
 import type { GeoPoint } from '@/types/place'
@@ -68,6 +69,13 @@ const {
   suggestionsLoading,
   suggestionsError,
 } = storeToRefs(store)
+
+const planner = usePlannerStore()
+
+watch(
+  () => planner.appliedCount,
+  () => store.refreshSchedule(),
+)
 
 const tripId = toRef(props, 'id')
 const header = ref<InstanceType<typeof TripScheduleHeader> | null>(null)
@@ -456,7 +464,13 @@ async function saveTrip(input: UpdateTripInput): Promise<boolean> {
 <style scoped>
 .page {
   min-height: 100vh;
-  padding-bottom: 4.5rem;
+  padding-bottom: 6.5rem;
+}
+
+@media (max-width: 720px) {
+  .page {
+    padding-bottom: 10rem;
+  }
 }
 
 .status {

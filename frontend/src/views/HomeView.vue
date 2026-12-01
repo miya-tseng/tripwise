@@ -227,7 +227,7 @@ function confirmDelete() {
 .page {
   max-width: 1040px;
   margin: 0 auto;
-  padding: 2rem clamp(1.25rem, 3.5vw, 2.75rem) 4.5rem;
+  padding: 2rem clamp(1.25rem, 3.5vw, 2.75rem) 7rem;
   display: flex;
   flex-direction: column;
   gap: 2rem;

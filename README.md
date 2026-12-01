@@ -111,6 +111,18 @@ dotnet user-secrets set "Gemini:ApiKey" "<gemini key>" --project backend/TripWis
 
 Defaults: `Gemini:Model=gemini-3.5-flash-lite` with fallback `gemini-3.1-flash-lite`, results cached per place for 24 hours. Use a key from a project **without billing** to stay on the free tier.
 
+### Plan with AI (Gemini agent)
+
+Every page has a ✨ button in the bottom-right corner that opens a chat with a Gemini agent. The interface is in English; the agent answers in the language of the question (Chinese questions get Traditional Chinese answers).
+
+- It knows which page is open and gets that page's data, so it can answer questions such as "what does this chart mean?" on the overview or "what is left to book?" on the checklist.
+- On the home and all trips pages, describe where and when to go (e.g. "4 days in Kyoto in December, love temples and food"). It proposes a new trip with its activities, and the trip is created only after pressing **Create trip**.
+- On a trip's pages, ask for changes (e.g. "make day 2 relaxed"). Changes are applied only after pressing **Apply**. The chat follows the trip across its pages.
+
+It uses function calling to create a trip and to add, move and remove activities. Places are resolved with Google Places, and every proposal goes through the same domain rules as manual edits. It uses the same `Gemini:ApiKey`. Without a key, a fake planner is used. It understands "Kyoto for 2 days from 2026-12-10", "把淺草寺加到第 1 天", "Remove Breakfast", "Plan my trip", and questions about the current page.
+
+Optional settings: `Gemini:PlannerModel` and `Gemini:PlannerFallbackModels` (default to `Gemini:Model` and `Gemini:FallbackModels`). A model with stronger tool use, such as a non-lite Flash model, gives better itineraries.
+
 ### Day map
 
 Each day can show its places on a map (Maps JavaScript API). The map needs a **separate browser key** restricted by HTTP referrer, set in `frontend/.env.local` (git-ignored):

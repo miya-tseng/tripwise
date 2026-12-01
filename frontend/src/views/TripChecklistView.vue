@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { usePlannerStore } from '@/stores/planner'
 import { computed, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { fetchTrip } from '@/api/trips'
@@ -25,9 +26,11 @@ const percent = computed(() =>
 )
 const packingSuggestions = computed(() => missingSuggestions(itemsIn(items.value, 'ToPack')))
 
+const planner = usePlannerStore()
+
 watch(
-  () => props.id,
-  async (id) => {
+  () => [props.id, planner.appliedCount] as const,
+  async ([id]) => {
     trip.value = null
     void store.load(id)
 

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { RouterView, useRoute } from 'vue-router'
+import AiAssistant from '@/components/AiAssistant.vue'
 import AppNav from '@/components/AppNav.vue'
 import BottomNav from '@/components/BottomNav.vue'
 import { sectionOfRoute } from '@/utils/tripNav'
@@ -19,6 +20,7 @@ const appSection = computed(() =>
     <RouterView />
     <BottomNav v-if="section && tripId" :trip-id="tripId" :active="section" />
     <AppNav v-else-if="appSection" :active="appSection" />
+    <AiAssistant />
   </div>
 </template>
 

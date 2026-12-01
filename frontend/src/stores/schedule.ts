@@ -78,6 +78,18 @@ export const useScheduleStore = defineStore('schedule', () => {
     }
   }
 
+  async function refreshSchedule(): Promise<void> {
+    if (!trip.value) {
+      return
+    }
+
+    try {
+      applySchedule(await fetchSchedule(trip.value.id))
+    } catch (e) {
+      error.value = errorMessage(e)
+    }
+  }
+
   async function add(input: SaveActivityInput): Promise<boolean> {
     if (!trip.value) {
       return false
@@ -275,6 +287,7 @@ export const useScheduleStore = defineStore('schedule', () => {
     suggestionsLoading,
     suggestionsError,
     load,
+    refreshSchedule,
     add,
     update,
     move,

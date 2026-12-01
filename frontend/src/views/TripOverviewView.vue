@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { usePlannerStore } from '@/stores/planner'
 import { computed, inject, ref, watch } from 'vue'
 import { errorMessage } from '@/utils/errors'
 import { routerKey } from 'vue-router'
@@ -37,9 +38,11 @@ const ratesSource = computed(() => {
   return `Totals in TWD · Rates by Exchange Rate API, updated ${updated}`
 })
 
+const planner = usePlannerStore()
+
 watch(
-  () => props.id,
-  async (id) => {
+  () => [props.id, planner.appliedCount] as const,
+  async ([id]) => {
     loading.value = true
     error.value = null
 

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount, RouterLinkStub } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
 import { routerKey, type Router } from 'vue-router'
 import { fetchOverview } from '@/api/overview'
 import SpendByDayChart from '@/components/SpendByDayChart.vue'
@@ -98,6 +99,7 @@ async function mountView(router: Router | null = null) {
 
 describe('TripOverviewView', () => {
   beforeEach(() => {
+    setActivePinia(createPinia())
     vi.resetAllMocks()
   })
 
