@@ -3,12 +3,15 @@ import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import type { AttentionItem } from '@/types/overview'
 import { attentionView } from '@/utils/overview'
+import { useI18n } from 'vue-i18n'
 
 const props = defineProps<{
   tripId: string
   items: AttentionItem[]
   startDate: string
 }>()
+
+const { t } = useI18n()
 
 const attention = computed(() =>
   props.items.map((item) => ({ item, view: attentionView(item, props.startDate) })),
@@ -28,7 +31,7 @@ function attentionLink(kind: string, dayNumber: number) {
 <template>
   <div class="panel-content">
     <p v-if="attention.length === 0" class="all-set" data-testid="all-set">
-      ✓ All set. Every night has a stay and nothing is waiting to be booked.
+      {{ t('overview.attention.allSet') }}
     </p>
     <ul v-else class="attention-list">
       <li

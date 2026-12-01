@@ -39,6 +39,7 @@ export interface AttentionItem {
   date: string
   itemId: string | null
   name: string | null
+  count?: number | null
 }
 
 export interface TripOverview {

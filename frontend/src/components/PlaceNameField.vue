@@ -1,8 +1,11 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import PlaceSearch from '@/components/PlaceSearch.vue'
 import type { GeoPoint, PlaceSuggestion } from '@/types/place'
 
 export type PlaceNameMode = 'place' | 'custom'
+
+const { t } = useI18n()
 
 withDefaults(
   defineProps<{
@@ -76,7 +79,7 @@ function useCustomName() {
       :data-testid="placeTestid"
       @click="mode = 'place'"
     >
-      Search a real place instead
+      {{ t('activity.place.searchInstead') }}
     </button>
   </div>
 </template>

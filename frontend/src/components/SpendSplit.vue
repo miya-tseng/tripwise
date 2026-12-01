@@ -3,10 +3,13 @@ import { computed } from 'vue'
 import type { TripOverview } from '@/types/overview'
 import { currencyName, formatCurrency, formatTwd } from '@/utils/money'
 import { share } from '@/utils/overview'
+import { useI18n } from 'vue-i18n'
 
 const props = defineProps<{
   overview: TripOverview
 }>()
+
+const { t } = useI18n()
 
 const activityShare = computed(() =>
   share(props.overview.activitiesInTwd, props.overview.totalInTwd),
@@ -36,21 +39,21 @@ function twd(amount: number | null): string {
       <ul class="split-legend">
         <li>
           <span class="swatch activities" aria-hidden="true" />
-          Activities
+          {{ t('overview.split.activities') }}
           <b data-testid="split-activities">{{ twd(overview.activitiesInTwd) }}</b>
           <small>{{ activityShare }}%</small>
         </li>
         <li>
           <span class="swatch stays" aria-hidden="true" />
-          Stays
+          {{ t('overview.split.stays') }}
           <b data-testid="split-stays">{{ twd(overview.staysInTwd) }}</b>
           <small>{{ 100 - activityShare }}%</small>
         </li>
       </ul>
     </template>
-    <p v-else class="muted">No costs yet.</p>
+    <p v-else class="muted">{{ t('overview.split.noCosts') }}</p>
 
-    <h3 class="sub-title">By currency</h3>
+    <h3 class="sub-title">{{ t('overview.split.byCurrency') }}</h3>
     <ul v-if="overview.spendByCurrency.length > 0" class="currency-list" data-testid="by-currency">
       <li v-for="item in overview.spendByCurrency" :key="item.currency">
         <span class="currency-code" :title="currencyName(item.currency)">{{ item.currency }}</span>
@@ -60,7 +63,7 @@ function twd(amount: number | null): string {
         >
       </li>
     </ul>
-    <p v-else class="muted">Nothing paid yet.</p>
+    <p v-else class="muted">{{ t('overview.split.nothingPaid') }}</p>
   </div>
 </template>
 

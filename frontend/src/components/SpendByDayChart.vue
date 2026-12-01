@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type { DaySpend } from '@/types/overview'
-import { dateParts, formatDayLabel } from '@/utils/date'
+import { formatDayLabel } from '@/utils/date'
 import { formatTwd } from '@/utils/money'
-import { axisTicks, compactTwd, dayMax, percentOf } from '@/utils/overview'
+import { axisTicks, compactTwd, dayMax, monthDayLabel, percentOf } from '@/utils/overview'
+import { useI18n } from 'vue-i18n'
 
 const props = defineProps<{
   days: DaySpend[]
@@ -12,6 +13,8 @@ const props = defineProps<{
 const emit = defineEmits<{
   openDay: [dayNumber: number]
 }>()
+
+const { t } = useI18n()
 
 const hovered = ref<DaySpend | null>(null)
 
@@ -24,19 +27,25 @@ function amountText(amount: number | null): string {
 }
 
 function label(day: DaySpend): string {
-  return `Day ${day.dayNumber}, ${formatDayLabel(day.date)}: ${amountText(day.totalInTwd)}`
+  return t('overview.byDay.barLabel', {
+    n: day.dayNumber,
+    date: formatDayLabel(day.date),
+    amount: amountText(day.totalInTwd),
+  })
 }
 </script>
 
 <template>
   <div class="chart" data-testid="spend-by-day">
-    <ul class="legend" aria-label="Legend">
-      <li><span class="swatch activities" aria-hidden="true" />Activities</li>
-      <li><span class="swatch stays" aria-hidden="true" />Stays</li>
+    <ul class="legend" :aria-label="t('overview.byDay.legend')">
+      <li>
+        <span class="swatch activities" aria-hidden="true" />{{ t('overview.byDay.activities') }}
+      </li>
+      <li><span class="swatch stays" aria-hidden="true" />{{ t('overview.byDay.stays') }}</li>
     </ul>
 
     <p v-if="!hasSpend" class="empty" data-testid="spend-by-day-empty">
-      No costs yet. Add a cost to an activity or a stay to see it here.
+      {{ t('overview.byDay.empty') }}
     </p>
 
     <div v-else class="plot">
@@ -84,25 +93,32 @@ function label(day: DaySpend): string {
               role="tooltip"
               data-testid="day-tooltip"
             >
-              <strong>Day {{ day.dayNumber }} · {{ formatDayLabel(day.date) }}</strong>
+              <strong>{{
+                t('overview.byDay.tooltipTitle', {
+                  n: day.dayNumber,
+                  date: formatDayLabel(day.date),
+                })
+              }}</strong>
               <span class="tooltip-row">
-                <span class="swatch activities" aria-hidden="true" />Activities
+                <span class="swatch activities" aria-hidden="true" />{{
+                  t('overview.byDay.activities')
+                }}
                 <b>{{ amountText(day.activitiesInTwd) }}</b>
               </span>
               <span class="tooltip-row">
-                <span class="swatch stays" aria-hidden="true" />Stay
+                <span class="swatch stays" aria-hidden="true" />{{ t('overview.byDay.stay') }}
                 <b>{{ amountText(day.stayInTwd) }}</b>
               </span>
               <span class="tooltip-row total">
-                Total <b>{{ amountText(day.totalInTwd) }}</b>
+                {{ t('overview.byDay.total') }} <b>{{ amountText(day.totalInTwd) }}</b>
               </span>
             </span>
           </button>
         </div>
         <div class="x-axis" aria-hidden="true">
           <span v-for="day in days" :key="day.date">
-            <b>D{{ day.dayNumber }}</b>
-            <small>{{ dateParts(day.date).month }} {{ dateParts(day.date).day }}</small>
+            <b>{{ t('overview.byDay.axisDay', { n: day.dayNumber }) }}</b>
+            <small>{{ monthDayLabel(day.date) }}</small>
           </span>
         </div>
       </div>
@@ -110,19 +126,21 @@ function label(day: DaySpend): string {
 
     <table class="visually-hidden">
       <caption>
-        Spend by day in TWD
+        {{
+          t('overview.byDay.caption')
+        }}
       </caption>
       <thead>
         <tr>
-          <th scope="col">Day</th>
-          <th scope="col">Activities</th>
-          <th scope="col">Stay</th>
-          <th scope="col">Total</th>
+          <th scope="col">{{ t('overview.byDay.day') }}</th>
+          <th scope="col">{{ t('overview.byDay.activities') }}</th>
+          <th scope="col">{{ t('overview.byDay.stay') }}</th>
+          <th scope="col">{{ t('overview.byDay.total') }}</th>
         </tr>
       </thead>
       <tbody>
         <tr v-for="day in days" :key="day.date">
-          <th scope="row">Day {{ day.dayNumber }}</th>
+          <th scope="row">{{ t('overview.byDay.rowDay', { n: day.dayNumber }) }}</th>
           <td>{{ amountText(day.activitiesInTwd) }}</td>
           <td>{{ amountText(day.stayInTwd) }}</td>
           <td>{{ amountText(day.totalInTwd) }}</td>

@@ -1,18 +1,22 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
-import { TRIP_NAV, tripRoute, type TripSection } from '@/utils/tripNav'
+import { useI18n } from 'vue-i18n'
+import LanguageSwitch from '@/components/LanguageSwitch.vue'
+import { TRIP_NAV, tripRoute, tripSectionLabel, type TripSection } from '@/utils/tripNav'
 
 defineProps<{
   tripId: string
   active: TripSection
 }>()
+
+const { t } = useI18n()
 </script>
 
 <template>
-  <nav class="bottom-nav" aria-label="Trip navigation" data-testid="bottom-nav">
+  <nav class="bottom-nav" :aria-label="t('nav.trip')" data-testid="bottom-nav">
     <RouterLink :to="{ name: 'home' }" class="nav-item" data-testid="nav-trips">
       <span class="nav-icon" aria-hidden="true">🏠</span>
-      <span class="nav-label">Trips</span>
+      <span class="nav-label">{{ t('nav.trips') }}</span>
     </RouterLink>
     <RouterLink
       v-for="item in TRIP_NAV"
@@ -24,12 +28,25 @@ defineProps<{
       :data-testid="`nav-${item.section}`"
     >
       <span class="nav-icon" aria-hidden="true">{{ item.icon }}</span>
-      <span class="nav-label">{{ item.label }}</span>
+      <span class="nav-label">{{ tripSectionLabel(item.section) }}</span>
     </RouterLink>
+    <LanguageSwitch class="nav-language" />
   </nav>
 </template>
 
 <style scoped>
+.nav-language {
+  display: none;
+}
+
+@media (min-width: 721px) {
+  .nav-language {
+    display: inline-flex;
+    align-self: center;
+    margin-top: auto;
+  }
+}
+
 .bottom-nav {
   display: none;
 }

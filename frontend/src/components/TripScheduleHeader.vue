@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import DayStrip from '@/components/DayStrip.vue'
 import FilterMenu from '@/components/FilterMenu.vue'
@@ -8,6 +9,8 @@ import type { Trip } from '@/types/trip'
 import type { ScheduleView } from '@/utils/activityTable'
 import type { CategoryMeta } from '@/utils/activityDetails'
 import { formatDateRange } from '@/utils/date'
+
+const { t } = useI18n()
 
 defineProps<{
   trip: Trip
@@ -38,7 +41,12 @@ const emit = defineEmits<{
   <header class="trip-bar" data-testid="trip-bar">
     <div class="bar-inner">
       <div class="bar-top">
-        <RouterLink to="/" class="back-link" aria-label="All trips" data-testid="back-link">
+        <RouterLink
+          to="/"
+          class="back-link"
+          :aria-label="t('schedule.header.allTrips')"
+          data-testid="back-link"
+        >
           <svg viewBox="0 0 20 20" aria-hidden="true">
             <path
               d="M16 10H5m4-4-4 4 4 4"
@@ -59,30 +67,30 @@ const emit = defineEmits<{
             <span aria-hidden="true">·</span>
             <span
               ><span data-testid="trip-days">{{ trip.days }}</span>
-              {{ trip.days === 1 ? 'day' : 'days' }}</span
+              {{ t('schedule.header.dayUnit', trip.days) }}</span
             >
             <span aria-hidden="true">·</span>
             <span
               ><span data-testid="activity-count">{{ activityCount }}</span>
-              {{ activityCount === 1 ? 'activity' : 'activities' }}</span
+              {{ t('schedule.header.activityUnit', activityCount) }}</span
             >
           </p>
         </div>
         <div class="budget" :title="ratesNote">
-          <span class="budget-label">Budget</span>
+          <span class="budget-label">{{ t('schedule.header.budget') }}</span>
           <span class="budget-value" data-testid="trip-total">{{ budget }}</span>
         </div>
         <div class="bar-actions">
           <button
             type="button"
             class="btn btn-secondary btn-small edit-trip"
-            aria-label="Edit trip"
-            title="Edit trip"
+            :aria-label="t('schedule.header.editTrip')"
+            :title="t('schedule.header.editTrip')"
             data-testid="edit-trip"
             @click="emit('editTrip')"
           >
             <span class="edit-trip-icon" aria-hidden="true">✎</span>
-            <span class="edit-trip-label">Edit trip</span>
+            <span class="edit-trip-label">{{ t('schedule.header.editTrip') }}</span>
           </button>
           <button
             type="button"
@@ -90,13 +98,13 @@ const emit = defineEmits<{
             data-testid="add-activity"
             @click="emit('addActivity')"
           >
-            + Add activity
+            {{ t('schedule.header.addActivity') }}
           </button>
         </div>
       </div>
 
       <div class="bar-bottom">
-        <div class="view-toggle" role="group" aria-label="Schedule view">
+        <div class="view-toggle" role="group" :aria-label="t('schedule.header.scheduleView')">
           <button
             v-for="option in VIEW_OPTIONS"
             :key="option.value"
@@ -105,7 +113,7 @@ const emit = defineEmits<{
             :data-testid="`view-${option.value}`"
             @click="emit('changeView', option.value)"
           >
-            {{ option.label }}
+            {{ t(`schedule.views.${option.value}`) }}
           </button>
         </div>
         <DayStrip

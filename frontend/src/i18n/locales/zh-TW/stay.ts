@@ -1,0 +1,40 @@
+import type en from '../en/stay'
+
+export default {
+  nights: '{n} 晚 | {n} 晚',
+  allNights: '全部 {n} 晚 | 全部 {n} 晚',
+  range: '{from} → {to}',
+  summary: {
+    title: '住宿',
+    count: '{n} 間住宿 | {n} 間住宿',
+    hide: '收合',
+    show: '展開',
+    withoutStay: '{nights}尚未安排住宿',
+    add: '+ 新增住宿',
+  },
+  day: {
+    checkOut: '退房',
+    tonight: '今晚',
+    night: '第 {night} 晚，共 {total} 晚',
+    noStay: '尚未安排住宿',
+    sameAsLastNight: '同前一晚 · {name}',
+    add: '+ 新增住宿',
+  },
+  dialog: {
+    editing: '編輯中',
+    eyebrow: '住宿安排',
+    editTitle: '編輯「{name}」',
+    addTitle: '新增住宿',
+    nameLabel: '飯店或地點',
+    namePlaceholder: '例如：新宿的 Airbnb',
+    customLabel: '地圖上找不到？直接輸入名稱',
+    checkIn: '入住',
+    checkOut: '退房',
+    quickCheckOut: '快速選擇退房日',
+    totalCost: '總費用',
+    perNight: '每晚 {amount}',
+    perNightWithTotal: '{perNight} · 總計約 {total}',
+    deleteTitle: '要刪除住宿嗎？',
+    deleteMessage: '要從行程中刪除「{name}」嗎？',
+  },
+} satisfies typeof en

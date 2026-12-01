@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import BaseDialog from '@/components/BaseDialog.vue'
 import { nextTick, ref, useId, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 const props = withDefaults(
   defineProps<{
@@ -11,8 +12,8 @@ const props = withDefaults(
     cancelLabel?: string
   }>(),
   {
-    confirmLabel: 'Confirm',
-    cancelLabel: 'Cancel',
+    confirmLabel: undefined,
+    cancelLabel: undefined,
   },
 )
 
@@ -20,6 +21,8 @@ const emit = defineEmits<{
   confirm: []
   cancel: []
 }>()
+
+const { t } = useI18n()
 
 const titleId = useId()
 const messageId = useId()
@@ -70,7 +73,7 @@ watch(
         data-testid="cancel-button"
         @click="emit('cancel')"
       >
-        {{ cancelLabel }}
+        {{ cancelLabel ?? t('ui.cancel') }}
       </button>
       <button
         type="button"
@@ -78,7 +81,7 @@ watch(
         data-testid="confirm-button"
         @click="emit('confirm')"
       >
-        {{ confirmLabel }}
+        {{ confirmLabel ?? t('ui.confirm') }}
       </button>
     </div>
   </BaseDialog>

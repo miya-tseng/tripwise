@@ -2,10 +2,13 @@
 import type { Expense } from '@/types/overview'
 import { formatDayLabel } from '@/utils/date'
 import { formatCurrency, formatTwd } from '@/utils/money'
+import { useI18n } from 'vue-i18n'
 
 defineProps<{
   expenses: Expense[]
 }>()
+
+const { t } = useI18n()
 
 function twd(amount: number | null): string {
   return amount === null ? '—' : formatTwd(amount)
@@ -29,7 +32,7 @@ function twd(amount: number | null): string {
         </span>
       </li>
     </ol>
-    <p v-else class="muted">No costs yet.</p>
+    <p v-else class="muted">{{ t('overview.topExpenses.noCosts') }}</p>
   </div>
 </template>
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { computed } from 'vue'
 import SelectMenu from '@/components/SelectMenu.vue'
 import type { ExchangeRates } from '@/types/currency'
@@ -23,6 +24,8 @@ const props = withDefaults(
   },
 )
 
+const { t } = useI18n()
+
 const amount = defineModel<string>('amount', { required: true })
 const currency = defineModel<string>('currency', { required: true })
 
@@ -33,7 +36,7 @@ const currencyOptions = computed(() => currencySelectOptions(currency.value, pro
   <div class="field">
     <span class="field-label">
       {{ label }}
-      <span class="field-optional">Optional</span>
+      <span class="field-optional">{{ t('activity.cost.optional') }}</span>
     </span>
     <div class="cost-row" :class="{ invalid: error }">
       <input

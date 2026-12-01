@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { ref } from 'vue'
 import type { Stay } from '@/types/stay'
 import { bookingStatusMeta } from '@/utils/activityDetails'
@@ -15,13 +16,15 @@ const emit = defineEmits<{
   edit: [stay: Stay]
 }>()
 
+const { t } = useI18n()
+
 const staysOpen = ref(false)
 </script>
 
 <template>
-  <section class="stays" aria-label="Stays" data-testid="stays-section">
+  <section class="stays" :aria-label="t('stay.summary.title')" data-testid="stays-section">
     <div class="stays-head">
-      <h2 class="stays-title">Stays</h2>
+      <h2 class="stays-title">{{ t('stay.summary.title') }}</h2>
       <button
         v-if="stays.length > 0"
         type="button"
@@ -30,11 +33,13 @@ const staysOpen = ref(false)
         data-testid="stays-toggle"
         @click="staysOpen = !staysOpen"
       >
-        🛏 {{ stays.length }} {{ stays.length === 1 ? 'stay' : 'stays' }}
-        <span class="stays-toggle-hint">{{ staysOpen ? 'Hide' : 'Show' }}</span>
+        🛏 {{ t('stay.summary.count', stays.length) }}
+        <span class="stays-toggle-hint">{{
+          staysOpen ? t('stay.summary.hide') : t('stay.summary.show')
+        }}</span>
       </button>
       <span v-if="nightsWithoutStay > 0" class="stays-hint" data-testid="nights-without-stay">
-        {{ nightsLabel(nightsWithoutStay) }} without a stay
+        {{ t('stay.summary.withoutStay', { nights: nightsLabel(nightsWithoutStay) }) }}
       </span>
       <button
         type="button"
@@ -42,7 +47,7 @@ const staysOpen = ref(false)
         data-testid="add-stay"
         @click="emit('add')"
       >
-        + Add stay
+        {{ t('stay.summary.add') }}
       </button>
     </div>
     <ul v-if="stays.length > 0" class="stay-cards" :class="{ collapsed: !staysOpen }">

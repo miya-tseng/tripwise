@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useId } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useClickOutside } from '@/composables/useClickOutside'
 import { useFloatingPanel } from '@/composables/useFloatingPanel'
 
@@ -24,6 +25,8 @@ const props = withDefaults(
 const emit = defineEmits<{
   'update:modelValue': [value: string]
 }>()
+
+const { t } = useI18n()
 
 const panelId = useId()
 const root = ref<HTMLElement | null>(null)
@@ -117,7 +120,11 @@ function onPanelKeydown(event: KeyboardEvent) {
       aria-haspopup="dialog"
       :aria-expanded="open"
       :aria-controls="panelId"
-      :aria-label="label ? `${label}: ${modelValue || 'not set'}` : undefined"
+      :aria-label="
+        label
+          ? t('ui.time.triggerLabel', { label, value: modelValue || t('ui.time.notSet') })
+          : undefined
+      "
       data-testid="time-trigger"
       @click="toggle"
       @keydown="onTriggerKeydown"
@@ -147,16 +154,23 @@ function onPanelKeydown(event: KeyboardEvent) {
         :class="`placement-${floating.placement.value}`"
         :style="floating.style.value"
         role="dialog"
-        :aria-label="label ? `Choose ${label.toLowerCase()} time` : 'Choose time'"
+        :aria-label="
+          label ? t('ui.time.chooseFor', { label: label.toLowerCase() }) : t('ui.time.choose')
+        "
         data-testid="time-panel"
         @keydown="onPanelKeydown"
       >
         <div class="column-labels" aria-hidden="true">
-          <span>Hour</span>
-          <span>Min</span>
+          <span>{{ t('ui.time.hourShort') }}</span>
+          <span>{{ t('ui.time.minuteShort') }}</span>
         </div>
         <div class="columns">
-          <div class="column" role="group" aria-label="Hour" data-testid="hour-column">
+          <div
+            class="column"
+            role="group"
+            :aria-label="t('ui.time.hour')"
+            data-testid="hour-column"
+          >
             <button
               v-for="hour in hours"
               :key="hour"
@@ -170,7 +184,12 @@ function onPanelKeydown(event: KeyboardEvent) {
               {{ hour }}
             </button>
           </div>
-          <div class="column" role="group" aria-label="Minute" data-testid="minute-column">
+          <div
+            class="column"
+            role="group"
+            :aria-label="t('ui.time.minute')"
+            data-testid="minute-column"
+          >
             <button
               v-for="minute in minutes"
               :key="minute"

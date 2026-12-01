@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { storeToRefs } from 'pinia'
+import { useI18n } from 'vue-i18n'
 import AppBar from '@/components/AppBar.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import TripRow from '@/components/TripRow.vue'
@@ -11,6 +12,8 @@ import { groupByMonth, groupTrips, searchTrips, todayIso } from '@/utils/trips'
 type Tab = 'upcoming' | 'past'
 
 const props = withDefaults(defineProps<{ today?: string }>(), { today: () => todayIso() })
+
+const { t } = useI18n()
 
 const store = useTripsStore()
 const { trips, loading, error, deletingId } = storeToRefs(store)
@@ -25,9 +28,7 @@ const tabTrips = computed(() => (tab.value === 'upcoming' ? upcoming.value : gro
 const results = computed(() => searchTrips(tabTrips.value, query.value))
 const months = computed(() => groupByMonth(results.value))
 const confirmMessage = computed(() =>
-  tripToDelete.value
-    ? `Are you sure you want to delete "${tripToDelete.value.name}"? This cannot be undone.`
-    : '',
+  tripToDelete.value ? t('trips.deleteMessage', { name: tripToDelete.value.name }) : '',
 )
 
 onMounted(() => {
@@ -46,7 +47,7 @@ function confirmDelete() {
   <AppBar />
   <main class="page">
     <header class="head">
-      <h1 class="display">All trips</h1>
+      <h1 class="display">{{ t('trips.allTrips') }}</h1>
       <label class="search">
         <svg viewBox="0 0 20 20" aria-hidden="true">
           <circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.7" />
@@ -61,12 +62,12 @@ function confirmDelete() {
           v-model="query"
           class="text-input"
           type="search"
-          placeholder="Search by name or destination"
-          aria-label="Search trips"
+          :placeholder="t('trips.searchPlaceholder')"
+          :aria-label="t('trips.searchLabel')"
           data-testid="trip-search"
         />
       </label>
-      <div class="tabs" role="tablist" aria-label="Trips">
+      <div class="tabs" role="tablist" :aria-label="t('trips.tabs')">
         <button
           type="button"
           role="tab"
@@ -75,7 +76,7 @@ function confirmDelete() {
           data-testid="tab-upcoming"
           @click="tab = 'upcoming'"
         >
-          Upcoming <span class="tab-count">{{ upcoming.length }}</span>
+          {{ t('trips.upcoming') }} <span class="tab-count">{{ upcoming.length }}</span>
         </button>
         <button
           type="button"
@@ -85,7 +86,7 @@ function confirmDelete() {
           data-testid="tab-past"
           @click="tab = 'past'"
         >
-          Past <span class="tab-count">{{ groups.past.length }}</span>
+          {{ t('trips.past') }} <span class="tab-count">{{ groups.past.length }}</span>
         </button>
       </div>
     </header>
@@ -95,7 +96,7 @@ function confirmDelete() {
       <button
         type="button"
         class="alert-close"
-        aria-label="Dismiss"
+        :aria-label="t('ui.dismiss')"
         data-testid="dismiss-error"
         @click="store.clearError"
       >
@@ -103,14 +104,14 @@ function confirmDelete() {
       </button>
     </div>
 
-    <p v-if="loading" class="muted">Loading...</p>
+    <p v-if="loading" class="muted">{{ t('ui.loading') }}</p>
     <p v-else-if="results.length === 0" class="empty" data-testid="no-trips">
       {{
         query.trim()
-          ? `No trips match "${query.trim()}".`
+          ? t('trips.noMatch', { query: query.trim() })
           : tab === 'upcoming'
-            ? 'No upcoming trips yet.'
-            : 'No past trips yet.'
+            ? t('trips.noUpcoming')
+            : t('trips.noPast')
       }}
     </p>
     <div v-else class="months">
@@ -137,9 +138,9 @@ function confirmDelete() {
 
     <ConfirmDialog
       :open="tripToDelete !== null"
-      title="Delete trip?"
+      :title="t('trips.deleteTitle')"
       :message="confirmMessage"
-      confirm-label="Delete"
+      :confirm-label="t('ui.delete')"
       @confirm="confirmDelete"
       @cancel="tripToDelete = null"
     />

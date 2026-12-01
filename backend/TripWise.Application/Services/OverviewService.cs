@@ -150,6 +150,7 @@ public class OverviewService(ITripRepository repository, IExchangeRateProvider e
             Kind = AttentionKind.ChecklistOpen,
             Date = trip.Period.Start,
             Name = open == 1 ? "1 checklist item left" : $"{open} checklist items left",
+            Count = open,
         };
     }
 }

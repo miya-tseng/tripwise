@@ -1,16 +1,19 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 
 defineProps<{
   name: string
   meta?: string
 }>()
+
+const { t } = useI18n()
 </script>
 
 <template>
   <header class="page-header" data-testid="trip-page-header">
     <div class="header-inner">
-      <RouterLink to="/" class="back-link" aria-label="All trips" data-testid="back-link">
+      <RouterLink to="/" class="back-link" :aria-label="t('nav.allTrips')" data-testid="back-link">
         <svg viewBox="0 0 20 20" aria-hidden="true">
           <path
             d="M16 10H5m4-4-4 4 4 4"

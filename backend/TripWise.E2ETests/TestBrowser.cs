@@ -2,9 +2,12 @@ using Microsoft.Playwright;
 
 namespace TripWise.E2ETests;
 
-public static class DevToolsOverlay
+public static class TestBrowser
 {
-    private const string HideScript = """
+    private const string Script = """
+        if (!localStorage.getItem('tripwise.locale')) {
+          localStorage.setItem('tripwise.locale', 'en');
+        }
         document.addEventListener('DOMContentLoaded', () => {
           const style = document.createElement('style');
           style.textContent = '#__vue-devtools-container__ { display: none !important; }';
@@ -12,5 +15,5 @@ public static class DevToolsOverlay
         });
         """;
 
-    public static Task HideAsync(IBrowserContext context) => context.AddInitScriptAsync(HideScript);
+    public static Task PrepareAsync(IBrowserContext context) => context.AddInitScriptAsync(Script);
 }

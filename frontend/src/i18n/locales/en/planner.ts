@@ -1,0 +1,55 @@
+export default {
+  eyebrow: 'AI planner',
+  title: '✨ Plan with AI',
+  startOver: 'Start over',
+  close: 'Close',
+  intro: {
+    newTrip:
+      'Tell me where and when you want to go and what you like. I will create the trip and plan every day. Nothing is saved until you press {action}. Ask in any language and I will answer in it.',
+    trip: 'Tell me what kind of trip you want. I will suggest real places and times, and nothing changes until you press {action}. Ask in any language and I will answer in it.',
+  },
+  examples: {
+    trip: [
+      'Fill my empty days with food and museums',
+      'Plan a relaxed day 1 with no early start',
+      'Add a famous sight near my hotel on day 2',
+    ],
+    newTrip: [
+      '4 days in Kyoto in December, love temples and food',
+      'Plan 3 days in Tokyo next month',
+      'A week in Seoul for food and shopping',
+    ],
+  },
+  thinking: 'Planning…',
+  proposal: 'Proposed changes',
+  activities: 'Activities',
+  proposedChanges: 'Proposed changes',
+  discard: 'Discard',
+  apply: 'Apply',
+  applyChanges: 'Apply {changes}',
+  applying: 'Applying...',
+  createTrip: 'Create trip',
+  creating: 'Creating...',
+  dismiss: 'Dismiss',
+  placeholder: {
+    newTrip: 'e.g. 4 days in Kyoto in December, love food and temples',
+    trip: 'e.g. make day 2 relaxed and add a ramen place',
+  },
+  messageLabel: 'Message the AI planner',
+  send: 'Send',
+  button: {
+    open: 'Plan with AI',
+    close: 'Close AI planner',
+    closeShort: 'Close',
+  },
+  changes: '{n} change | {n} changes',
+  days: '{n} day | {n} days',
+  day: 'Day {n}',
+  verbs: {
+    add: 'Add',
+    move: 'Move',
+    remove: 'Remove',
+  },
+  applied: 'Applied {changes} to your trip.',
+  created: 'Created "{name}". Ask me to change anything in it.',
+}

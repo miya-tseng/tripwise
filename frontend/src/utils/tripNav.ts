@@ -1,17 +1,22 @@
+import { t } from '@/i18n'
+
 export type TripSection = 'itinerary' | 'overview' | 'checklist'
 
 export interface TripNavItem {
   section: TripSection
-  label: string
   icon: string
   routeName: string
 }
 
 export const TRIP_NAV: TripNavItem[] = [
-  { section: 'itinerary', label: 'Itinerary', icon: '🗓', routeName: 'trip-schedule' },
-  { section: 'overview', label: 'Overview', icon: '📊', routeName: 'trip-overview' },
-  { section: 'checklist', label: 'Checklist', icon: '✅', routeName: 'trip-checklist' },
+  { section: 'itinerary', icon: '🗓', routeName: 'trip-schedule' },
+  { section: 'overview', icon: '📊', routeName: 'trip-overview' },
+  { section: 'checklist', icon: '✅', routeName: 'trip-checklist' },
 ]
+
+export function tripSectionLabel(section: TripSection): string {
+  return t(`nav.sections.${section}`)
+}
 
 export function sectionOfRoute(routeName: unknown): TripSection | null {
   return TRIP_NAV.find((item) => item.routeName === routeName)?.section ?? null

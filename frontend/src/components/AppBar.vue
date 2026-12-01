@@ -1,26 +1,41 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import AppLogo from '@/components/AppLogo.vue'
+import LanguageSwitch from '@/components/LanguageSwitch.vue'
+
+const { t } = useI18n()
 </script>
 
 <template>
   <header class="app-bar" data-testid="app-bar">
     <div class="bar">
-      <RouterLink to="/" class="brand" aria-label="TripWise home">
+      <RouterLink to="/" class="brand" :aria-label="t('nav.brandHome')">
         <AppLogo :size="34" />
         <span class="wordmark">
           <span class="wordmark-name">TripWise</span>
-          <span class="wordmark-tag">Plan your trips day by day</span>
+          <span class="wordmark-tag">{{ t('nav.tagline') }}</span>
         </span>
       </RouterLink>
       <div class="actions">
         <slot />
+        <LanguageSwitch class="bar-language" />
       </div>
     </div>
   </header>
 </template>
 
 <style scoped>
+.bar-language {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .bar-language {
+    display: inline-flex;
+  }
+}
+
 .app-bar {
   position: sticky;
   top: 0;

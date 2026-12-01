@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+
 defineProps<{
   activeIndex: number
   dayCount: number
@@ -7,10 +9,12 @@ defineProps<{
 const emit = defineEmits<{
   step: [step: number]
 }>()
+
+const { t } = useI18n()
 </script>
 
 <template>
-  <nav class="day-pager" aria-label="Other days" data-testid="day-pager">
+  <nav class="day-pager" :aria-label="t('ui.dayPager.label')" data-testid="day-pager">
     <button
       type="button"
       class="pager-button"
@@ -19,9 +23,9 @@ const emit = defineEmits<{
       @click="emit('step', -1)"
     >
       <span aria-hidden="true">‹</span>
-      {{ activeIndex > 0 ? `Day ${activeIndex}` : 'Start' }}
+      {{ activeIndex > 0 ? t('ui.dayPager.day', { n: activeIndex }) : t('ui.dayPager.start') }}
     </button>
-    <span class="pager-hint">Swipe to change day</span>
+    <span class="pager-hint">{{ t('ui.dayPager.hint') }}</span>
     <button
       type="button"
       class="pager-button"
@@ -29,7 +33,11 @@ const emit = defineEmits<{
       data-testid="next-day"
       @click="emit('step', 1)"
     >
-      {{ activeIndex < dayCount - 1 ? `Day ${activeIndex + 2}` : 'End' }}
+      {{
+        activeIndex < dayCount - 1
+          ? t('ui.dayPager.day', { n: activeIndex + 2 })
+          : t('ui.dayPager.end')
+      }}
       <span aria-hidden="true">›</span>
     </button>
   </nav>

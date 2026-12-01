@@ -3,10 +3,13 @@ import { computed } from 'vue'
 import type { TripOverview } from '@/types/overview'
 import { formatTwd } from '@/utils/money'
 import { nightsLabel } from '@/utils/stays'
+import { useI18n } from 'vue-i18n'
 
 const props = defineProps<{
   overview: TripOverview
 }>()
+
+const { t } = useI18n()
 
 const booking = computed(() => {
   const counts = props.overview.booking
@@ -21,37 +24,41 @@ function twd(amount: number | null): string {
 </script>
 
 <template>
-  <section class="tiles" aria-label="Key facts">
+  <section class="tiles" :aria-label="t('overview.tiles.label')">
     <div class="tile hero" data-testid="total-spend">
-      <span class="tile-label">Total spend</span>
+      <span class="tile-label">{{ t('overview.tiles.totalSpend') }}</span>
       <span class="tile-value">{{ twd(overview.totalInTwd) }}</span>
-      <span class="tile-hint">{{ twd(overview.averagePerDayInTwd) }} per day</span>
+      <span class="tile-hint">{{
+        t('overview.tiles.perDay', { amount: twd(overview.averagePerDayInTwd) })
+      }}</span>
     </div>
     <div class="tile" data-testid="activity-total">
-      <span class="tile-label">Activities</span>
+      <span class="tile-label">{{ t('overview.tiles.activities') }}</span>
       <span class="tile-value">{{ overview.activityCount }}</span>
       <span class="tile-hint">
-        {{ overview.placeCount }} {{ overview.placeCount === 1 ? 'place' : 'places' }}
+        {{ t('overview.tiles.places', overview.placeCount) }}
       </span>
     </div>
     <div class="tile" data-testid="nights-covered">
-      <span class="tile-label">Nights with a stay</span>
+      <span class="tile-label">{{ t('overview.tiles.nightsWithStay') }}</span>
       <span class="tile-value">{{ overview.nightsWithStay }} / {{ overview.nights }}</span>
       <span class="tile-hint">
         {{
           overview.nights - overview.nightsWithStay === 0
-            ? 'Every night is covered'
-            : `${nightsLabel(overview.nights - overview.nightsWithStay)} to go`
+            ? t('overview.tiles.everyNightCovered')
+            : t('overview.tiles.nightsToGo', {
+                nights: nightsLabel(overview.nights - overview.nightsWithStay),
+              })
         }}
       </span>
     </div>
     <div class="tile" data-testid="booking-progress">
-      <span class="tile-label">Booked</span>
+      <span class="tile-label">{{ t('overview.tiles.booked') }}</span>
       <span class="tile-value">{{ booking.done }} / {{ booking.needing }}</span>
       <div
         class="meter"
         role="meter"
-        aria-label="Booking progress"
+        :aria-label="t('overview.tiles.bookingProgress')"
         :aria-valuenow="booking.done"
         aria-valuemin="0"
         :aria-valuemax="booking.needing"
@@ -59,10 +66,11 @@ function twd(amount: number | null): string {
         <span class="meter-fill" :style="{ width: `${booking.percent}%` }" />
       </div>
       <span class="tile-hint">
-        <template v-if="booking.needing === 0">Nothing needs booking</template>
+        <template v-if="booking.needing === 0">{{ t('overview.tiles.nothingToBook') }}</template>
         <template v-else>
-          {{ booking.booked }} booked · {{ booking.paid }} paid ·
-          <span class="to-book">! {{ booking.toBook }} to book</span>
+          {{ t('overview.tiles.bookedCount', { n: booking.booked }) }} ·
+          {{ t('overview.tiles.paidCount', { n: booking.paid }) }} ·
+          <span class="to-book">{{ t('overview.tiles.toBookCount', { n: booking.toBook }) }}</span>
         </template>
       </span>
     </div>

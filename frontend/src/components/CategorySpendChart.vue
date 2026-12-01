@@ -4,11 +4,14 @@ import type { CategorySpend } from '@/types/overview'
 import { categoryMeta } from '@/utils/activityDetails'
 import { formatTwd } from '@/utils/money'
 import { percentOf, share } from '@/utils/overview'
+import { useI18n } from 'vue-i18n'
 
 const props = defineProps<{
   categories: CategorySpend[]
   total: number | null
 }>()
+
+const { t } = useI18n()
 
 const hovered = ref<string | null>(null)
 
@@ -17,14 +20,28 @@ const withSpend = computed(() => props.categories.filter((item) => (item.amountI
 const withoutSpend = computed(() => props.categories.filter((item) => !item.amountInTwd))
 
 function activitiesLabel(count: number): string {
-  return count === 1 ? '1 activity' : `${count} activities`
+  return t('overview.activities', count)
 }
+
+function barLabel(item: CategorySpend): string {
+  return t('overview.category.barLabel', {
+    category: categoryMeta(item.category).label,
+    amount: formatTwd(item.amountInTwd ?? 0),
+    activities: activitiesLabel(item.activityCount),
+  })
+}
+
+const freeCategories = computed(() =>
+  withoutSpend.value
+    .map((item) => categoryMeta(item.category).label)
+    .join(t('overview.category.separator')),
+)
 </script>
 
 <template>
   <div class="chart" data-testid="spend-by-category">
     <p v-if="withSpend.length === 0" class="empty" data-testid="spend-by-category-empty">
-      No activity costs yet.
+      {{ t('overview.category.empty') }}
     </p>
     <ul v-else class="bars">
       <li
@@ -33,7 +50,7 @@ function activitiesLabel(count: number): string {
         class="bar-row"
         :class="{ active: hovered === item.category }"
         tabindex="0"
-        :aria-label="`${categoryMeta(item.category).label}: ${formatTwd(item.amountInTwd ?? 0)}, ${activitiesLabel(item.activityCount)}`"
+        :aria-label="barLabel(item)"
         data-testid="category-bar"
         @mouseenter="hovered = item.category"
         @mouseleave="hovered = null"
@@ -56,14 +73,17 @@ function activitiesLabel(count: number): string {
           role="tooltip"
           data-testid="category-tooltip"
         >
-          {{ activitiesLabel(item.activityCount) }} · {{ share(item.amountInTwd, total) }}% of the
-          trip
+          {{
+            t('overview.category.tooltip', {
+              activities: activitiesLabel(item.activityCount),
+              percent: share(item.amountInTwd, total),
+            })
+          }}
         </span>
       </li>
     </ul>
     <p v-if="withoutSpend.length > 0" class="free" data-testid="free-categories">
-      No cost:
-      {{ withoutSpend.map((item) => categoryMeta(item.category).label).join(', ') }}
+      {{ t('overview.category.noCost', { categories: freeCategories }) }}
     </p>
   </div>
 </template>

@@ -1,3 +1,4 @@
+import { t } from '@/i18n'
 import type { Trip } from '@/types/trip'
 import type { TripGroups } from '@/utils/trips'
 
@@ -98,20 +99,20 @@ export function greeting(now: Date = new Date()): string {
   const hour = now.getHours()
 
   if (hour < 5 || hour >= 18) {
-    return 'Good evening'
+    return t('trips.greeting.evening')
   }
 
-  return hour < 12 ? 'Good morning' : 'Good afternoon'
+  return hour < 12 ? t('trips.greeting.morning') : t('trips.greeting.afternoon')
 }
 
 export function tripsSummary(groups: TripGroups): string {
   const parts = [
-    groups.ongoing.length > 0 ? `${groups.ongoing.length} happening now` : '',
-    groups.upcoming.length > 0 ? `${groups.upcoming.length} coming up` : '',
+    groups.ongoing.length > 0 ? t('trips.summary.ongoing', { n: groups.ongoing.length }) : '',
+    groups.upcoming.length > 0 ? t('trips.summary.upcoming', { n: groups.upcoming.length }) : '',
   ].filter((part) => part !== '')
 
   if (parts.length === 0) {
-    return groups.past.length > 0 ? 'Time to plan the next adventure.' : 'Where to next?'
+    return groups.past.length > 0 ? t('trips.summary.nextAdventure') : t('trips.summary.whereNext')
   }
 
   return parts.join(' · ')

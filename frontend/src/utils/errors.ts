@@ -1,5 +1,5 @@
-export const GENERIC_ERROR = 'Something went wrong.'
+import { t } from '@/i18n'
 
-export function errorMessage(error: unknown, fallback = GENERIC_ERROR): string {
-  return error instanceof Error ? error.message : fallback
+export function errorMessage(error: unknown, fallback?: string): string {
+  return error instanceof Error ? error.message : (fallback ?? t('ui.genericError'))
 }

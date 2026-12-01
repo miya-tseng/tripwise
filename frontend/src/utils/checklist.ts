@@ -1,29 +1,41 @@
 import type { ChecklistItem, ChecklistSection } from '@/types/checklist'
-import { countDays, dateParts } from '@/utils/date'
+import { countDays } from '@/utils/date'
+import { t } from '@/i18n'
+import { monthDayLabel } from '@/utils/overview'
 
 export interface SectionMeta {
   value: ChecklistSection
-  label: string
   icon: string
-  placeholder: string
 }
 
 export const SECTIONS: SectionMeta[] = [
-  { value: 'ToBook', label: 'To book', icon: '🎟️', placeholder: 'e.g. Travel insurance' },
-  { value: 'ToPack', label: 'To pack', icon: '🧳', placeholder: 'e.g. Passport' },
-  { value: 'Other', label: 'Other', icon: '📝', placeholder: 'e.g. Exchange some yen' },
+  { value: 'ToBook', icon: '🎟️' },
+  { value: 'ToPack', icon: '🧳' },
+  { value: 'Other', icon: '📝' },
 ]
 
-export const PACKING_SUGGESTIONS = [
-  'Passport',
-  'Phone charger',
-  'Power adapter',
-  'Medicine',
-  'Toiletries',
-  'Cash and cards',
-  'Umbrella',
-  'Comfortable shoes',
-]
+export function sectionLabel(section: ChecklistSection): string {
+  return t(`checklist.sections.${section}.label`)
+}
+
+export function sectionPlaceholder(section: ChecklistSection): string {
+  return t(`checklist.sections.${section}.placeholder`)
+}
+
+const PACKING_SUGGESTION_KEYS = [
+  'passport',
+  'phoneCharger',
+  'powerAdapter',
+  'medicine',
+  'toiletries',
+  'cashAndCards',
+  'umbrella',
+  'comfortableShoes',
+] as const
+
+export function packingSuggestions(): string[] {
+  return PACKING_SUGGESTION_KEYS.map((key) => t(`checklist.suggestions.${key}`))
+}
 
 export function itemsIn(items: ChecklistItem[], section: ChecklistSection): ChecklistItem[] {
   return items.filter((item) => item.section === section).sort((a, b) => a.position - b.position)
@@ -35,26 +47,28 @@ export function isOverdue(item: Pick<ChecklistItem, 'done' | 'dueDate'>, today: 
 
 export function dueLabel(dueDate: string, today: string): string {
   const days = countDays(today, dueDate) - 1
-  const { month, day } = dateParts(dueDate)
+  const date = monthDayLabel(dueDate)
 
   if (days < 0) {
-    return `Overdue · ${month} ${day}`
+    return t('checklist.due.overdue', { date })
   }
 
   if (days === 0) {
-    return 'Due today'
+    return t('checklist.due.today')
   }
 
   if (days === 1) {
-    return 'Due tomorrow'
+    return t('checklist.due.tomorrow')
   }
 
-  return days < 7 ? `Due in ${days} days` : `Due ${month} ${day}`
+  return days < 7 ? t('checklist.due.inDays', { n: days }) : t('checklist.due.on', { date })
 }
 
 export function missingSuggestions(items: ChecklistItem[], limit = 6): string[] {
   const existing = new Set(items.map((item) => item.text.trim().toLowerCase()))
-  return PACKING_SUGGESTIONS.filter((text) => !existing.has(text.toLowerCase())).slice(0, limit)
+  return packingSuggestions()
+    .filter((text) => !existing.has(text.toLowerCase()))
+    .slice(0, limit)
 }
 
 export function moveId(ids: string[], id: string, toIndex: number): string[] {

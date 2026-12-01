@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { computed, ref } from 'vue'
 import type { Activity, ScheduleDay } from '@/types/activity'
 import {
@@ -26,13 +27,15 @@ const sort = ref<TableSort>(DEFAULT_SORT)
 const groups = computed(() => tableGroups(props.days, sort.value))
 const grouped = computed(() => sort.value.key === 'date')
 
-const columns: { key: SortKey | null; label: string }[] = [
-  { key: 'date', label: 'Date' },
-  { key: 'name', label: 'Name' },
-  { key: 'category', label: 'Category' },
-  { key: 'booking', label: 'Booking' },
-  { key: 'cost', label: 'Cost' },
-  { key: null, label: 'Place' },
+const { t } = useI18n()
+
+const columns: { key: SortKey | null; id: SortKey | 'place' }[] = [
+  { key: 'date', id: 'date' },
+  { key: 'name', id: 'name' },
+  { key: 'category', id: 'category' },
+  { key: 'booking', id: 'booking' },
+  { key: 'cost', id: 'cost' },
+  { key: null, id: 'place' },
 ]
 
 function ariaSort(key: SortKey | null): 'ascending' | 'descending' | undefined {
@@ -58,13 +61,15 @@ function isForeign(activity: Activity): boolean {
 
 <template>
   <div class="table-wrap card" data-testid="table-view">
-    <p v-if="groups.length === 0" class="empty" data-testid="table-empty">No activities to show.</p>
+    <p v-if="groups.length === 0" class="empty" data-testid="table-empty">
+      {{ t('schedule.table.empty') }}
+    </p>
     <table v-else class="activity-table">
       <thead>
         <tr>
           <th
             v-for="column in columns"
-            :key="column.label"
+            :key="column.id"
             scope="col"
             :aria-sort="ariaSort(column.key)"
             :class="{ numeric: column.key === 'cost' }"
@@ -76,19 +81,24 @@ function isForeign(activity: Activity): boolean {
               :data-testid="`sort-${column.key}`"
               @click="sortBy(column.key)"
             >
-              {{ column.label }}
+              {{ t(`schedule.table.columns.${column.id}`) }}
               <span class="sort-arrow" aria-hidden="true">{{
                 sort.key === column.key ? (sort.direction === 'asc' ? '▲' : '▼') : ''
               }}</span>
             </button>
-            <span v-else>{{ column.label }}</span>
+            <span v-else>{{ t(`schedule.table.columns.${column.id}`) }}</span>
           </th>
         </tr>
       </thead>
       <tbody v-for="group in groups" :key="group.date ?? 'all'">
         <tr v-if="grouped && group.date" class="group-row" data-testid="table-day">
           <th scope="rowgroup" colspan="4">
-            Day {{ group.dayNumber }} · {{ formatDayLabel(group.date) }}
+            {{
+              t('schedule.table.group', {
+                day: t('schedule.dayNumber', { n: group.dayNumber ?? 0 }),
+                date: formatDayLabel(group.date),
+              })
+            }}
           </th>
           <td class="numeric subtotal" data-testid="table-day-total">
             {{ subtotalText(group.totalInTwd) }}
@@ -105,7 +115,9 @@ function isForeign(activity: Activity): boolean {
           @keydown.enter="emit('edit', row.activity)"
         >
           <td class="when">
-            <span v-if="!grouped" class="row-day">Day {{ row.dayNumber }}</span>
+            <span v-if="!grouped" class="row-day">{{
+              t('schedule.dayNumber', { n: row.dayNumber })
+            }}</span>
             {{ formatTime(row.activity.startTime) }}–{{ formatTime(row.activity.endTime) }}
           </td>
           <td class="name" data-testid="table-name">{{ row.activity.name }}</td>
@@ -138,7 +150,7 @@ function isForeign(activity: Activity): boolean {
           <td class="place">{{ row.activity.place?.name ?? '' }}</td>
         </tr>
         <tr v-if="!grouped" class="group-row total-row">
-          <th scope="row" colspan="4">Total</th>
+          <th scope="row" colspan="4">{{ t('schedule.table.total') }}</th>
           <td class="numeric subtotal" data-testid="table-total">
             {{ subtotalText(group.totalInTwd) }}
           </td>

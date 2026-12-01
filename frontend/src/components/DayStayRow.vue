@@ -1,8 +1,11 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import type { ScheduleDay } from '@/types/activity'
 import type { Stay } from '@/types/stay'
 import { bookingStatusMeta } from '@/utils/activityDetails'
 import { nightNumber } from '@/utils/stays'
+
+const { t } = useI18n()
 
 defineProps<{
   day: ScheduleDay
@@ -25,7 +28,7 @@ const emit = defineEmits<{
     @click="emit('editStay', day.checkingOut)"
   >
     <span class="stay-icon" aria-hidden="true">🧳</span>
-    <span class="stay-label">Check out</span>
+    <span class="stay-label">{{ t('stay.day.checkOut') }}</span>
     <span class="stay-name">{{ day.checkingOut.name }}</span>
   </button>
   <button
@@ -36,10 +39,10 @@ const emit = defineEmits<{
     @click="emit('editStay', day.stay)"
   >
     <span class="stay-icon" aria-hidden="true">🌙</span>
-    <span class="stay-label">Tonight</span>
+    <span class="stay-label">{{ t('stay.day.tonight') }}</span>
     <span class="stay-name" data-testid="day-stay-name">{{ day.stay.name }}</span>
     <span class="stay-night">
-      Night {{ nightNumber(day.stay, day.date) }} of {{ day.stay.nights }}
+      {{ t('stay.day.night', { night: nightNumber(day.stay, day.date), total: day.stay.nights }) }}
     </span>
     <span
       v-if="day.stay.bookingStatus !== 'NotNeeded'"
@@ -55,15 +58,15 @@ const emit = defineEmits<{
     data-testid="day-no-stay"
   >
     <span class="stay-icon" aria-hidden="true">🌙</span>
-    <span class="stay-label">Tonight</span>
-    <span class="stay-name">No stay yet</span>
+    <span class="stay-label">{{ t('stay.day.tonight') }}</span>
+    <span class="stay-name">{{ t('stay.day.noStay') }}</span>
     <button
       type="button"
       class="extend-stay"
       data-testid="day-extend-stay"
       @click="emit('extendStay', day.checkingOut)"
     >
-      Same as last night · {{ day.checkingOut.name }}
+      {{ t('stay.day.sameAsLastNight', { name: day.checkingOut.name }) }}
     </button>
     <button
       type="button"
@@ -71,7 +74,7 @@ const emit = defineEmits<{
       data-testid="day-add-stay"
       @click="emit('addStay', day.date)"
     >
-      + Add stay
+      {{ t('stay.day.add') }}
     </button>
   </div>
   <button
@@ -82,9 +85,9 @@ const emit = defineEmits<{
     @click="emit('addStay', day.date)"
   >
     <span class="stay-icon" aria-hidden="true">🌙</span>
-    <span class="stay-label">Tonight</span>
-    <span class="stay-name">No stay yet</span>
-    <span class="stay-action">+ Add stay</span>
+    <span class="stay-label">{{ t('stay.day.tonight') }}</span>
+    <span class="stay-name">{{ t('stay.day.noStay') }}</span>
+    <span class="stay-action">{{ t('stay.day.add') }}</span>
   </button>
 </template>
 

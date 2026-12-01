@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { ref } from 'vue'
 import type { Activity, ScheduleDay } from '@/types/activity'
 import { dateParts, formatDayLabel } from '@/utils/date'
@@ -30,6 +31,8 @@ const emit = defineEmits<{
   edit: [activity: Activity]
   add: [date: string]
 }>()
+
+const { t } = useI18n()
 
 const MOVE_STEP_MINUTES = 30
 
@@ -144,7 +147,12 @@ function toggleMenu(activityId: string) {
       :class="{ 'drop-target': dropDate === day.date, 'is-today': day.date === today }"
       :data-date="day.date"
       data-testid="board-column"
-      :aria-label="`Day ${dayIndex + 1}, ${formatDayLabel(day.date)}`"
+      :aria-label="
+        t('schedule.board.column', {
+          day: t('schedule.dayNumber', { n: dayIndex + 1 }),
+          date: formatDayLabel(day.date),
+        })
+      "
       @dragleave.self="dropDate = null"
     >
       <header
@@ -155,22 +163,25 @@ function toggleMenu(activityId: string) {
       >
         <span class="column-day">
           <span class="eyebrow">
-            Day {{ dayIndex + 1 }}
-            <span v-if="day.date === today" class="today-badge" data-testid="today-badge"
-              >Today</span
-            >
+            {{ t('schedule.dayNumber', { n: dayIndex + 1 }) }}
+            <span v-if="day.date === today" class="today-badge" data-testid="today-badge">{{
+              t('schedule.today')
+            }}</span>
           </span>
-          <span class="column-date"
-            >{{ dateParts(day.date).weekday }}, {{ dateParts(day.date).month }}
-            {{ dateParts(day.date).day }}</span
-          >
+          <span class="column-date">{{
+            t('schedule.board.columnDate', {
+              weekday: dateParts(day.date).weekday,
+              month: dateParts(day.date).month,
+              day: dateParts(day.date).day,
+            })
+          }}</span>
         </span>
         <span class="column-tools">
           <span class="column-count">{{ day.activities.length }}</span>
           <button
             type="button"
             class="column-add"
-            :aria-label="`Add activity to Day ${dayIndex + 1}`"
+            :aria-label="t('schedule.days.addToDay', { n: dayIndex + 1 })"
             data-testid="board-add"
             @click="emit('add', day.date)"
           >
@@ -237,11 +248,11 @@ function toggleMenu(activityId: string) {
                 type="button"
                 class="btn btn-ghost btn-small"
                 :aria-expanded="menuFor === activity.id"
-                :aria-label="`Move ${activity.name}`"
+                :aria-label="t('schedule.board.moveLabel', { name: activity.name })"
                 data-testid="move-menu"
                 @click="toggleMenu(activity.id)"
               >
-                Move
+                {{ t('schedule.board.move') }}
               </button>
               <div v-if="menuFor === activity.id" class="popover-menu move-menu" role="menu">
                 <button
@@ -250,7 +261,7 @@ function toggleMenu(activityId: string) {
                   data-testid="move-earlier"
                   @click="moveBy(activity, -MOVE_STEP_MINUTES)"
                 >
-                  30 min earlier
+                  {{ t('schedule.board.earlier') }}
                 </button>
                 <button
                   type="button"
@@ -258,7 +269,7 @@ function toggleMenu(activityId: string) {
                   data-testid="move-later"
                   @click="moveBy(activity, MOVE_STEP_MINUTES)"
                 >
-                  30 min later
+                  {{ t('schedule.board.later') }}
                 </button>
                 <button
                   type="button"
@@ -267,7 +278,7 @@ function toggleMenu(activityId: string) {
                   :disabled="dayIndex === 0"
                   @click="moveToDay(activity, -1)"
                 >
-                  Previous day
+                  {{ t('schedule.board.previousDay') }}
                 </button>
                 <button
                   type="button"
@@ -276,7 +287,7 @@ function toggleMenu(activityId: string) {
                   :disabled="dayIndex === days.length - 1"
                   @click="moveToDay(activity, 1)"
                 >
-                  Next day
+                  {{ t('schedule.board.nextDay') }}
                 </button>
               </div>
             </div>
@@ -297,7 +308,7 @@ function toggleMenu(activityId: string) {
           class="column-empty"
           data-testid="board-column-empty"
         >
-          Drop an activity here
+          {{ t('schedule.board.empty') }}
         </li>
       </ol>
     </section>

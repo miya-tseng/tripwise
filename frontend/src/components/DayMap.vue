@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { onMounted, ref, shallowRef, watch } from 'vue'
 import type { Place } from '@/types/place'
 import {
@@ -28,6 +29,8 @@ const props = withDefaults(
 const emit = defineEmits<{
   select: [activityId: string]
 }>()
+
+const { t } = useI18n()
 
 const container = ref<HTMLElement | null>(null)
 const status = ref<'loading' | 'ready' | 'error'>('loading')
@@ -139,9 +142,9 @@ watch(() => props.highlightedId, highlight)
 
 <template>
   <div class="day-map" data-testid="day-map">
-    <div ref="container" class="map-canvas" role="region" aria-label="Map of this day" />
+    <div ref="container" class="map-canvas" role="region" :aria-label="t('schedule.map.region')" />
     <p v-if="status === 'loading'" class="map-message" data-testid="day-map-loading">
-      Loading map...
+      {{ t('schedule.map.loading') }}
     </p>
     <p
       v-else-if="status === 'error'"
@@ -149,7 +152,7 @@ watch(() => props.highlightedId, highlight)
       role="alert"
       data-testid="day-map-error"
     >
-      The map could not be loaded. The Google Maps links still work.
+      {{ t('schedule.map.error') }}
     </p>
   </div>
 </template>

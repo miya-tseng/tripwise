@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import TripActionsMenu from '@/components/TripActionsMenu.vue'
 import type { Trip } from '@/types/trip'
 import { dateParts, formatDateRange } from '@/utils/date'
@@ -28,6 +29,8 @@ const props = withDefaults(
 const emit = defineEmits<{
   delete: [trip: Trip]
 }>()
+
+const { t } = useI18n()
 
 const start = computed(() => dateParts(props.trip.startDate))
 const cover = computed(() => coverFor(props.trip))
@@ -69,7 +72,7 @@ const todayLink = computed(() => ({ ...tripLink.value, query: { day: String(dayN
     <div class="trip-info">
       <span v-if="phase === 'ongoing'" class="now-badge">
         <span class="pulse" aria-hidden="true" />
-        Happening now
+        {{ t('trips.happeningNow') }}
       </span>
       <span v-else-if="phase === 'upcoming'" class="countdown" data-testid="trip-countdown">
         {{ countdownLabel(trip, today) }}
@@ -115,7 +118,7 @@ const todayLink = computed(() => ({ ...tripLink.value, query: { day: String(dayN
       class="btn btn-primary open-today"
       data-testid="open-today"
     >
-      Open today
+      {{ t('trips.openToday') }}
     </RouterLink>
 
     <TripActionsMenu

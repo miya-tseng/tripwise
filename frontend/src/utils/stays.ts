@@ -1,12 +1,13 @@
+import { t } from '@/i18n'
 import type { SaveStayInput, Stay } from '@/types/stay'
 import { addDays, countDays, formatDayLabel } from './date'
 
 export function nightsLabel(nights: number): string {
-  return nights === 1 ? '1 night' : `${nights} nights`
+  return t('stay.nights', nights)
 }
 
 export function stayRangeLabel(stay: Pick<Stay, 'checkIn' | 'checkOut'>): string {
-  return `${formatDayLabel(stay.checkIn)} → ${formatDayLabel(stay.checkOut)}`
+  return t('stay.range', { from: formatDayLabel(stay.checkIn), to: formatDayLabel(stay.checkOut) })
 }
 
 export function nightNumber(stay: Stay, date: string): number {
@@ -69,6 +70,6 @@ export function quickCheckOuts(checkIn: string, lastCheckOut: string): QuickChec
     .filter((nights) => nights < maxNights)
     .map((nights) => ({ label: nightsLabel(nights), checkOut: addDays(checkIn, nights) }))
 
-  const allLabel = maxNights === 1 ? nightsLabel(1) : `All ${nightsLabel(maxNights)}`
+  const allLabel = maxNights === 1 ? nightsLabel(1) : t('stay.allNights', maxNights)
   return [...choices, { label: allLabel, checkOut: lastCheckOut }]
 }

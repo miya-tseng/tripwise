@@ -9,8 +9,17 @@ import type {
 } from '@/types/checklist'
 import { MAX_CHECKLIST_TEXT_LENGTH } from '@/types/checklist'
 import { bookingStatusMeta } from '@/utils/activityDetails'
-import { SECTIONS, dueLabel, isOverdue, moveId, type SectionMeta } from '@/utils/checklist'
+import {
+  SECTIONS,
+  dueLabel,
+  isOverdue,
+  moveId,
+  sectionLabel,
+  sectionPlaceholder,
+  type SectionMeta,
+} from '@/utils/checklist'
 import { formatDayLabel } from '@/utils/date'
+import { useI18n } from 'vue-i18n'
 
 const props = withDefaults(
   defineProps<{
@@ -35,6 +44,8 @@ const emit = defineEmits<{
   toggleBooking: [booking: BookingItem, done: boolean]
 }>()
 
+const { t } = useI18n()
+
 const newText = ref('')
 const editingId = ref<string | null>(null)
 const editText = ref('')
@@ -45,7 +56,10 @@ const dropIndex = ref<number | null>(null)
 const editInput = ref<HTMLInputElement[] | null>(null)
 const addedSuggestions = ref<string[]>([])
 
-const sectionOptions = SECTIONS.map((section) => ({ value: section.value, label: section.label }))
+const sectionOptions = computed(() =>
+  SECTIONS.map((section) => ({ value: section.value, label: sectionLabel(section.value) })),
+)
+const label = computed(() => sectionLabel(props.section.value))
 const done = computed(
   () =>
     props.items.filter((item) => item.done).length +
@@ -162,12 +176,12 @@ function onDragEnd() {
   >
     <header class="section-head">
       <h2 :id="`section-${section.value}`" class="section-name">
-        <span aria-hidden="true">{{ section.icon }}</span> {{ section.label }}
+        <span aria-hidden="true">{{ section.icon }}</span> {{ label }}
       </h2>
       <span class="section-count" data-testid="section-count">{{ done }} / {{ total }}</span>
     </header>
 
-    <ul v-if="bookings.length > 0" class="items bookings" aria-label="From your plan">
+    <ul v-if="bookings.length > 0" class="items bookings" :aria-label="t('checklist.fromYourPlan')">
       <li
         v-for="booking in bookings"
         :key="booking.id"
@@ -179,7 +193,7 @@ function onDragEnd() {
           <input
             type="checkbox"
             :checked="booking.done"
-            :aria-label="`${booking.name} booked`"
+            :aria-label="t('checklist.bookingBooked', { name: booking.name })"
             data-testid="booking-checkbox"
             @change="emit('toggleBooking', booking, ($event.target as HTMLInputElement).checked)"
           />
@@ -190,7 +204,7 @@ function onDragEnd() {
             {{ booking.kind === 'Stay' ? '🛏' : '🔗' }} {{ booking.name }}
           </span>
           <span class="item-meta">
-            {{ booking.kind === 'Stay' ? 'Check-in' : 'From your plan' }} ·
+            {{ booking.kind === 'Stay' ? t('checklist.checkIn') : t('checklist.fromYourPlan') }} ·
             {{ formatDayLabel(booking.date) }}
           </span>
         </span>
@@ -230,7 +244,7 @@ function onDragEnd() {
               v-model="editText"
               class="text-input"
               type="text"
-              aria-label="Item"
+              :aria-label="t('checklist.itemLabel')"
               :maxlength="MAX_CHECKLIST_TEXT_LENGTH"
               data-testid="edit-item-text"
               @keydown.esc="editingId = null"
@@ -243,12 +257,12 @@ function onDragEnd() {
                 data-testid="edit-item-section"
               />
               <label class="due-field">
-                <span class="visually-hidden">Due date</span>
+                <span class="visually-hidden">{{ t('checklist.dueDate') }}</span>
                 <input
                   v-model="editDueDate"
                   class="text-input"
                   type="date"
-                  aria-label="Due date"
+                  :aria-label="t('checklist.dueDate')"
                   data-testid="edit-item-due"
                 />
               </label>
@@ -260,7 +274,7 @@ function onDragEnd() {
                 data-testid="delete-item"
                 @click="removeItem(item)"
               >
-                Delete
+                {{ t('checklist.delete') }}
               </button>
               <button
                 type="button"
@@ -268,10 +282,10 @@ function onDragEnd() {
                 data-testid="cancel-edit-item"
                 @click="editingId = null"
               >
-                Cancel
+                {{ t('checklist.cancel') }}
               </button>
               <button type="submit" class="btn btn-primary btn-small" data-testid="save-item">
-                Save
+                {{ t('checklist.save') }}
               </button>
             </div>
           </form>
@@ -307,7 +321,7 @@ function onDragEnd() {
             class="handle"
             role="button"
             tabindex="0"
-            :aria-label="`Move ${item.text}. Use arrow keys to move up or down`"
+            :aria-label="t('checklist.moveItem', { name: item.text })"
             data-testid="drag-handle"
             @keydown.up.prevent="move(item, -1)"
             @keydown.down.prevent="move(item, 1)"
@@ -323,8 +337,8 @@ function onDragEnd() {
         v-model="newText"
         class="text-input"
         type="text"
-        :placeholder="`Add an item, ${section.placeholder}`"
-        :aria-label="`Add to ${section.label}`"
+        :placeholder="t('checklist.addPlaceholder', { example: sectionPlaceholder(section.value) })"
+        :aria-label="t('checklist.addTo', { section: label })"
         :maxlength="MAX_CHECKLIST_TEXT_LENGTH"
         data-testid="quick-add"
       />
@@ -334,12 +348,12 @@ function onDragEnd() {
         :disabled="newText.trim() === ''"
         data-testid="quick-add-button"
       >
-        Add
+        {{ t('checklist.add') }}
       </button>
     </form>
 
     <div v-if="visibleSuggestions.length > 0" class="suggestions" data-testid="suggestions">
-      <span class="suggestions-label">Quick add</span>
+      <span class="suggestions-label">{{ t('checklist.quickAdd') }}</span>
       <button
         v-for="suggestion in visibleSuggestions"
         :key="suggestion"

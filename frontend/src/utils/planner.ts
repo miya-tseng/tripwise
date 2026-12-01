@@ -2,6 +2,7 @@ import type { PlanChange, PlanTrip } from '@/types/planner'
 import { countDays, formatDateRange } from './date'
 import { formatCurrency } from './money'
 import { formatTime } from './schedule'
+import { t } from '@/i18n'
 
 export interface PlanChangeView {
   icon: string
@@ -11,7 +12,7 @@ export interface PlanChangeView {
 }
 
 function dayLabel(tripStart: string, date: string): string {
-  return `Day ${countDays(tripStart, date)}`
+  return t('planner.day', { n: countDays(tripStart, date) })
 }
 
 function slot(tripStart: string, date: string, start: string, end?: string): string {
@@ -24,7 +25,7 @@ export function planChangeView(change: PlanChange, tripStart: string): PlanChang
     case 'Add':
       return {
         icon: '+',
-        verb: 'Add',
+        verb: t('planner.verbs.add'),
         title: change.name,
         detail: [
           slot(tripStart, change.date, change.startTime, change.endTime),
@@ -36,7 +37,7 @@ export function planChangeView(change: PlanChange, tripStart: string): PlanChang
     case 'Move':
       return {
         icon: '↔',
-        verb: 'Move',
+        verb: t('planner.verbs.move'),
         title: change.name,
         detail:
           change.fromDate && change.fromStartTime
@@ -46,7 +47,7 @@ export function planChangeView(change: PlanChange, tripStart: string): PlanChang
     case 'Remove':
       return {
         icon: '−',
-        verb: 'Remove',
+        verb: t('planner.verbs.remove'),
         title: change.name,
         detail: slot(tripStart, change.date, change.startTime, change.endTime),
       }
@@ -56,7 +57,7 @@ export function planChangeView(change: PlanChange, tripStart: string): PlanChang
 export function planTripSummary(trip: PlanTrip): string {
   const days = countDays(trip.startDate, trip.endDate)
   const place = trip.destination ? `${trip.destination.name} · ` : ''
-  return `${place}${formatDateRange(trip.startDate, trip.endDate)} · ${days} ${days === 1 ? 'day' : 'days'}`
+  return `${place}${formatDateRange(trip.startDate, trip.endDate)} · ${t('planner.days', days)}`
 }
 
 export function sortedChanges(changes: PlanChange[]): PlanChange[] {
@@ -66,5 +67,5 @@ export function sortedChanges(changes: PlanChange[]): PlanChange[] {
 }
 
 export function changesLabel(count: number): string {
-  return count === 1 ? '1 change' : `${count} changes`
+  return t('planner.changes', count)
 }

@@ -1,3 +1,4 @@
+import { t } from '@/i18n'
 import { computed, ref, type Ref } from 'vue'
 import type { SelectOption } from '@/components/SelectMenu.vue'
 import type { ActivityCategory, BookingStatus, ScheduleDay } from '@/types/activity'
@@ -18,7 +19,7 @@ export function useActivityFilters(days: Ref<ScheduleDay[]>) {
   const bookingOptions = computed<SelectOption[]>(() => {
     const used = new Set(activities.value.map((activity) => activity.bookingStatus))
     return [
-      { value: '', label: 'All bookings' },
+      { value: '', label: t('schedule.filter.allBookings') },
       ...BOOKING_STATUSES.filter((status) => used.has(status.value)).map((status) => ({
         value: status.value,
         label: status.label,

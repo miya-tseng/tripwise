@@ -11,11 +11,13 @@ import { useChecklistStore } from '@/stores/checklist'
 import type { ChecklistSection } from '@/types/checklist'
 import { SECTIONS, itemsIn, missingSuggestions, progressPercent } from '@/utils/checklist'
 import { todayIso } from '@/utils/trips'
+import { useI18n } from 'vue-i18n'
 
 const props = withDefaults(defineProps<{ id: string; today?: string }>(), {
   today: () => todayIso(),
 })
 
+const { t } = useI18n()
 const store = useChecklistStore()
 const { checklist, loading, loadError, error } = storeToRefs(store)
 
@@ -55,20 +57,20 @@ function add(section: ChecklistSection, text: string) {
     :meta="formatDateRange(trip.startDate, trip.endDate)"
   />
   <main class="page">
-    <p v-if="loading" class="loading">Loading...</p>
+    <p v-if="loading" class="loading">{{ t('checklist.loading') }}</p>
     <div v-else-if="loadError" role="alert" class="alert" data-testid="checklist-load-error">
       {{ loadError }}
     </div>
 
     <template v-else-if="checklist">
       <header class="head">
-        <span class="eyebrow">Before you go</span>
-        <h1 class="display">Checklist</h1>
+        <span class="eyebrow">{{ t('checklist.eyebrow') }}</span>
+        <h1 class="display">{{ t('checklist.title') }}</h1>
         <div class="progress-row">
           <div
             class="progress"
             role="progressbar"
-            aria-label="Checklist progress"
+            :aria-label="t('checklist.progressLabel')"
             :aria-valuenow="checklist.done"
             aria-valuemin="0"
             :aria-valuemax="checklist.total"
@@ -76,7 +78,7 @@ function add(section: ChecklistSection, text: string) {
             <span class="progress-fill" :style="{ width: `${percent}%` }" />
           </div>
           <span class="progress-label" data-testid="checklist-progress">
-            {{ checklist.done }} / {{ checklist.total }} done
+            {{ t('checklist.progressDone', { done: checklist.done, total: checklist.total }) }}
           </span>
         </div>
       </header>
@@ -86,7 +88,7 @@ function add(section: ChecklistSection, text: string) {
         <button
           type="button"
           class="alert-close"
-          aria-label="Dismiss"
+          :aria-label="t('checklist.dismiss')"
           data-testid="dismiss-checklist-error"
           @click="store.clearError"
         >

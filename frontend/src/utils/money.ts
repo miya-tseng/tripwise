@@ -1,3 +1,5 @@
+import { t } from '@/i18n'
+import { currencyDisplayNames } from '@/i18n/format'
 import { MAX_COST, type ScheduleDay } from '@/types/activity'
 import type { Stay } from '@/types/stay'
 import { countDays } from './date'
@@ -14,7 +16,6 @@ const numberFormatter = new Intl.NumberFormat('en-US', {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 })
-const currencyNames = new Intl.DisplayNames(['en'], { type: 'currency' })
 
 function currencyFormatter(currency: string): Intl.NumberFormat {
   let formatter = currencyFormatters.get(currency)
@@ -49,7 +50,7 @@ export function formatTwd(amount: number): string {
 
 export function currencyName(currency: string): string {
   try {
-    return currencyNames.of(currency) ?? currency
+    return currencyDisplayNames().of(currency) ?? currency
   } catch {
     return currency
   }
@@ -158,13 +159,16 @@ export function parseCost(input: string): CostParseResult {
   }
 
   if (!costPattern.test(normalized)) {
-    return { ok: false, error: 'Cost must be a positive amount with up to 2 decimal places.' }
+    return { ok: false, error: t('activity.cost.invalid') }
   }
 
   const value = Number(normalized)
 
   if (value > MAX_COST) {
-    return { ok: false, error: `Cost cannot exceed ${numberFormatter.format(MAX_COST)}.` }
+    return {
+      ok: false,
+      error: t('activity.cost.tooLarge', { max: numberFormatter.format(MAX_COST) }),
+    }
   }
 
   return { ok: true, value }

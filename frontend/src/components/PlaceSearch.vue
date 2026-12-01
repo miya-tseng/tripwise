@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { computed, nextTick, onBeforeUnmount, ref, useId } from 'vue'
 import { errorMessage } from '@/utils/errors'
 import { useClickOutside } from '@/composables/useClickOutside'
@@ -24,7 +25,7 @@ const props = withDefaults(
   {
     near: null,
     kind: 'any',
-    placeholder: 'Search a place, e.g. Senso-ji',
+    placeholder: undefined,
     inputId: undefined,
     debounceMs: 250,
   },
@@ -33,6 +34,8 @@ const props = withDefaults(
 const emit = defineEmits<{
   'update:modelValue': [value: PlaceSuggestion | null]
 }>()
+
+const { t } = useI18n()
 
 const listboxId = useId()
 const root = ref<HTMLElement | null>(null)
@@ -78,7 +81,7 @@ async function runSearch(text: string) {
     if (requestId === latestRequest) {
       suggestions.value = []
       activeIndex.value = -1
-      error.value = errorMessage(e, 'Place search failed.')
+      error.value = errorMessage(e, t('activity.place.searchFailed'))
     }
   } finally {
     if (requestId === latestRequest) {
@@ -185,7 +188,7 @@ function onKeydown(event: KeyboardEvent) {
         data-testid="change-place"
         @click="change"
       >
-        Change
+        {{ t('activity.place.change') }}
       </button>
     </div>
 
@@ -212,7 +215,7 @@ function onKeydown(event: KeyboardEvent) {
           :aria-expanded="showPanel"
           :aria-controls="listboxId"
           :aria-activedescendant="activeOptionId"
-          :placeholder="placeholder"
+          :placeholder="placeholder ?? t('activity.place.placeholder')"
           autocomplete="off"
           maxlength="100"
           data-testid="place-search-input"
@@ -238,14 +241,14 @@ function onKeydown(event: KeyboardEvent) {
           class="panel-message"
           data-testid="place-search-empty"
         >
-          No places found.
+          {{ t('activity.place.empty') }}
         </p>
         <ul
           v-show="suggestions.length > 0"
           :id="listboxId"
           class="place-options"
           role="listbox"
-          aria-label="Places"
+          :aria-label="t('activity.place.options')"
         >
           <li
             v-for="(suggestion, index) in suggestions"

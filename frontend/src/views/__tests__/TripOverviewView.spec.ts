@@ -159,7 +159,13 @@ describe('TripOverviewView', () => {
     vi.mocked(fetchOverview).mockResolvedValue({
       ...overview,
       attention: [
-        { kind: 'ChecklistOpen', date: '2026-12-01', itemId: null, name: '2 checklist items left' },
+        {
+          kind: 'ChecklistOpen',
+          date: '2026-12-01',
+          itemId: null,
+          name: '2 checklist items left',
+          count: 2,
+        },
       ],
     })
 

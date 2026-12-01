@@ -165,6 +165,7 @@ public class OverviewServiceTests
             Assert.That(overview.ChecklistTotal, Is.EqualTo(3));
             Assert.That(overview.Attention[0].Kind, Is.EqualTo(AttentionKind.ChecklistOpen));
             Assert.That(overview.Attention[0].Name, Is.EqualTo("2 checklist items left"));
+            Assert.That(overview.Attention[0].Count, Is.EqualTo(2));
         });
     }
 }

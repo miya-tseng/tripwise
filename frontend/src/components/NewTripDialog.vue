@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import BaseDialog from '@/components/BaseDialog.vue'
 import { computed, nextTick, ref, useId, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { newSessionToken } from '@/utils/sessionToken'
 import { VueDatePicker } from '@vuepic/vue-datepicker'
 import PlaceSearch from '@/components/PlaceSearch.vue'
 import type { PlaceSuggestion } from '@/types/place'
 import { MAX_TRIP_DAYS, type CreateTripInput } from '@/types/trip'
-import { countDays } from '@/utils/date'
+import { countDays, datePickerLanguage } from '@/utils/date'
 import { daysLabel } from '@/utils/trips'
 
 const props = withDefaults(
@@ -24,12 +25,13 @@ const emit = defineEmits<{
   close: []
 }>()
 
+const { t } = useI18n()
+
 const titleId = useId()
 const destinationId = useId()
 const dialog = ref<InstanceType<typeof BaseDialog> | null>(null)
 
 const datePickerRange = { partialRange: false, maxRange: MAX_TRIP_DAYS - 1 }
-const datePickerFormats = { input: 'MMM d, yyyy' }
 const datePickerTimeConfig = { enableTimePicker: false }
 const datePickerInputAttrs = { name: 'dates', clearable: true }
 
@@ -40,15 +42,18 @@ const dates = ref<string[] | null>(null)
 const submitting = ref(false)
 const sessionToken = ref(newSessionToken())
 
+const pickerLanguage = computed(() => datePickerLanguage())
+const datePickerFormats = computed(() => ({ input: pickerLanguage.value.inputFormat }))
+
 const startDate = computed(() => dates.value?.[0] ?? '')
 const endDate = computed(() => dates.value?.[1] ?? '')
 const datesHint = computed(() =>
   startDate.value && endDate.value
     ? daysLabel(countDays(startDate.value, endDate.value))
-    : `Up to ${MAX_TRIP_DAYS} days`,
+    : t('trips.upToDays', { n: MAX_TRIP_DAYS }),
 )
 const nameHint = computed(() =>
-  destination.value && name.value === autoName.value ? 'From the destination' : '',
+  destination.value && name.value === autoName.value ? t('trips.dialog.nameFromDestination') : '',
 )
 const canSubmit = computed(
   () => name.value.trim() !== '' && startDate.value !== '' && endDate.value !== '',
@@ -121,26 +126,26 @@ async function onSubmit() {
     @close="emit('close')"
     @submit="onSubmit"
   >
-    <span class="eyebrow">Start planning</span>
-    <h2 :id="titleId" class="title">New trip</h2>
+    <span class="eyebrow">{{ t('trips.dialog.startPlanning') }}</span>
+    <h2 :id="titleId" class="title">{{ t('trips.newTrip') }}</h2>
 
     <div class="field">
       <label class="field-label" :for="destinationId">
-        Where to?
-        <span class="field-hint">Optional</span>
+        {{ t('trips.dialog.whereTo') }}
+        <span class="field-hint">{{ t('ui.optional') }}</span>
       </label>
       <PlaceSearch
         v-model="destination"
         :session-token="sessionToken"
         :input-id="destinationId"
         kind="destination"
-        placeholder="Search a city, e.g. Tokyo"
+        :placeholder="t('trips.dialog.destinationPlaceholder')"
       />
     </div>
 
     <label class="field">
       <span class="field-label">
-        Name
+        {{ t('trips.dialog.name') }}
         <span class="field-hint" data-testid="name-hint">{{ nameHint }}</span>
       </span>
       <input
@@ -148,7 +153,7 @@ async function onSubmit() {
         class="text-input"
         name="name"
         type="text"
-        placeholder="e.g. Tokyo with friends"
+        :placeholder="t('trips.dialog.namePlaceholder')"
         autocomplete="off"
         required
         maxlength="100"
@@ -157,7 +162,7 @@ async function onSubmit() {
 
     <div class="field">
       <span class="field-label">
-        Dates
+        {{ t('trips.dialog.dates') }}
         <span class="field-hint" data-testid="dates-hint">{{ datesHint }}</span>
       </span>
       <VueDatePicker
@@ -165,8 +170,10 @@ async function onSubmit() {
         :range="datePickerRange"
         auto-apply
         model-type="yyyy-MM-dd"
-        placeholder="Select dates"
+        :placeholder="pickerLanguage.placeholder"
         :formats="datePickerFormats"
+        :locale="pickerLanguage.locale"
+        :aria-labels="pickerLanguage.ariaLabels"
         :time-config="datePickerTimeConfig"
         :input-attrs="datePickerInputAttrs"
         teleport
@@ -184,7 +191,7 @@ async function onSubmit() {
         data-testid="cancel-new-trip"
         @click="emit('close')"
       >
-        Cancel
+        {{ t('ui.cancel') }}
       </button>
       <button
         type="submit"
@@ -192,7 +199,7 @@ async function onSubmit() {
         data-testid="create-trip"
         :disabled="submitting || !canSubmit"
       >
-        {{ submitting ? 'Creating...' : 'Create trip' }}
+        {{ submitting ? t('trips.dialog.creating') : t('trips.dialog.create') }}
       </button>
     </div>
   </BaseDialog>

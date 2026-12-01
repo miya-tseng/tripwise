@@ -1,13 +1,17 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
+import { useI18n } from 'vue-i18n'
+import LanguageSwitch from '@/components/LanguageSwitch.vue'
 
 defineProps<{
   active: 'home' | 'all-trips'
 }>()
+
+const { t } = useI18n()
 </script>
 
 <template>
-  <nav class="app-nav" aria-label="Main navigation" data-testid="app-nav">
+  <nav class="app-nav" :aria-label="t('nav.main')" data-testid="app-nav">
     <RouterLink
       :to="{ name: 'home' }"
       class="nav-item"
@@ -16,7 +20,7 @@ defineProps<{
       data-testid="nav-home"
     >
       <span class="nav-icon" aria-hidden="true">🏠</span>
-      <span class="nav-label">Home</span>
+      <span class="nav-label">{{ t('nav.home') }}</span>
     </RouterLink>
     <RouterLink
       :to="{ name: 'home', query: { new: '1' } }"
@@ -24,7 +28,7 @@ defineProps<{
       data-testid="nav-new-trip"
     >
       <span class="create-icon" aria-hidden="true">+</span>
-      <span class="nav-label">New trip</span>
+      <span class="nav-label">{{ t('nav.newTrip') }}</span>
     </RouterLink>
     <RouterLink
       :to="{ name: 'all-trips' }"
@@ -34,12 +38,25 @@ defineProps<{
       data-testid="nav-all-trips"
     >
       <span class="nav-icon" aria-hidden="true">🧳</span>
-      <span class="nav-label">All trips</span>
+      <span class="nav-label">{{ t('nav.allTrips') }}</span>
     </RouterLink>
+    <LanguageSwitch class="nav-language" />
   </nav>
 </template>
 
 <style scoped>
+.nav-language {
+  display: none;
+}
+
+@media (min-width: 721px) {
+  .nav-language {
+    display: inline-flex;
+    align-self: center;
+    margin-top: auto;
+  }
+}
+
 .app-nav {
   display: none;
 }

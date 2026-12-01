@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { nextTick, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { dateParts } from '@/utils/date'
 
 const props = withDefaults(
@@ -18,6 +19,8 @@ const emit = defineEmits<{
   jump: [index: number]
 }>()
 
+const { t } = useI18n()
+
 const strip = ref<HTMLElement | null>(null)
 
 watch(
@@ -28,10 +31,15 @@ watch(
     chip?.scrollIntoView?.({ block: 'nearest', inline: 'center', behavior: 'smooth' })
   },
 )
+
+function chipLabel(date: string, index: number): string {
+  const label = t('ui.dayStrip.chipLabel', { n: index + 1, ...dateParts(date) })
+  return date === props.today ? `${label}${t('ui.dayStrip.todaySuffix')}` : label
+}
 </script>
 
 <template>
-  <nav ref="strip" class="day-strip" aria-label="Jump to a day" data-testid="day-strip">
+  <nav ref="strip" class="day-strip" :aria-label="t('ui.dayStrip.label')" data-testid="day-strip">
     <button
       v-for="(date, index) in dates"
       :key="date"
@@ -39,12 +47,12 @@ watch(
       class="day-chip"
       :class="{ active: index === activeIndex, today: date === today }"
       :aria-current="index === activeIndex ? 'true' : undefined"
-      :aria-label="`Day ${index + 1}, ${dateParts(date).weekday} ${dateParts(date).month} ${dateParts(date).day}${date === today ? ', today' : ''}`"
+      :aria-label="chipLabel(date, index)"
       data-testid="day-chip"
       @click="emit('jump', index)"
     >
-      <span class="chip-day">D{{ index + 1 }}</span>
-      <span class="chip-date">{{ dateParts(date).month }} {{ dateParts(date).day }}</span>
+      <span class="chip-day">{{ t('ui.dayStrip.chip', { n: index + 1 }) }}</span>
+      <span class="chip-date">{{ t('ui.dayStrip.chipDate', { ...dateParts(date) }) }}</span>
     </button>
   </nav>
 </template>

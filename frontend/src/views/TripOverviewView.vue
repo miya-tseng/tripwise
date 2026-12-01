@@ -13,11 +13,14 @@ import TopExpensesList from '@/components/TopExpensesList.vue'
 import TripPageHeader from '@/components/TripPageHeader.vue'
 import type { TripOverview } from '@/types/overview'
 import { formatDateRange } from '@/utils/date'
+import { dateFormat } from '@/i18n/format'
+import { useI18n } from 'vue-i18n'
 
 const props = defineProps<{
   id: string
 }>()
 
+const { t } = useI18n()
 const router = inject(routerKey, null)
 const overview = ref<TripOverview | null>(null)
 const loading = ref(true)
@@ -30,12 +33,12 @@ const ratesSource = computed(() => {
     return ''
   }
 
-  const updated = new Intl.DateTimeFormat('en-US', {
+  const updated = dateFormat({
     month: 'short',
     day: 'numeric',
     year: 'numeric',
   }).format(new Date(updatedAt))
-  return `Totals in TWD · Rates by Exchange Rate API, updated ${updated}`
+  return t('overview.ratesSource', { date: updated })
 })
 
 const planner = usePlannerStore()
@@ -73,22 +76,21 @@ function openDay(dayNumber: number) {
     :meta="formatDateRange(overview.startDate, overview.endDate)"
   />
   <main class="page">
-    <p v-if="loading" class="loading">Loading...</p>
+    <p v-if="loading" class="loading">{{ t('overview.loading') }}</p>
     <div v-else-if="error" role="alert" class="alert" data-testid="overview-error">{{ error }}</div>
 
     <template v-else-if="overview">
       <header class="head">
-        <span class="eyebrow">Where the money goes</span>
-        <h1 class="display">Overview</h1>
+        <span class="eyebrow">{{ t('overview.eyebrow') }}</span>
+        <h1 class="display">{{ t('overview.title') }}</h1>
         <p class="dates">
-          {{ overview.days }} {{ overview.days === 1 ? 'day' : 'days' }} ·
-          {{ overview.activityCount }}
-          {{ overview.activityCount === 1 ? 'activity' : 'activities' }}
+          {{ t('overview.days', overview.days) }} ·
+          {{ t('overview.activities', overview.activityCount) }}
         </p>
       </header>
 
       <p v-if="!overview.ratesAvailable" class="rates-warning" data-testid="rates-warning">
-        Exchange rates are unavailable, so totals in TWD cannot be shown right now.
+        {{ t('overview.ratesWarning') }}
       </p>
 
       <OverviewTiles :overview="overview" />
@@ -96,15 +98,15 @@ function openDay(dayNumber: number) {
       <div class="grid">
         <section class="card panel wide" aria-labelledby="by-day-title">
           <div class="panel-head">
-            <h2 id="by-day-title" class="panel-title">Spend by day</h2>
-            <span class="panel-hint">Click a day to open it</span>
+            <h2 id="by-day-title" class="panel-title">{{ t('overview.panels.byDay') }}</h2>
+            <span class="panel-hint">{{ t('overview.panels.byDayHint') }}</span>
           </div>
           <SpendByDayChart :days="overview.spendByDay" @open-day="openDay" />
         </section>
 
         <section class="card panel" aria-labelledby="attention-title" data-testid="attention">
           <div class="panel-head">
-            <h2 id="attention-title" class="panel-title">Needs attention</h2>
+            <h2 id="attention-title" class="panel-title">{{ t('overview.panels.attention') }}</h2>
             <span class="chip">{{ overview.attention.length }}</span>
           </div>
           <AttentionList
@@ -115,17 +117,17 @@ function openDay(dayNumber: number) {
         </section>
 
         <section class="card panel" aria-labelledby="category-title">
-          <h2 id="category-title" class="panel-title">By category</h2>
+          <h2 id="category-title" class="panel-title">{{ t('overview.panels.byCategory') }}</h2>
           <CategorySpendChart :categories="overview.spendByCategory" :total="overview.totalInTwd" />
         </section>
 
         <section class="card panel" aria-labelledby="split-title" data-testid="spend-split">
-          <h2 id="split-title" class="panel-title">Activities vs stays</h2>
+          <h2 id="split-title" class="panel-title">{{ t('overview.panels.split') }}</h2>
           <SpendSplit :overview="overview" />
         </section>
 
         <section class="card panel" aria-labelledby="top-title" data-testid="top-expenses">
-          <h2 id="top-title" class="panel-title">Biggest expenses</h2>
+          <h2 id="top-title" class="panel-title">{{ t('overview.panels.topExpenses') }}</h2>
           <TopExpensesList :expenses="overview.topExpenses" />
         </section>
       </div>

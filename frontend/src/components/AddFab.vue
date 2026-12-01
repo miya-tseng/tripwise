@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { ref } from 'vue'
 import { useClickOutside } from '@/composables/useClickOutside'
 
@@ -6,6 +7,8 @@ const emit = defineEmits<{
   addActivity: []
   addStay: []
 }>()
+
+const { t } = useI18n()
 
 const root = ref<HTMLElement | null>(null)
 const open = ref(false)
@@ -33,7 +36,7 @@ function choose(action: 'addActivity' | 'addStay') {
         data-testid="fab-add-activity"
         @click="choose('addActivity')"
       >
-        🗓 Activity
+        {{ t('schedule.fab.activity') }}
       </button>
       <button
         type="button"
@@ -42,7 +45,7 @@ function choose(action: 'addActivity' | 'addStay') {
         data-testid="fab-add-stay"
         @click="choose('addStay')"
       >
-        🛏 Stay
+        {{ t('schedule.fab.stay') }}
       </button>
     </div>
     <button
@@ -50,7 +53,7 @@ function choose(action: 'addActivity' | 'addStay') {
       class="fab-button"
       :aria-expanded="open"
       aria-haspopup="menu"
-      :aria-label="open ? 'Close add menu' : 'Add to the trip'"
+      :aria-label="open ? t('schedule.fab.close') : t('schedule.fab.open')"
       data-testid="fab"
       @click="open = !open"
     >

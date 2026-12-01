@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import BaseDialog from '@/components/BaseDialog.vue'
 import { computed, ref, useId, watch } from 'vue'
 import { newSessionToken } from '@/utils/sessionToken'
@@ -48,6 +49,8 @@ const emit = defineEmits<{
   close: []
   dismissError: []
 }>()
+
+const { t } = useI18n()
 
 const titleId = useId()
 const nameFieldId = useId()
@@ -104,13 +107,15 @@ watch(checkIn, (value) => {
 })
 
 const isEditing = computed(() => props.stay !== null)
-const title = computed(() => (props.stay ? `Edit "${props.stay.name}"` : 'Add stay'))
+const title = computed(() =>
+  props.stay ? t('stay.dialog.editTitle', { name: props.stay.name }) : t('stay.dialog.addTitle'),
+)
 
 const checkInOptions = computed<SelectOption[]>(() =>
   props.dates.map((date, index) => ({
     value: date,
     label: formatDayLabel(date),
-    hint: `Day ${index + 1}`,
+    hint: t('schedule.dayNumber', { n: index + 1 }),
   })),
 )
 
@@ -143,14 +148,18 @@ const costPreview = computed(() => {
   }
 
   const amount = parsedCost.value.value
-  const perNight = `${formatCurrency(amount / nights.value, currency.value)} / night`
+  const perNight = t('stay.dialog.perNight', {
+    amount: formatCurrency(amount / nights.value, currency.value),
+  })
 
   if (currency.value === HOME_CURRENCY) {
     return perNight
   }
 
   const converted = toTwd(amount, currency.value, props.rates)
-  return converted === null ? perNight : `${perNight} · ≈ ${formatTwd(converted)} total`
+  return converted === null
+    ? perNight
+    : t('stay.dialog.perNightWithTotal', { perNight, total: formatTwd(converted) })
 })
 
 const hasName = computed(() =>
@@ -207,13 +216,15 @@ async function onConfirmDelete() {
   >
     <header class="dialog-header">
       <div>
-        <span class="eyebrow">{{ isEditing ? 'Editing' : 'Where you sleep' }}</span>
+        <span class="eyebrow">{{
+          isEditing ? t('stay.dialog.editing') : t('stay.dialog.eyebrow')
+        }}</span>
         <h2 :id="titleId" class="section-title">{{ title }}</h2>
       </div>
       <button
         type="button"
         class="btn btn-ghost btn-small close"
-        aria-label="Close"
+        :aria-label="t('schedule.actions.close')"
         data-testid="close-stay-dialog"
         @click="emit('close')"
       >
@@ -226,21 +237,21 @@ async function onConfirmDelete() {
         v-model:mode="mode"
         v-model:place="selectedPlace"
         v-model:name="name"
-        label="Hotel or place"
+        :label="t('stay.dialog.nameLabel')"
         :input-id="nameFieldId"
         input-name="stayName"
         :session-token="sessionToken"
         :near="near"
-        placeholder="e.g. Airbnb in Shinjuku"
+        :placeholder="t('stay.dialog.namePlaceholder')"
         :maxlength="MAX_STAY_NAME_LENGTH"
-        custom-label="Not on the map? Type a name"
+        :custom-label="t('stay.dialog.customLabel')"
         custom-testid="use-custom-stay"
         place-testid="use-place-stay"
       />
 
       <div class="date-row">
         <div class="field">
-          <span class="field-label">Check-in</span>
+          <span class="field-label">{{ t('stay.dialog.checkIn') }}</span>
           <SelectMenu
             v-model="checkIn"
             name="checkIn"
@@ -249,7 +260,7 @@ async function onConfirmDelete() {
           />
         </div>
         <div class="field">
-          <span class="field-label">Check-out</span>
+          <span class="field-label">{{ t('stay.dialog.checkOut') }}</span>
           <SelectMenu
             v-model="checkOut"
             name="checkOut"
@@ -265,7 +276,7 @@ async function onConfirmDelete() {
           v-if="quickChoices.length > 1"
           class="quick-nights"
           role="group"
-          aria-label="Quick check-out"
+          :aria-label="t('stay.dialog.quickCheckOut')"
         >
           <button
             v-for="choice in quickChoices"
@@ -284,7 +295,7 @@ async function onConfirmDelete() {
       <CostField
         v-model:amount="cost"
         v-model:currency="currency"
-        label="Total cost"
+        :label="t('stay.dialog.totalCost')"
         amount-name="stayCost"
         currency-field-name="stayCurrency"
         currency-testid="stay-currency-select"
@@ -297,7 +308,7 @@ async function onConfirmDelete() {
 
       <div class="date-row">
         <div class="field">
-          <span class="field-label">Booking</span>
+          <span class="field-label">{{ t('activity.fields.booking') }}</span>
           <SelectMenu
             v-model="bookingStatus"
             name="stayBookingStatus"
@@ -306,7 +317,7 @@ async function onConfirmDelete() {
           />
         </div>
         <label class="field">
-          <span class="field-label">Confirmation code</span>
+          <span class="field-label">{{ t('activity.fields.confirmationCode') }}</span>
           <input
             v-model="confirmationCode"
             class="text-input"
@@ -323,7 +334,7 @@ async function onConfirmDelete() {
         <button
           type="button"
           class="alert-close"
-          aria-label="Dismiss"
+          :aria-label="t('schedule.actions.dismiss')"
           data-testid="dismiss-stay-error"
           @click="emit('dismissError')"
         >
@@ -339,17 +350,23 @@ async function onConfirmDelete() {
           data-testid="delete-stay"
           @click="confirmingDelete = true"
         >
-          Delete
+          {{ t('schedule.actions.delete') }}
         </button>
-        <button type="button" class="btn btn-secondary" @click="emit('close')">Cancel</button>
+        <button type="button" class="btn btn-secondary" @click="emit('close')">
+          {{ t('schedule.actions.cancel') }}
+        </button>
         <button
           type="submit"
           class="btn btn-primary"
           data-testid="save-stay"
           :disabled="submitting || !canSubmit"
         >
-          <template v-if="isEditing">{{ submitting ? 'Saving...' : 'Save' }}</template>
-          <template v-else>{{ submitting ? 'Adding...' : 'Add stay' }}</template>
+          <template v-if="isEditing">{{
+            submitting ? t('schedule.actions.saving') : t('schedule.actions.save')
+          }}</template>
+          <template v-else>{{
+            submitting ? t('schedule.actions.adding') : t('stay.dialog.addTitle')
+          }}</template>
         </button>
       </div>
     </form>
@@ -357,9 +374,9 @@ async function onConfirmDelete() {
 
   <ConfirmDialog
     :open="confirmingDelete"
-    title="Delete stay?"
-    :message="stay ? `Delete &quot;${stay.name}&quot; from your trip?` : ''"
-    confirm-label="Delete"
+    :title="t('stay.dialog.deleteTitle')"
+    :message="stay ? t('stay.dialog.deleteMessage', { name: stay.name }) : ''"
+    :confirm-label="t('schedule.actions.delete')"
     @confirm="onConfirmDelete"
     @cancel="confirmingDelete = false"
   />

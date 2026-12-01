@@ -24,7 +24,7 @@ public class TripTests : PageTest
     [SetUp]
     public async Task OpenHomePage()
     {
-        await DevToolsOverlay.HideAsync(Context);
+        await TestBrowser.PrepareAsync(Context);
         await Page.GotoAsync("/");
         await Expect(Page.GetByTestId("app-bar")).ToBeVisibleAsync();
     }
@@ -174,10 +174,22 @@ public class TripTests : PageTest
         await OpenNewTripDialogAsync();
         await OpenDatePickerAtAsync(start);
         await DayCell(start).ClickAsync();
-        await Page.GetByRole(AriaRole.Button, new() { Name = "Next month" }).ClickAsync();
-
-        await Expect(DayCell(firstBlockedDay)).ToHaveAttributeAsync("aria-disabled", "true");
+        var shownMonth = await ShowMonthOfAsync(start, lastAllowedDay);
         await Expect(DayCell(lastAllowedDay)).Not.ToHaveAttributeAsync("aria-disabled", "true");
+
+        await ShowMonthOfAsync(shownMonth, firstBlockedDay);
+        await Expect(DayCell(firstBlockedDay)).ToHaveAttributeAsync("aria-disabled", "true");
+    }
+
+    private async Task<DateOnly> ShowMonthOfAsync(DateOnly shown, DateOnly day)
+    {
+        while ((shown.Year, shown.Month) != (day.Year, day.Month))
+        {
+            await Page.GetByRole(AriaRole.Button, new() { Name = "Next month" }).ClickAsync();
+            shown = shown.AddMonths(1);
+        }
+
+        return shown;
     }
 
     [Test]

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import type { Activity } from '@/types/activity'
 import type { Suggestion } from '@/types/suggestion'
 import { placeLink } from '@/utils/mapsLinks'
@@ -10,6 +11,8 @@ defineProps<{
   error: string | null
 }>()
 
+const { t } = useI18n()
+
 const emit = defineEmits<{
   close: []
   add: [suggestion: Suggestion]
@@ -20,10 +23,12 @@ function formatDuration(minutes: number): string {
   const rest = minutes % 60
 
   if (hours === 0) {
-    return `${rest} min`
+    return t('activity.suggestions.minutes', { minutes: rest })
   }
 
-  return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`
+  return rest === 0
+    ? t('activity.suggestions.hours', { hours })
+    : t('activity.suggestions.hoursMinutes', { hours, minutes: rest })
 }
 </script>
 
@@ -31,13 +36,15 @@ function formatDuration(minutes: number): string {
   <section class="card suggestions" aria-live="polite" data-testid="suggestions-panel">
     <header class="suggestions-header">
       <div>
-        <span class="eyebrow">Ideas</span>
-        <h2 class="section-title">Near {{ anchor.name }}</h2>
+        <span class="eyebrow">{{ t('activity.suggestions.eyebrow') }}</span>
+        <h2 class="section-title">
+          {{ t('activity.suggestions.title', { name: anchor.name }) }}
+        </h2>
       </div>
       <button
         type="button"
         class="btn btn-ghost btn-small"
-        aria-label="Close ideas"
+        :aria-label="t('activity.suggestions.close')"
         data-testid="close-suggestions"
         @click="emit('close')"
       >
@@ -47,13 +54,13 @@ function formatDuration(minutes: number): string {
 
     <p v-if="loading" class="message" data-testid="suggestions-loading">
       <span class="spinner" aria-hidden="true" />
-      Finding places people usually pair with {{ anchor.name }}...
+      {{ t('activity.suggestions.loading', { name: anchor.name }) }}
     </p>
     <p v-else-if="error" class="message error" role="alert" data-testid="suggestions-error">
       {{ error }}
     </p>
     <p v-else-if="suggestions.length === 0" class="message" data-testid="suggestions-empty">
-      No new ideas for this place yet.
+      {{ t('activity.suggestions.empty') }}
     </p>
     <ul v-else class="suggestion-list">
       <li
@@ -79,7 +86,7 @@ function formatDuration(minutes: number): string {
               class="maps-link"
               data-testid="suggestion-map-link"
             >
-              Google Maps ↗
+              {{ t('activity.suggestions.mapLink') }}
             </a>
           </span>
         </div>
@@ -89,12 +96,12 @@ function formatDuration(minutes: number): string {
           data-testid="add-suggestion"
           @click="emit('add', suggestion)"
         >
-          Add to this day
+          {{ t('activity.suggestions.addToDay') }}
         </button>
       </li>
     </ul>
     <p v-if="!loading && !error && suggestions.length > 0" class="ai-note">
-      Suggested by AI, matched to real places on Google.
+      {{ t('activity.suggestions.aiNote') }}
     </p>
   </section>
 </template>

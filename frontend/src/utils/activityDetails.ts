@@ -1,3 +1,4 @@
+import { t } from '@/i18n'
 import type { ActivityCategory, ActivityDetails, BookingStatus } from '@/types/activity'
 
 export interface CategoryMeta {
@@ -12,25 +13,47 @@ export interface BookingStatusMeta {
   tone: 'muted' | 'warning' | 'success'
 }
 
+function category(value: ActivityCategory, icon: string): CategoryMeta {
+  return {
+    value,
+    get label() {
+      return t(`activity.category.${value}`)
+    },
+    icon,
+  }
+}
+
+function bookingStatus(value: BookingStatus, tone: BookingStatusMeta['tone']): BookingStatusMeta {
+  return {
+    value,
+    get label() {
+      return t(`activity.booking.${value}`)
+    },
+    tone,
+  }
+}
+
 export const CATEGORIES: CategoryMeta[] = [
-  { value: 'Sightseeing', label: 'Sightseeing', icon: '🏯' },
-  { value: 'Food', label: 'Food', icon: '🍜' },
-  { value: 'Transport', label: 'Transport', icon: '🚆' },
-  { value: 'Shopping', label: 'Shopping', icon: '🛍️' },
-  { value: 'Experience', label: 'Experience', icon: '🎟️' },
-  { value: 'Other', label: 'Other', icon: '📌' },
+  category('Sightseeing', '🏯'),
+  category('Food', '🍜'),
+  category('Transport', '🚆'),
+  category('Shopping', '🛍️'),
+  category('Experience', '🎟️'),
+  category('Other', '📌'),
 ]
 
 export const BOOKING_STATUSES: BookingStatusMeta[] = [
-  { value: 'NotNeeded', label: 'No booking needed', tone: 'muted' },
-  { value: 'ToBook', label: 'To book', tone: 'warning' },
-  { value: 'Booked', label: 'Booked', tone: 'success' },
-  { value: 'Paid', label: 'Paid', tone: 'success' },
+  bookingStatus('NotNeeded', 'muted'),
+  bookingStatus('ToBook', 'warning'),
+  bookingStatus('Booked', 'success'),
+  bookingStatus('Paid', 'success'),
 ]
 
 export const BOOKING_OPTIONS = BOOKING_STATUSES.map((status) => ({
   value: status.value,
-  label: status.label,
+  get label() {
+    return status.label
+  },
 }))
 
 export const DEFAULT_DETAILS: ActivityDetails = {
@@ -57,9 +80,9 @@ export function linkError(link: string): string {
   }
 
   try {
-    return new URL(trimmed).protocol === 'https:' ? '' : 'Link must start with https://'
+    return new URL(trimmed).protocol === 'https:' ? '' : t('activity.linkError')
   } catch {
-    return 'Link must start with https://'
+    return t('activity.linkError')
   }
 }
 

@@ -1,5 +1,7 @@
 import type { AttentionItem, DaySpend } from '@/types/overview'
 import { countDays, formatDayLabel } from '@/utils/date'
+import { t } from '@/i18n'
+import { dateFormat } from '@/i18n/format'
 
 export interface AttentionView {
   icon: string
@@ -10,24 +12,46 @@ export interface AttentionView {
 
 export function attentionView(item: AttentionItem, startDate: string): AttentionView {
   const dayNumber = countDays(startDate, item.date)
-  const day = `Day ${dayNumber} · ${formatDayLabel(item.date)}`
+  const day = t('overview.attention.day', { n: dayNumber, date: formatDayLabel(item.date) })
 
   switch (item.kind) {
     case 'ActivityToBook':
-      return { icon: '🎟️', title: `Book ${item.name}`, detail: day, dayNumber }
+      return {
+        icon: '🎟️',
+        title: t('overview.attention.book', { name: item.name ?? '' }),
+        detail: day,
+        dayNumber,
+      }
     case 'StayToBook':
-      return { icon: '🛏', title: `Book ${item.name}`, detail: `Check-in ${day}`, dayNumber }
+      return {
+        icon: '🛏',
+        title: t('overview.attention.book', { name: item.name ?? '' }),
+        detail: t('overview.attention.checkIn', { day }),
+        dayNumber,
+      }
     case 'ChecklistOpen':
       return {
         icon: '✅',
-        title: item.name ?? 'Checklist items left',
-        detail: 'Checklist',
+        title: item.count
+          ? t('overview.attention.checklistItemsLeft', item.count)
+          : (item.name ?? t('overview.attention.checklistLeft')),
+        detail: t('overview.attention.checklist'),
         dayNumber,
       }
     case 'NightWithoutStay':
-      return { icon: '🌙', title: 'No stay for the night', detail: day, dayNumber }
+      return {
+        icon: '🌙',
+        title: t('overview.attention.noStay'),
+        detail: day,
+        dayNumber,
+      }
     case 'EmptyDay':
-      return { icon: '📅', title: 'Nothing planned', detail: day, dayNumber }
+      return {
+        icon: '📅',
+        title: t('overview.attention.nothingPlanned'),
+        detail: day,
+        dayNumber,
+      }
   }
 }
 
@@ -67,6 +91,12 @@ const compactFormatter = new Intl.NumberFormat('en-US', {
 
 export function compactTwd(amount: number): string {
   return `NT$${compactFormatter.format(amount)}`
+}
+
+const MONTH_DAY: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric', timeZone: 'UTC' }
+
+export function monthDayLabel(date: string): string {
+  return dateFormat(MONTH_DAY).format(new Date(`${date}T00:00:00Z`))
 }
 
 export function share(part: number | null, total: number | null): number {

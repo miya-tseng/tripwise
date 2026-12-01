@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import BaseDialog from '@/components/BaseDialog.vue'
 import { computed, ref, useId, watch } from 'vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
@@ -41,6 +42,8 @@ const emit = defineEmits<{
   dismissError: []
 }>()
 
+const { t } = useI18n()
+
 const titleId = useId()
 const confirmingDelete = ref(false)
 
@@ -60,14 +63,20 @@ async function onConfirmDelete() {
   }
 }
 
-const title = computed(() => (props.activity ? `Edit "${props.activity.name}"` : 'Add activity'))
+const title = computed(() =>
+  props.activity
+    ? t('activity.dialog.editTitle', { name: props.activity.name })
+    : t('activity.dialog.addTitle'),
+)
 const subtitle = computed(() => {
   const date = props.activity?.date ?? props.prefill?.date ?? props.initialDate ?? props.dates[0]
   if (!date) {
     return ''
   }
   const dayNumber = props.dates.indexOf(date) + 1
-  return dayNumber > 0 ? `Day ${dayNumber} · ${formatDayLabel(date)}` : formatDayLabel(date)
+  return dayNumber > 0
+    ? `${t('schedule.dayNumber', { n: dayNumber })} · ${formatDayLabel(date)}`
+    : formatDayLabel(date)
 })
 
 async function save(input: SaveActivityInput): Promise<boolean> {
@@ -92,14 +101,16 @@ async function save(input: SaveActivityInput): Promise<boolean> {
   >
     <header class="dialog-header">
       <div>
-        <span class="eyebrow">{{ activity ? 'Editing' : 'Plan' }}</span>
+        <span class="eyebrow">{{
+          activity ? t('activity.dialog.editing') : t('activity.dialog.plan')
+        }}</span>
         <h2 :id="titleId" class="section-title">{{ title }}</h2>
         <p v-if="subtitle && !activity" class="subtitle">{{ subtitle }}</p>
       </div>
       <button
         type="button"
         class="btn btn-ghost btn-small close"
-        aria-label="Close"
+        :aria-label="t('schedule.actions.close')"
         data-testid="close-activity-dialog"
         @click="emit('close')"
       >
@@ -128,14 +139,14 @@ async function save(input: SaveActivityInput): Promise<boolean> {
         data-testid="dialog-delete-activity"
         @click="confirmingDelete = true"
       >
-        Delete this activity
+        {{ t('activity.dialog.deleteThis') }}
       </button>
       <div v-if="error" role="alert" class="alert form-alert" data-testid="schedule-error">
         <span>{{ error }}</span>
         <button
           type="button"
           class="alert-close"
-          aria-label="Dismiss"
+          :aria-label="t('schedule.actions.dismiss')"
           data-testid="dismiss-error"
           @click="emit('dismissError')"
         >
@@ -147,9 +158,9 @@ async function save(input: SaveActivityInput): Promise<boolean> {
 
   <ConfirmDialog
     :open="confirmingDelete"
-    title="Delete activity?"
-    :message="activity ? `Delete &quot;${activity.name}&quot; from your trip?` : ''"
-    confirm-label="Delete"
+    :title="t('activity.dialog.deleteTitle')"
+    :message="activity ? t('activity.dialog.deleteMessage', { name: activity.name }) : ''"
+    :confirm-label="t('schedule.actions.delete')"
     @confirm="onConfirmDelete"
     @cancel="confirmingDelete = false"
   />

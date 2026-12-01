@@ -2,6 +2,7 @@
 import { computed, inject, onMounted, ref, watch } from 'vue'
 import { RouterLink, routerKey } from 'vue-router'
 import { storeToRefs } from 'pinia'
+import { useI18n } from 'vue-i18n'
 import AppBar from '@/components/AppBar.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import NewTripDialog from '@/components/NewTripDialog.vue'
@@ -18,6 +19,7 @@ const props = withDefaults(defineProps<{ today?: string; create?: string }>(), {
 })
 
 const HOME_UPCOMING_LIMIT = 3
+const { t } = useI18n()
 const router = inject(routerKey, null)
 
 const store = useTripsStore()
@@ -28,21 +30,24 @@ const tripToDelete = ref<Trip | null>(null)
 
 const groups = computed(() => groupTrips(trips.value, props.today))
 const hasTrips = computed(() => trips.value.length > 0)
-const greetingText = greeting()
+const greetingText = computed(() => greeting())
 const allTripsDetail = computed(() => {
-  const count = `${trips.value.length} ${trips.value.length === 1 ? 'trip' : 'trips'}`
-  const past = groups.value.past.length > 0 ? ` · ${groups.value.past.length} past` : ''
-  return `${count}${past} · search and browse by month`
+  const pastCount = groups.value.past.length
+  return [
+    t('trips.tripCount', trips.value.length),
+    pastCount > 0 ? t('trips.pastCount', { n: pastCount }) : '',
+    t('trips.browseHint'),
+  ]
+    .filter((part) => part !== '')
+    .join(' · ')
 })
 const summary = computed(() => tripsSummary(groups.value))
 const todayLabel = computed(() => {
   const { weekday, month, day } = dateParts(props.today)
-  return `${weekday}, ${month} ${day}`
+  return t('trips.todayLabel', { weekday, month, day })
 })
 const confirmMessage = computed(() =>
-  tripToDelete.value
-    ? `Are you sure you want to delete "${tripToDelete.value.name}"? This cannot be undone.`
-    : '',
+  tripToDelete.value ? t('trips.deleteMessage', { name: tripToDelete.value.name }) : '',
 )
 
 onMounted(() => {
@@ -91,12 +96,12 @@ function confirmDelete() {
       v-if="hasTrips"
       type="button"
       class="btn btn-primary new-trip"
-      aria-label="New trip"
+      :aria-label="t('trips.newTrip')"
       data-testid="new-trip"
       @click="openNewTrip"
     >
       <span class="new-trip-plus" aria-hidden="true">+</span>
-      <span class="new-trip-label">New trip</span>
+      <span class="new-trip-label">{{ t('trips.newTrip') }}</span>
     </button>
   </AppBar>
   <main class="page">
@@ -123,7 +128,7 @@ function confirmDelete() {
       <button
         type="button"
         class="alert-close"
-        aria-label="Dismiss"
+        :aria-label="t('ui.dismiss')"
         data-testid="dismiss-error"
         @click="store.clearError"
       >
@@ -131,7 +136,7 @@ function confirmDelete() {
       </button>
     </div>
 
-    <p v-if="loading" class="loading">Loading...</p>
+    <p v-if="loading" class="loading">{{ t('ui.loading') }}</p>
 
     <div v-else-if="!hasTrips" class="empty">
       <span class="empty-icon" aria-hidden="true">
@@ -146,10 +151,10 @@ function confirmDelete() {
           />
         </svg>
       </span>
-      <p class="empty-title" data-testid="empty-state">No trips yet.</p>
-      <p class="empty-hint">Pick a destination and dates to start planning.</p>
+      <p class="empty-title" data-testid="empty-state">{{ t('trips.emptyTitle') }}</p>
+      <p class="empty-hint">{{ t('trips.emptyHint') }}</p>
       <button type="button" class="btn btn-primary" data-testid="new-trip" @click="openNewTrip">
-        Plan your first trip
+        {{ t('trips.planFirst') }}
       </button>
     </div>
 
@@ -157,7 +162,7 @@ function confirmDelete() {
       <section
         v-if="groups.ongoing.length > 0"
         class="group"
-        aria-label="Happening now"
+        :aria-label="t('trips.happeningNow')"
         data-testid="ongoing-section"
       >
         <TripList
@@ -171,14 +176,14 @@ function confirmDelete() {
 
       <section class="group" data-testid="upcoming-section">
         <div class="section-header">
-          <h2 class="section-title">Coming up</h2>
+          <h2 class="section-title">{{ t('trips.comingUp') }}</h2>
           <RouterLink
             v-if="groups.upcoming.length > HOME_UPCOMING_LIMIT"
             :to="{ name: 'all-trips' }"
             class="see-all"
             data-testid="see-all-upcoming"
           >
-            See all {{ groups.upcoming.length }}
+            {{ t('trips.seeAll', { n: groups.upcoming.length }) }}
           </RouterLink>
         </div>
         <TripList
@@ -196,14 +201,14 @@ function confirmDelete() {
           data-testid="add-upcoming"
           @click="openNewTrip"
         >
-          + Plan your next trip
+          {{ t('trips.planNext') }}
         </button>
       </section>
 
       <RouterLink :to="{ name: 'all-trips' }" class="all-trips card" data-testid="all-trips-link">
         <span class="all-trips-icon" aria-hidden="true">🧳</span>
         <span class="all-trips-text">
-          <span class="all-trips-title">All trips</span>
+          <span class="all-trips-title">{{ t('trips.allTrips') }}</span>
           <span class="all-trips-detail">{{ allTripsDetail }}</span>
         </span>
         <span class="all-trips-go" aria-hidden="true">→</span>
@@ -214,9 +219,9 @@ function confirmDelete() {
 
     <ConfirmDialog
       :open="tripToDelete !== null"
-      title="Delete trip?"
+      :title="t('trips.deleteTitle')"
       :message="confirmMessage"
-      confirm-label="Delete"
+      :confirm-label="t('ui.delete')"
       @confirm="confirmDelete"
       @cancel="tripToDelete = null"
     />

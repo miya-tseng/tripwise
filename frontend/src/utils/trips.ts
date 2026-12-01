@@ -1,3 +1,5 @@
+import { t } from '@/i18n'
+import { dateFormat } from '@/i18n/format'
 import type { Trip } from '@/types/trip'
 import { countDays } from '@/utils/date'
 
@@ -41,29 +43,29 @@ export function currentDayNumber(trip: Trip, today: string): number {
 }
 
 export function progressLabel(trip: Trip, today: string): string {
-  return `Day ${currentDayNumber(trip, today)} of ${trip.days}`
+  return t('trips.progress', { day: currentDayNumber(trip, today), total: trip.days })
 }
 
 export function countdownLabel(trip: Trip, today: string): string {
   const days = countDays(today, trip.startDate) - 1
 
   if (days === 1) {
-    return 'Tomorrow'
+    return t('trips.countdown.tomorrow')
   }
 
   if (days < 14) {
-    return `In ${days} days`
+    return t('trips.countdown.days', { n: days })
   }
 
   if (days < 60) {
-    return `In ${Math.floor(days / 7)} weeks`
+    return t('trips.countdown.weeks', { n: Math.floor(days / 7) })
   }
 
-  return `In ${Math.round(days / 30)} months`
+  return t('trips.countdown.months', { n: Math.round(days / 30) })
 }
 
 export function daysLabel(days: number): string {
-  return `${days} ${days === 1 ? 'day' : 'days'}`
+  return t('trips.days', days)
 }
 
 export interface MonthGroup {
@@ -72,11 +74,11 @@ export interface MonthGroup {
   trips: Trip[]
 }
 
-const monthFormatter = new Intl.DateTimeFormat('en-US', {
+const MONTH_GROUP: Intl.DateTimeFormatOptions = {
   month: 'short',
   year: 'numeric',
   timeZone: 'UTC',
-})
+}
 
 export function groupByMonth(trips: Trip[]): MonthGroup[] {
   const groups = new Map<string, Trip[]>()
@@ -88,7 +90,7 @@ export function groupByMonth(trips: Trip[]): MonthGroup[] {
 
   return [...groups.entries()].map(([key, items]) => ({
     key,
-    label: monthFormatter.format(new Date(`${key}-01T00:00:00Z`)),
+    label: dateFormat(MONTH_GROUP).format(new Date(`${key}-01T00:00:00Z`)),
     trips: items,
   }))
 }

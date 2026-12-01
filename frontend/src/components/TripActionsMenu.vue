@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useClickOutside } from '@/composables/useClickOutside'
 
 withDefaults(
@@ -17,6 +18,8 @@ withDefaults(
 const emit = defineEmits<{
   delete: []
 }>()
+
+const { t } = useI18n()
 
 const root = ref<HTMLElement | null>(null)
 const open = ref(false)
@@ -36,7 +39,7 @@ function askToDelete() {
       class="btn btn-ghost btn-small menu-button"
       aria-haspopup="menu"
       :aria-expanded="open"
-      :aria-label="`More actions for ${tripName}`"
+      :aria-label="t('trips.moreActions', { name: tripName })"
       data-testid="trip-menu"
       :disabled="disabled"
       @click="open = !open"
@@ -55,7 +58,7 @@ function askToDelete() {
         data-testid="delete-button"
         @click="askToDelete"
       >
-        Delete trip
+        {{ t('trips.deleteTrip') }}
       </button>
     </div>
   </div>

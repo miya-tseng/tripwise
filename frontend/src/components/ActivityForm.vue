@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { computed, ref, useId } from 'vue'
 import { newSessionToken } from '@/utils/sessionToken'
 import CostField from '@/components/CostField.vue'
@@ -55,6 +56,8 @@ export interface ActivityPrefill {
   endTime: string
 }
 
+const { t } = useI18n()
+
 const isEditing = computed(() => props.activity !== null)
 const prefilled = !props.activity ? props.prefill : null
 
@@ -97,7 +100,7 @@ const submitting = ref(false)
 const dateOptions = computed<SelectOption[]>(() =>
   props.dates.map((value, index) => ({
     value,
-    label: `Day ${index + 1}`,
+    label: t('schedule.dayNumber', { n: index + 1 }),
     hint: formatDayLabel(value),
   })),
 )
@@ -105,7 +108,7 @@ const dateOptions = computed<SelectOption[]>(() =>
 const timesAreFilled = computed(() => startTime.value !== '' && endTime.value !== '')
 const endsAfterStart = computed(() => endTime.value > startTime.value)
 const timeError = computed(() =>
-  timesAreFilled.value && !endsAfterStart.value ? 'End time must be later than start time.' : '',
+  timesAreFilled.value && !endsAfterStart.value ? t('activity.form.timeError') : '',
 )
 const parsedCost = computed(() => parseCost(cost.value))
 const costPreview = computed(() => {
@@ -114,7 +117,7 @@ const costPreview = computed(() => {
   }
 
   const converted = toTwd(parsedCost.value.value, currency.value, props.rates)
-  return converted === null ? 'TWD amount unavailable' : `≈ ${formatTwd(converted)}`
+  return converted === null ? t('activity.form.twdUnavailable') : `≈ ${formatTwd(converted)}`
 })
 const costError = computed(() => (parsedCost.value.ok ? '' : parsedCost.value.error))
 const hasActivity = computed(() =>
@@ -182,28 +185,28 @@ async function onSubmit() {
       v-model:mode="mode"
       v-model:place="selectedPlace"
       v-model:name="name"
-      label="Activity"
+      :label="t('activity.form.label')"
       :input-id="activityFieldId"
       input-name="name"
       :session-token="sessionToken"
       :near="near"
-      placeholder="e.g. Free time"
+      :placeholder="t('activity.form.placeholder')"
       required
       :maxlength="MAX_ACTIVITY_NAME_LENGTH"
-      custom-label="Not a place? Add a custom activity"
+      :custom-label="t('activity.form.customLabel')"
       custom-testid="use-custom-activity"
       place-testid="use-place-search"
     />
 
     <div class="field">
-      <span class="field-label">Day</span>
+      <span class="field-label">{{ t('activity.form.day') }}</span>
       <SelectMenu v-model="date" name="date" :options="dateOptions" data-testid="day-select" />
     </div>
 
     <div class="time-row">
       <div class="field">
-        <span class="field-label">Start</span>
-        <TimePicker v-model="startTime" name="startTime" label="Start" />
+        <span class="field-label">{{ t('activity.form.start') }}</span>
+        <TimePicker v-model="startTime" name="startTime" :label="t('activity.form.start')" />
       </div>
       <span class="time-separator" aria-hidden="true">
         <svg viewBox="0 0 20 20">
@@ -218,8 +221,8 @@ async function onSubmit() {
         </svg>
       </span>
       <div class="field">
-        <span class="field-label">End</span>
-        <TimePicker v-model="endTime" name="endTime" label="End" align="end" />
+        <span class="field-label">{{ t('activity.form.end') }}</span>
+        <TimePicker v-model="endTime" name="endTime" :label="t('activity.form.end')" align="end" />
       </div>
     </div>
     <p v-if="timeError" class="field-error" data-testid="time-error">{{ timeError }}</p>
@@ -227,7 +230,7 @@ async function onSubmit() {
     <CostField
       v-model:amount="cost"
       v-model:currency="currency"
-      label="Cost"
+      :label="t('activity.form.cost')"
       amount-name="cost"
       currency-field-name="currency"
       currency-testid="currency-select"
@@ -239,8 +242,8 @@ async function onSubmit() {
     />
 
     <div class="field">
-      <span class="field-label">Category</span>
-      <div class="category-chips" role="radiogroup" aria-label="Category">
+      <span class="field-label">{{ t('activity.fields.category') }}</span>
+      <div class="category-chips" role="radiogroup" :aria-label="t('activity.fields.category')">
         <button
           v-for="option in CATEGORIES"
           :key="option.value"
@@ -259,7 +262,7 @@ async function onSubmit() {
     </div>
 
     <div class="field">
-      <span class="field-label">Booking</span>
+      <span class="field-label">{{ t('activity.fields.booking') }}</span>
       <SelectMenu
         v-model="bookingStatus"
         name="bookingStatus"
@@ -276,23 +279,23 @@ async function onSubmit() {
         data-testid="toggle-details"
         @click="detailsOpen = !detailsOpen"
       >
-        <span>Notes, confirmation &amp; link</span>
+        <span>{{ t('activity.form.details') }}</span>
         <span aria-hidden="true">{{ detailsOpen ? '−' : '+' }}</span>
       </button>
       <div v-if="detailsOpen" class="details-body">
         <label class="field">
-          <span class="field-label">Notes</span>
+          <span class="field-label">{{ t('activity.form.notes') }}</span>
           <textarea
             v-model="notes"
             class="text-input notes-input"
             name="notes"
             rows="3"
             :maxlength="MAX_NOTES_LENGTH"
-            placeholder="Opening hours, what to bring, tips…"
+            :placeholder="t('activity.form.notesPlaceholder')"
           />
         </label>
         <label class="field">
-          <span class="field-label">Confirmation code</span>
+          <span class="field-label">{{ t('activity.fields.confirmationCode') }}</span>
           <input
             v-model="confirmationCode"
             class="text-input"
@@ -303,7 +306,7 @@ async function onSubmit() {
           />
         </label>
         <label class="field">
-          <span class="field-label">Link</span>
+          <span class="field-label">{{ t('activity.form.link') }}</span>
           <input
             v-model="link"
             class="text-input"
@@ -327,11 +330,15 @@ async function onSubmit() {
         data-testid="cancel-edit"
         @click="emit('cancel')"
       >
-        Cancel
+        {{ t('schedule.actions.cancel') }}
       </button>
       <button type="submit" class="btn btn-primary" :disabled="submitting || !canSubmit">
-        <template v-if="isEditing">{{ submitting ? 'Saving...' : 'Save' }}</template>
-        <template v-else>{{ submitting ? 'Adding...' : 'Add' }}</template>
+        <template v-if="isEditing">{{
+          submitting ? t('schedule.actions.saving') : t('schedule.actions.save')
+        }}</template>
+        <template v-else>{{
+          submitting ? t('schedule.actions.adding') : t('schedule.actions.add')
+        }}</template>
       </button>
     </div>
   </form>

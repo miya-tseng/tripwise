@@ -1,7 +1,11 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+
 withDefaults(defineProps<{ open?: boolean }>(), { open: false })
 
 const emit = defineEmits<{ toggle: [] }>()
+
+const { t } = useI18n()
 </script>
 
 <template>
@@ -9,14 +13,16 @@ const emit = defineEmits<{ toggle: [] }>()
     type="button"
     class="ai-button"
     :class="{ active: open }"
-    :aria-label="open ? 'Close AI planner' : 'Plan with AI'"
+    :aria-label="open ? t('planner.button.close') : t('planner.button.open')"
     :aria-expanded="open"
-    :title="open ? 'Close AI planner' : 'Plan with AI'"
+    :title="open ? t('planner.button.close') : t('planner.button.open')"
     data-testid="plan-with-ai"
     @click="emit('toggle')"
   >
     <span class="ai-icon" aria-hidden="true">{{ open ? '✕' : '✨' }}</span>
-    <span class="ai-label">{{ open ? 'Close' : 'Plan with AI' }}</span>
+    <span class="ai-label">{{
+      open ? t('planner.button.closeShort') : t('planner.button.open')
+    }}</span>
   </button>
 </template>
 

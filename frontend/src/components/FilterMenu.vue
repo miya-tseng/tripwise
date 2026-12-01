@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { computed, ref } from 'vue'
 import { useClickOutside } from '@/composables/useClickOutside'
 import SelectMenu, { type SelectOption } from '@/components/SelectMenu.vue'
@@ -15,6 +16,8 @@ const emit = defineEmits<{
   'update:booking': [value: string]
   'update:category': [value: string | null]
 }>()
+
+const { t } = useI18n()
 
 const root = ref<HTMLElement | null>(null)
 const open = ref(false)
@@ -56,7 +59,7 @@ function clearAll() {
           stroke-linecap="round"
         />
       </svg>
-      Filter
+      {{ t('schedule.filter.button') }}
       <span v-if="activeCount > 0" class="count" data-testid="filter-count">{{ activeCount }}</span>
     </button>
 
@@ -64,11 +67,11 @@ function clearAll() {
       v-if="open"
       class="popover-menu filter-panel"
       role="dialog"
-      aria-label="Filters"
+      :aria-label="t('schedule.filter.panel')"
       data-testid="filter-panel"
     >
       <div v-if="showBooking" class="filter-group">
-        <span class="group-label">Booking</span>
+        <span class="group-label">{{ t('schedule.filter.booking') }}</span>
         <div class="booking-filter" data-testid="booking-filter">
           <SelectMenu
             :model-value="booking"
@@ -80,8 +83,8 @@ function clearAll() {
       </div>
 
       <div v-if="showCategories" class="filter-group">
-        <span class="group-label">Category</span>
-        <div class="category-filter" role="group" aria-label="Filter by category">
+        <span class="group-label">{{ t('schedule.filter.category') }}</span>
+        <div class="category-filter" role="group" :aria-label="t('schedule.filter.byCategory')">
           <button
             type="button"
             class="filter-chip"
@@ -89,7 +92,7 @@ function clearAll() {
             data-testid="filter-all"
             @click="emit('update:category', null)"
           >
-            All
+            {{ t('schedule.filter.all') }}
           </button>
           <button
             v-for="item in categories"
@@ -112,7 +115,7 @@ function clearAll() {
         data-testid="clear-filters"
         @click="clearAll"
       >
-        Clear filters
+        {{ t('schedule.filter.clear') }}
       </button>
     </div>
   </div>

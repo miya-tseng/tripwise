@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
+import { i18n } from '@/i18n'
 import { countDays, dateParts, formatDateRange, formatDayLabel } from '../date'
 
 describe('formatDateRange', () => {
@@ -16,6 +17,24 @@ describe('formatDateRange', () => {
 
   it('shows both years when the trip crosses years', () => {
     expect(formatDateRange('2026-12-30', '2027-01-02')).toBe('Dec 30, 2026 – Jan 2, 2027')
+  })
+
+  describe('in Chinese', () => {
+    afterEach(() => {
+      i18n.global.locale.value = 'en'
+    })
+
+    it('joins the two dates with a dash', () => {
+      i18n.global.locale.value = 'zh-TW'
+
+      expect(formatDateRange('2026-12-10', '2026-12-12')).toBe('2026/12/10 - 2026/12/12')
+    })
+
+    it('shows a single date for a one-day trip', () => {
+      i18n.global.locale.value = 'zh-TW'
+
+      expect(formatDateRange('2026-12-10', '2026-12-10')).toBe('2026/12/10')
+    })
   })
 })
 

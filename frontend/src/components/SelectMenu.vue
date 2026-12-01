@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useId } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useClickOutside } from '@/composables/useClickOutside'
 import { useFloatingPanel } from '@/composables/useFloatingPanel'
 
@@ -27,6 +28,8 @@ const props = withDefaults(
 const emit = defineEmits<{
   'update:modelValue': [value: string]
 }>()
+
+const { t } = useI18n()
 
 const listboxId = useId()
 const root = ref<HTMLElement | null>(null)
@@ -153,7 +156,7 @@ function onKeydown(event: KeyboardEvent) {
         <span class="select-label">{{ selected.label }}</span>
         <span v-if="selected.hint" class="select-hint">{{ selected.hint }}</span>
       </span>
-      <span v-else class="select-placeholder">{{ placeholder ?? 'Select' }}</span>
+      <span v-else class="select-placeholder">{{ placeholder ?? t('ui.select.placeholder') }}</span>
       <svg class="chevron" viewBox="0 0 20 20" aria-hidden="true">
         <path
           d="M5.5 7.5 10 12l4.5-4.5"
