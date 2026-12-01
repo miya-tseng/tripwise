@@ -66,6 +66,7 @@ public class GeminiPlannerModelTests
         Assert.Multiple(() =>
         {
             Assert.That(request.Uri, Does.EndWith("models/planner-model:generateContent"));
+            Assert.That(body.GetProperty("generationConfig").GetProperty("maxOutputTokens").GetInt32(), Is.EqualTo(4096));
             Assert.That(body.GetProperty("systemInstruction").GetProperty("parts")[0].GetProperty("text").GetString(), Is.EqualTo("Plan well."));
             Assert.That(contents.EnumerateArray().Select(item => item.GetProperty("role").GetString()), Is.EqualTo(new[] { "user", "model", "user" }));
             Assert.That(contents[1].GetProperty("parts")[0].GetProperty("text").GetString(), Is.EqualTo("Sure"));

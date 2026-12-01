@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Diagnostics;
+using TripWise.Application.Planning;
 using TripWise.Domain;
 
 namespace TripWise.Api.Middleware;
@@ -21,6 +22,7 @@ public class DomainExceptionHandler(IProblemDetailsService problemDetailsService
             StayOverlapException => (StatusCodes.Status409Conflict, "Stay overlap"),
             StayNotFoundException => (StatusCodes.Status404NotFound, "Stay not found"),
             ChecklistItemNotFoundException => (StatusCodes.Status404NotFound, "Checklist item not found"),
+            PlannerLimitReachedException => (StatusCodes.Status429TooManyRequests, "Planner limit reached"),
             _ => (StatusCodes.Status400BadRequest, "Business rule violation"),
         };
 

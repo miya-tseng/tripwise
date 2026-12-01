@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using TripWise.Application.Dtos;
 using TripWise.Application.Planning;
 
@@ -9,6 +10,7 @@ namespace TripWise.Api.Controllers;
 public class NewTripPlannerController(PlannerService plannerService) : ControllerBase
 {
     [HttpPost("messages")]
+    [EnableRateLimiting(PlannerRateLimiting.Policy)]
     public async Task<ActionResult<PlanReplyDto>> Send(PlanRequestDto request, CancellationToken cancellationToken)
     {
         return await plannerService.PlanNewTripAsync(request, cancellationToken);

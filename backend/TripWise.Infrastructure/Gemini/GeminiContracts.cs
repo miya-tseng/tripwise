@@ -12,7 +12,8 @@ public sealed record GeminiRequest(
 public sealed record GeminiGenerationConfig(
     [property: JsonPropertyName("responseMimeType")] string? ResponseMimeType = null,
     [property: JsonPropertyName("responseSchema")] object? ResponseSchema = null,
-    [property: JsonPropertyName("thinkingConfig")] GeminiThinkingConfig? ThinkingConfig = null);
+    [property: JsonPropertyName("thinkingConfig")] GeminiThinkingConfig? ThinkingConfig = null,
+    [property: JsonPropertyName("maxOutputTokens")] int? MaxOutputTokens = null);
 
 public sealed record GeminiThinkingConfig(
     [property: JsonPropertyName("thinkingLevel")] string ThinkingLevel);

@@ -1,6 +1,7 @@
 using TripWise.Api;
 using TripWise.Api.Middleware;
 using TripWise.Application;
+using TripWise.Application.Planning;
 using TripWise.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -13,6 +14,9 @@ builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<DomainExceptionHandler>();
 builder.Services.AddExceptionHandler<ExternalServiceExceptionHandler>();
 
+var plannerLimits = builder.Configuration.GetSection(PlannerLimits.SectionName).Get<PlannerLimits>() ?? new PlannerLimits();
+builder.Services.AddSingleton(plannerLimits);
+builder.Services.AddPlannerRateLimiting(plannerLimits);
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 
@@ -24,6 +28,8 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
+
+app.UseRateLimiter();
 
 app.MapControllers();
 app.MapHealthChecks("/health");

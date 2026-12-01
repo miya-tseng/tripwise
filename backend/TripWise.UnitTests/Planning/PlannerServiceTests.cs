@@ -97,6 +97,7 @@ public class PlannerServiceTests
             new PlannerTools(_placeSearch),
             new PlaceResolver(_placeSearch),
             _pageContext,
+            new PlannerBudget(new PlannerLimits { DailyModelCalls = 1000 }, TimeProvider.System),
             new FixedClock(new DateTimeOffset(2026, 11, 27, 9, 0, 0, TimeSpan.Zero)));
 
         _trip = Trip.Create("Tokyo", FirstDay, FirstDay.AddDays(1));
@@ -145,28 +146,6 @@ public class PlannerServiceTests
         Assert.That(firstResult.Succeeded, Is.False);
         Assert.That(firstResult.Message, Does.Contain("Breakfast"));
         Assert.That(reply.Changes.Single().StartTime, Is.EqualTo(new TimeOnly(9, 0)));
-    }
-
-    [Test]
-    public async Task PlanAsync_ReportsAPlaceThatCannotBeFound()
-    {
-        ModelReplies(
-            PlannerModelTurn.Call(Call(PlannerTools.AddActivity, new
-            {
-                place = "Nowhere",
-                date = "2026-12-01",
-                start_time = "10:00",
-                end_time = "11:00",
-                category = "Sightseeing",
-            })),
-            PlannerModelTurn.Reply("I could not find it."));
-
-        var reply = await _sut.PlanAsync(_trip.Id, Ask("Go nowhere"));
-
-        var result = ((ToolResults)_prompts[1].Messages[^1]).Results.Single();
-        Assert.That(result.Succeeded, Is.False);
-        Assert.That(result.Message, Does.Contain("Nowhere"));
-        Assert.That(reply.Changes, Is.Empty);
     }
 
     [Test]
@@ -220,6 +199,20 @@ public class PlannerServiceTests
 
         await _model.Received(PlannerService.MaxModelCalls).NextAsync(Arg.Any<PlannerPrompt>(), Arg.Any<CancellationToken>());
         Assert.That(reply.Message, Does.Contain("draft"));
+    }
+
+    [TestCase("zh-TW", true)]
+    [TestCase("en", false)]
+    [TestCase(null, false)]
+    public async Task PlanAsync_AsksForChineseNamesWhenTheAppIsInChinese(string? locale, bool chinese)
+    {
+        ModelReplies(PlannerModelTurn.Reply("OK"));
+        var request = Ask("Plan day 1");
+        request.Locale = locale;
+
+        await _sut.PlanAsync(_trip.Id, request);
+
+        Assert.That(_prompts.Single().Instructions.Contains("The app is shown in Traditional Chinese."), Is.EqualTo(chinese));
     }
 
     [Test]
@@ -386,6 +379,48 @@ public class PlannerServiceTests
     }
 
     [Test]
+    public async Task PlanNewTripAsync_DestinationNotOnTheMap_ProposesTheTripWithoutALocation()
+    {
+        _placeSearch.AutocompleteAsync("羅馬", null, null, PlaceSearchKind.Destination, Arg.Any<CancellationToken>())
+            .Returns([]);
+        ModelReplies(
+            PlannerModelTurn.Call(Call(PlannerTools.CreateTrip, new { destination = "羅馬", start_date = "2027-04-10", end_date = "2027-04-14", name = "羅馬五日遊" })),
+            PlannerModelTurn.Reply("排好了。"));
+
+        var reply = await _sut.PlanNewTripAsync(Ask("4 月 10 日去羅馬玩 5 天"));
+
+        var toolResult = _prompts[1].Messages.OfType<ToolResults>().Single().Results.Single();
+        Assert.That(reply.Trip!.Name, Is.EqualTo("羅馬五日遊"));
+        Assert.That(reply.Trip.Destination, Is.Null);
+        Assert.That(reply.Trip.StartDate, Is.EqualTo(new DateOnly(2027, 4, 10)));
+        Assert.That(toolResult.Succeeded, Is.True);
+        Assert.That(toolResult.Message, Does.Contain("not found on the map"));
+    }
+
+    [Test]
+    public async Task PlanAsync_PlaceNotOnTheMap_AddsTheActivityByName()
+    {
+        ModelReplies(
+            PlannerModelTurn.Call(Call(PlannerTools.AddActivity, new
+            {
+                place = "Colosseum, Rome, Italy",
+                date = "2026-12-01",
+                start_time = "10:00",
+                end_time = "12:00",
+                category = "Sightseeing",
+            })),
+            PlannerModelTurn.Reply("Added."));
+
+        var reply = await _sut.PlanAsync(_trip.Id, Ask("Add the Colosseum"));
+
+        var change = reply.Changes.Single();
+        var toolResult = _prompts[1].Messages.OfType<ToolResults>().Single().Results.Single();
+        Assert.That(change.Name, Is.EqualTo("Colosseum"));
+        Assert.That(change.Place, Is.Null);
+        Assert.That(toolResult.Message, Does.Contain("without a map location"));
+    }
+
+    [Test]
     public async Task PlanNewTripAsync_WithoutATrip_OffersCreateTripAndSaysThereIsNoTrip()
     {
         ModelReplies(PlannerModelTurn.Reply("想去哪裡？"));
@@ -440,20 +475,6 @@ public class PlannerServiceTests
         var result = ((ToolResults)_prompts[2].Messages[^1]).Results.Single();
         Assert.That(result.Succeeded, Is.False);
         Assert.That(reply.Trip!.EndDate, Is.EqualTo(new DateOnly(2026, 12, 12)));
-    }
-
-    [Test]
-    public async Task PlanNewTripAsync_UnknownDestination_IsAnError()
-    {
-        ModelReplies(
-            PlannerModelTurn.Call(Call(PlannerTools.CreateTrip, new { destination = "Atlantis", start_date = "2026-12-10", end_date = "2026-12-12" })),
-            PlannerModelTurn.Reply("找不到。"));
-
-        var reply = await _sut.PlanNewTripAsync(Ask("Atlantis"));
-
-        var result = ((ToolResults)_prompts[1].Messages[^1]).Results.Single();
-        Assert.That(result.Succeeded, Is.False);
-        Assert.That(reply.Trip, Is.Null);
     }
 
     [Test]

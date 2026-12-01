@@ -54,6 +54,22 @@ public class PlannerStepDefinitions(
         Assert.That(factory.Planner.Prompts[^1].Instructions, Does.Contain(text));
     }
 
+    [When("I ask the planner {string} {int} times")]
+    public async Task WhenIAskThePlannerTimes(string message, int times)
+    {
+        for (var attempt = 0; attempt < times; attempt++)
+        {
+            _history.Clear();
+            await WhenIAskThePlanner(message);
+        }
+    }
+
+    [Given("the planner can make {int} more model calls today")]
+    public void GivenThePlannerCanMakeMoreModelCallsToday(int calls)
+    {
+        factory.ResetPlannerBudget(calls);
+    }
+
     [When("I ask the planner {string}")]
     public Task WhenIAskThePlanner(string message) => WhenIAskThePlanner(message, null);
 

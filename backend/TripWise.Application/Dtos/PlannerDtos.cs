@@ -42,6 +42,9 @@ public class PlanRequestDto
 
     public PlannerPage? Page { get; set; }
 
+    [MaxLength(10)]
+    public string? Locale { get; set; }
+
     public PlanTripDto? Trip { get; set; }
 
     public List<PlanChangeDto> Changes { get; set; } = [];

@@ -12,7 +12,9 @@ public class GeminiPlannerModel(GeminiClient client, IOptions<GeminiOptions> opt
         var settings = options.Value;
         var body = new GeminiRequest(
             prompt.Messages.Select(ToContent).ToList(),
-            new GeminiGenerationConfig(ThinkingConfig: GeminiClient.ThinkingConfigFor(settings)),
+            new GeminiGenerationConfig(
+                ThinkingConfig: GeminiClient.ThinkingConfigFor(settings),
+                MaxOutputTokens: settings.PlannerMaxOutputTokens),
             new GeminiContent(null, [new GeminiPart(prompt.Instructions)]),
             [new GeminiTool(prompt.Tools.Select(ToDeclaration).ToList())]);
 

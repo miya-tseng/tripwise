@@ -99,19 +99,22 @@ public sealed class PlannerTools(IPlaceSearch placeSearch)
         var destinationQuery = RequiredString(arguments, "destination");
         var startDate = RequiredDate(arguments, "start_date");
         var endDate = RequiredDate(arguments, "end_date");
-        var destination = await FindDestinationAsync(destinationQuery, cancellationToken)
-            ?? throw new DomainException($"No destination was found for \"{destinationQuery}\". Try a city name.");
-        var name = OptionalString(arguments, "name") ?? destination.Name;
+        var destination = await FindDestinationAsync(destinationQuery, cancellationToken);
+        var name = OptionalString(arguments, "name") ?? destination?.Name ?? destinationQuery;
 
         var trip = session.ProposeTrip(new PlanTripDto
         {
             Name = name,
-            Destination = destination.ToDto(),
+            Destination = destination?.ToDto(),
             StartDate = startDate,
             EndDate = endDate,
         });
 
-        return $"Proposed the trip \"{trip.Name}\" to {destination.Name}, {trip.StartDate:yyyy-MM-dd} to {trip.EndDate:yyyy-MM-dd}.";
+        var dates = $"{trip.StartDate:yyyy-MM-dd} to {trip.EndDate:yyyy-MM-dd}";
+
+        return destination is null
+            ? $"Proposed the trip \"{trip.Name}\", {dates}. \"{destinationQuery}\" was not found on the map, so the trip has no map location; places that cannot be found can be added without a place."
+            : $"Proposed the trip \"{trip.Name}\" to {destination.Name}, {dates}.";
     }
 
     private async Task<Place?> FindDestinationAsync(string query, CancellationToken cancellationToken)
@@ -135,8 +138,12 @@ public sealed class PlannerTools(IPlaceSearch placeSearch)
 
         if (placeQuery is not null)
         {
-            place = await placeSearch.FindAsync(placeQuery, near, cancellationToken)
-                ?? throw new DomainException($"No place was found for \"{placeQuery}\". Try a more specific name, or add it without a place.");
+            place = await placeSearch.FindAsync(placeQuery, near, cancellationToken);
+
+            if (place is null && title.Length == 0)
+            {
+                title = placeQuery.Split(',')[0].Trim();
+            }
         }
         else if (title.Length == 0)
         {
@@ -152,7 +159,9 @@ public sealed class PlannerTools(IPlaceSearch placeSearch)
             rates)!;
 
         var added = draft.Add(title, place, date, timeSlot, category, cost);
-        var where = place is null ? string.Empty : $" at {place.Name}, {place.Address}";
+        var where = place is not null
+            ? $" at {place.Name}, {place.Address}"
+            : placeQuery is not null ? $" without a map location (\"{placeQuery}\" was not found on the map)" : string.Empty;
 
         return $"Proposed {added.Ref}: \"{added.Name}\"{where} on {Describe(added)}.";
     }

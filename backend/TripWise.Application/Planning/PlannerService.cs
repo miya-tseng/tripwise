@@ -13,6 +13,7 @@ public class PlannerService(
     PlannerTools tools,
     PlaceResolver placeResolver,
     IPlannerPageContext pageContext,
+    PlannerBudget budget,
     TimeProvider timeProvider)
 {
     public const int MaxMessageLength = 2000;
@@ -85,10 +86,20 @@ public class PlannerService(
 
         for (var call = 0; call < MaxModelCalls; call++)
         {
+            if (!budget.TryUse())
+            {
+                if (call == 0)
+                {
+                    throw new PlannerLimitReachedException();
+                }
+
+                break;
+            }
+
             var snapshot = session.Snapshot();
             var turn = await model.NextAsync(
                 new PlannerPrompt(
-                    PlannerInstructions.Build(snapshot, today, session.IsNewTrip) + Environment.NewLine + context,
+                    PlannerInstructions.Build(snapshot, today, session.IsNewTrip, IsChinese(request.Locale)) + Environment.NewLine + context,
                     [.. messages],
                     PlannerTools.DefinitionsFor(session),
                     snapshot,
@@ -195,6 +206,9 @@ public class PlannerService(
         Trip = session.NewTrip,
         Changes = [.. session.Draft?.Changes ?? []],
     };
+
+    private static bool IsChinese(string? locale) =>
+        locale is not null && locale.StartsWith("zh", StringComparison.OrdinalIgnoreCase);
 
     private static Guid ExistingId(string reference) =>
         Guid.TryParse(reference, out var id)

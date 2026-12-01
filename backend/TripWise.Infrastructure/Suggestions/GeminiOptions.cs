@@ -17,6 +17,7 @@ public class GeminiOptions
     public TimeSpan CacheDuration { get; set; } = TimeSpan.FromHours(24);
     public string? PlannerModel { get; set; }
     public string[]? PlannerFallbackModels { get; set; }
+    public int PlannerMaxOutputTokens { get; set; } = 4096;
 
     public IEnumerable<string> PlannerModels() =>
         (PlannerFallbackModels ?? FallbackModels).Prepend(PlannerModel ?? Model);

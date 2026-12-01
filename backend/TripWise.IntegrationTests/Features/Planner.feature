@@ -92,3 +92,20 @@ Feature: Plan with AI
     Then the response status is 200
     And the planner replies "這頁是待辦清單：上面是行程裡還要訂的活動和住宿，下面是你自己加的要帶、要做的事，做完就打勾。"
     And the planner was told "The checklist page"
+
+  Scenario: Sending too many messages in a minute is limited
+    When I ask the planner "Hi" 11 times
+    Then the response status is 429
+    And the error detail is "You are sending messages too fast. Please wait a minute and try again."
+
+  Scenario: The planner stops for the day when the daily limit is reached
+    Given the planner can make 0 more model calls today
+    When I ask the planner "Add Senso-ji on day 1"
+    Then the response status is 429
+    And the error detail is "The AI planner has reached today's limit. Please try again tomorrow."
+
+  Scenario: The planner returns its draft when the daily limit runs out mid-plan
+    Given the planner can make 1 more model calls today
+    When I ask the planner "Add Senso-ji on day 1"
+    Then the response status is 200
+    And the planner proposes "Add Senso-ji 2021-05-01 09:30-11:00"

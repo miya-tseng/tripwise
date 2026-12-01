@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -25,6 +26,13 @@ public class TripWiseApiFactory : WebApplicationFactory<Program>
 
     public TestPlannerModel Planner { get; } = new();
 
+    public PlannerBudget PlannerBudget { get; private set; } = null!;
+
+    public void ResetPlannerBudget(int dailyModelCalls = 100_000)
+    {
+        PlannerBudget = new PlannerBudget(new PlannerLimits { DailyModelCalls = dailyModelCalls }, TimeProvider.System);
+    }
+
     public async Task InitializeAsync()
     {
         await _database.StartAsync();
@@ -37,12 +45,15 @@ public class TripWiseApiFactory : WebApplicationFactory<Program>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseSetting("ConnectionStrings:Default", _database.GetConnectionString());
+        builder.UseSetting("Planner:RequestsPerMinute", "10");
         builder.ConfigureTestServices(services =>
         {
             services.Replace(ServiceDescriptor.Singleton<IExchangeRateProvider>(ExchangeRates));
             services.Replace(ServiceDescriptor.Singleton<IPlaceSearch>(PlaceSearch));
             services.Replace(ServiceDescriptor.Singleton<ISuggestionGenerator>(Suggestions));
             services.Replace(ServiceDescriptor.Singleton<IPlannerModel>(Planner));
+            services.Replace(ServiceDescriptor.Transient(_ => PlannerBudget));
+            services.AddSingleton<IStartupFilter, TestClientAddressStartupFilter>();
         });
     }
 

@@ -123,6 +123,14 @@ It uses function calling to create a trip and to add, move and remove activities
 
 Optional settings: `Gemini:PlannerModel` and `Gemini:PlannerFallbackModels` (default to `Gemini:Model` and `Gemini:FallbackModels`). A model with stronger tool use, such as a non-lite Flash model, gives better itineraries.
 
+Usage limits keep the free tier from running out:
+
+| Setting | Default | What it limits |
+|---|---|---|
+| `Planner:RequestsPerMinute` | 10 (60 in Development) | Chat messages per client IP per minute; more get `429` |
+| `Planner:DailyModelCalls` | 300 | Gemini calls per day for all users; one message can use up to 8. When it runs out the planner answers `429` until the next day |
+| `Gemini:PlannerMaxOutputTokens` | 4096 | Tokens Gemini may generate per call |
+
 ### Day map
 
 Each day can show its places on a map (Maps JavaScript API). The map needs a **separate browser key** restricted by HTTP referrer, set in `frontend/.env.local` (git-ignored):

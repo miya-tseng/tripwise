@@ -24,11 +24,14 @@ public class Hooks(IObjectContainer container)
     [BeforeScenario]
     public void RegisterHttpClient()
     {
-        container.RegisterInstanceAs(_factory.CreateClient(), dispose: true);
+        var client = _factory.CreateClient();
+        client.DefaultRequestHeaders.Add(TestClientAddressStartupFilter.Header, TestClientAddressStartupFilter.NewAddress());
+        container.RegisterInstanceAs(client, dispose: true);
         container.RegisterInstanceAs(_factory);
         _factory.ExchangeRates.Available = true;
         _factory.PlaceSearch.Reset();
         _factory.Suggestions.Reset();
         _factory.Planner.Reset();
+        _factory.ResetPlannerBudget();
     }
 }
