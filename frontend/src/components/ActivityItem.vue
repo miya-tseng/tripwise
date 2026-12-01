@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { computed } from 'vue'
-import type { Activity } from '@/types/activity'
+import type { Activity, ActivityCategory } from '@/types/activity'
 import { HOME_CURRENCY } from '@/types/currency'
 import { bookingStatusMeta, categoryMeta, notesPreview } from '@/utils/activityDetails'
-import { placeLink } from '@/utils/mapsLinks'
+import { placeLink, searchLink } from '@/utils/mapsLinks'
 import { formatCurrency, formatTwd } from '@/utils/money'
 import { formatTime } from '@/utils/schedule'
 
@@ -13,8 +14,10 @@ const props = withDefaults(
     editing?: boolean
     highlighted?: boolean
     deleting?: boolean
+    area?: string | null
   }>(),
   {
+    area: null,
     editing: false,
     highlighted: false,
     deleting: false,
@@ -26,6 +29,21 @@ const emit = defineEmits<{
   delete: [activity: Activity]
   suggest: [activity: Activity]
 }>()
+
+const { t } = useI18n()
+
+const SEARCHABLE_CATEGORIES: ActivityCategory[] = ['Sightseeing', 'Food', 'Shopping', 'Experience']
+
+const searchMapLink = computed(() => {
+  const { place, name, category } = props.activity
+
+  if (place || !SEARCHABLE_CATEGORIES.includes(category)) {
+    return null
+  }
+
+  const area = props.area?.trim()
+  return searchLink(area && !name.includes(area) ? `${name}, ${area}` : name)
+})
 
 const isForeign = computed(
   () => props.activity.cost > 0 && props.activity.currency !== HOME_CURRENCY,
@@ -79,7 +97,7 @@ function onRowClick(event: MouseEvent) {
           :href="placeLink(activity.place)"
           target="_blank"
           rel="noopener noreferrer"
-          :aria-label="`Open ${activity.name} in Google Maps`"
+          :aria-label="t('activity.item.openInMaps', { name: activity.name })"
           data-testid="activity-map-link"
         >
           <svg viewBox="0 0 20 20" aria-hidden="true">
@@ -96,6 +114,29 @@ function onRowClick(event: MouseEvent) {
           {{ activity.place.address }}
         </span>
       </span>
+      <span v-else-if="searchMapLink" class="activity-place">
+        <a
+          class="map-search"
+          :href="searchMapLink"
+          target="_blank"
+          rel="noopener noreferrer"
+          :aria-label="t('activity.item.searchInMaps', { name: activity.name })"
+          data-testid="activity-map-search"
+        >
+          <span class="map-link" aria-hidden="true">
+            <svg viewBox="0 0 20 20">
+              <path
+                d="M10 18s-5.5-5.2-5.5-9.3a5.5 5.5 0 1 1 11 0C15.5 12.8 10 18 10 18Z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+              />
+              <circle cx="10" cy="8.6" r="1.9" fill="currentColor" />
+            </svg>
+          </span>
+          <span class="activity-address">{{ t('activity.item.searchOnMaps') }}</span>
+        </a>
+      </span>
       <span v-if="activity.notes" class="activity-notes" data-testid="activity-notes">
         {{ notesPreview(activity.notes) }}
       </span>
@@ -107,7 +148,11 @@ function onRowClick(event: MouseEvent) {
         rel="noopener noreferrer"
         data-testid="activity-link"
       >
-        {{ activity.confirmationCode ? `Booking ${activity.confirmationCode}` : 'Open link' }}
+        {{
+          activity.confirmationCode
+            ? t('activity.item.booking', { code: activity.confirmationCode })
+            : t('activity.item.openLink')
+        }}
         ↗
       </a>
       <span
@@ -115,12 +160,16 @@ function onRowClick(event: MouseEvent) {
         class="activity-confirmation"
         data-testid="activity-confirmation"
       >
-        Booking {{ activity.confirmationCode }}
+        {{ t('activity.item.booking', { code: activity.confirmationCode }) }}
       </span>
     </span>
     <span class="activity-cost" :class="{ free: activity.cost === 0 }">
       <span data-testid="activity-cost">
-        {{ activity.cost === 0 ? 'Free' : formatCurrency(activity.cost, activity.currency) }}
+        {{
+          activity.cost === 0
+            ? t('activity.item.free')
+            : formatCurrency(activity.cost, activity.currency)
+        }}
       </span>
       <span
         v-if="isForeign && activity.costInTwd !== null"
@@ -137,10 +186,10 @@ function onRowClick(event: MouseEvent) {
         class="btn btn-ghost btn-small ideas"
         data-testid="suggest-activity"
         @click="emit('suggest', activity)"
-        :aria-label="`Ideas near ${activity.name}`"
+        :aria-label="t('activity.item.ideasNear', { name: activity.name })"
       >
         <span class="action-icon" aria-hidden="true">💡</span>
-        <span class="action-label">Ideas</span>
+        <span class="action-label">{{ t('activity.item.ideas') }}</span>
       </button>
       <button
         type="button"
@@ -148,7 +197,7 @@ function onRowClick(event: MouseEvent) {
         data-testid="edit-activity"
         @click="emit('edit', activity)"
       >
-        Edit
+        {{ t('schedule.actions.edit') }}
       </button>
       <button
         type="button"
@@ -157,7 +206,7 @@ function onRowClick(event: MouseEvent) {
         :disabled="deleting"
         @click="emit('delete', activity)"
       >
-        {{ deleting ? 'Deleting...' : 'Delete' }}
+        {{ deleting ? t('schedule.actions.deleting') : t('schedule.actions.delete') }}
       </button>
     </div>
   </li>
@@ -312,6 +361,31 @@ function onRowClick(event: MouseEvent) {
 .map-link:focus-visible {
   outline: none;
   background: var(--color-accent-soft);
+}
+
+.map-search {
+  display: inline-flex;
+  align-items: center;
+  gap: inherit;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 8px;
+}
+
+.map-search:hover .activity-address,
+.map-search:focus-visible .activity-address {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+.map-search:hover .map-link,
+.map-search:focus-visible .map-link {
+  background: var(--color-accent-soft);
+}
+
+.map-search:focus-visible {
+  outline: none;
 }
 
 .activity.highlighted {

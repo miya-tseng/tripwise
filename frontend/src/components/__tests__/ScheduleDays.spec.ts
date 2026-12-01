@@ -280,6 +280,49 @@ describe('ScheduleDays', () => {
       expect(links[0]!.attributes('aria-label')).toBe('Open Tsukiji in Google Maps')
     })
 
+    it('searches Google Maps for a sight or restaurant without a place', () => {
+      const ramen: Activity = { ...freeTime, id: 'ramen', name: 'Ichiran Ramen', category: 'Food' }
+      const wrapper = mount(ScheduleDays, {
+        props: { days: [{ date: '2026-12-01', activities: [ramen] }], area: 'Tokyo' },
+      })
+
+      const link = wrapper.get('[data-testid="activity-map-search"]')
+      expect(link.attributes('href')).toBe(
+        'https://www.google.com/maps/search/?api=1&query=Ichiran+Ramen%2C+Tokyo',
+      )
+      expect(link.attributes('target')).toBe('_blank')
+      expect(link.text()).toBe('Search on Google Maps')
+    })
+
+    it('does not search Google Maps for activities that are not places', () => {
+      const transfer: Activity = {
+        ...freeTime,
+        id: 'transfer',
+        name: 'Train',
+        category: 'Transport',
+      }
+      const other: Activity = { ...freeTime, id: 'other', name: 'Free time', category: 'Other' }
+      const wrapper = mountWithPlaces([transfer, other])
+
+      expect(wrapper.find('[data-testid="activity-map-search"]').exists()).toBe(false)
+    })
+
+    it('does not repeat the area already in the name', () => {
+      const sight: Activity = {
+        ...freeTime,
+        id: 'sight',
+        name: 'Tokyo Tower',
+        category: 'Sightseeing',
+      }
+      const wrapper = mount(ScheduleDays, {
+        props: { days: [{ date: '2026-12-01', activities: [sight] }], area: 'Tokyo' },
+      })
+
+      expect(wrapper.get('[data-testid="activity-map-search"]').attributes('href')).toBe(
+        'https://www.google.com/maps/search/?api=1&query=Tokyo+Tower',
+      )
+    })
+
     it('shows directions from the previous place, skipping activities without a place', () => {
       const wrapper = mountWithPlaces([morning, freeTime, evening])
 

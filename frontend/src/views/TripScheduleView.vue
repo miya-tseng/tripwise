@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { computed, ref, toRef, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { storeToRefs } from 'pinia'
@@ -32,6 +33,7 @@ import { lastUsedCurrency, rememberCurrency } from '@/utils/preferences'
 import { slotAfter } from '@/utils/schedule'
 import { extendedByOneNight, firstFreeNight, nextCheckInAfter } from '@/utils/stays'
 import { todayIso } from '@/utils/trips'
+import { dateFormat } from '@/i18n/format'
 
 const props = withDefaults(
   defineProps<{
@@ -44,11 +46,13 @@ const props = withDefaults(
 )
 
 const PHONE_WIDTH = '(max-width: 720px)'
-const RATES_DATE = new Intl.DateTimeFormat('en-US', {
+const RATES_DATE: Intl.DateTimeFormatOptions = {
   month: 'short',
   day: 'numeric',
   year: 'numeric',
-})
+}
+
+const { t } = useI18n()
 
 const store = useScheduleStore()
 const {
@@ -128,11 +132,13 @@ const budget = computed(() => {
 const nightsWithoutStay = computed(() => days.value.filter((day) => !day.stay).length)
 const ratesNote = computed(() => {
   if (!ratesAvailable.value) {
-    return 'Exchange rates are unavailable right now, so totals are shown per currency.'
+    return t('schedule.page.ratesUnavailable')
   }
 
   return ratesUpdatedAt.value
-    ? `Totals in TWD · Rates by Exchange Rate API, updated ${RATES_DATE.format(new Date(ratesUpdatedAt.value))}`
+    ? t('schedule.page.ratesNote', {
+        date: dateFormat(RATES_DATE).format(new Date(ratesUpdatedAt.value)),
+      })
     : ''
 })
 
@@ -292,11 +298,13 @@ async function saveTrip(input: UpdateTripInput): Promise<boolean> {
 <template>
   <main class="page" :style="{ '--header-offset': `${headerOffset}px` }">
     <div v-if="loading" class="status" aria-busy="true">
-      <p class="loading">Loading...</p>
+      <p class="loading">{{ t('schedule.page.loading') }}</p>
     </div>
 
     <div v-else-if="loadError" class="status">
-      <RouterLink to="/" class="home-link" data-testid="back-link">← All trips</RouterLink>
+      <RouterLink to="/" class="home-link" data-testid="back-link">{{
+        t('schedule.page.allTrips')
+      }}</RouterLink>
       <div role="alert" class="alert" data-testid="load-error">{{ loadError }}</div>
     </div>
 
@@ -323,7 +331,7 @@ async function saveTrip(input: UpdateTripInput): Promise<boolean> {
 
       <section
         class="itinerary"
-        aria-label="Itinerary"
+        :aria-label="t('schedule.page.itinerary')"
         @touchstart.passive="onTouchStart"
         @touchend.passive="onTouchEnd"
       >
@@ -345,7 +353,7 @@ async function saveTrip(input: UpdateTripInput): Promise<boolean> {
           <button
             type="button"
             class="alert-close"
-            aria-label="Dismiss"
+            :aria-label="t('schedule.actions.dismiss')"
             data-testid="dismiss-error"
             @click="store.clearError"
           >
@@ -363,6 +371,7 @@ async function saveTrip(input: UpdateTripInput): Promise<boolean> {
         <template v-if="scheduleView === 'timeline'">
           <ScheduleDays
             :days="filters.visibleDays.value"
+            :area="trip?.destination?.name ?? null"
             :today="today"
             :active-date="paged ? currentDayDate : null"
             :editing-id="editing?.id ?? null"

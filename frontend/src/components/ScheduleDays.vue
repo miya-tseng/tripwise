@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { computed, nextTick, ref } from 'vue'
 import ActivityItem from '@/components/ActivityItem.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
@@ -18,8 +19,10 @@ withDefaults(
     deletingId?: string | null
     today?: string | null
     activeDate?: string | null
+    area?: string | null
   }>(),
   {
+    area: null,
     editingId: null,
     deletingId: null,
     today: null,
@@ -36,6 +39,8 @@ const emit = defineEmits<{
   editStay: [stay: Stay]
   extendStay: [stay: Stay]
 }>()
+
+const { t } = useI18n()
 
 const activityToDelete = ref<Activity | null>(null)
 const mapsAvailable = hasMapsKey()
@@ -88,7 +93,9 @@ function dayTotalText(day: ScheduleDay): string {
 }
 
 const confirmMessage = computed(() =>
-  activityToDelete.value ? `Delete "${activityToDelete.value.name}" from your schedule?` : '',
+  activityToDelete.value
+    ? t('schedule.days.deleteMessage', { name: activityToDelete.value.name })
+    : '',
 )
 
 function confirmDelete() {
@@ -116,27 +123,26 @@ function confirmDelete() {
         </div>
         <div class="day-heading">
           <span class="eyebrow">
-            Day {{ index + 1 }}
-            <span v-if="day.date === today" class="today-badge" data-testid="today-badge"
-              >Today</span
-            >
+            {{ t('schedule.dayNumber', { n: index + 1 }) }}
+            <span v-if="day.date === today" class="today-badge" data-testid="today-badge">{{
+              t('schedule.today')
+            }}</span>
           </span>
           <h3 class="day-date" data-testid="day-date">{{ formatDayLabel(day.date) }}</h3>
         </div>
         <button
           type="button"
           class="btn btn-secondary btn-small add-to-day"
-          :aria-label="`Add activity to Day ${index + 1}`"
+          :aria-label="t('schedule.days.addToDay', { n: index + 1 })"
           data-testid="add-to-day"
           @click="emit('add', day.date)"
         >
-          + Add
+          {{ t('schedule.days.add') }}
         </button>
         <div class="day-summary">
           <span class="day-total" data-testid="day-total">{{ dayTotalText(day) }}</span>
           <span class="day-count">
-            {{ day.activities.length }}
-            {{ day.activities.length === 1 ? 'activity' : 'activities' }}
+            {{ t('schedule.activityCount', day.activities.length) }}
           </span>
           <button
             v-if="canShowMap(day)"
@@ -146,7 +152,7 @@ function confirmDelete() {
             data-testid="toggle-day-map"
             @click="toggleMap(day.date)"
           >
-            {{ openMaps.has(day.date) ? 'Hide map' : 'Show map' }}
+            {{ openMaps.has(day.date) ? t('schedule.days.hideMap') : t('schedule.days.showMap') }}
           </button>
           <a
             v-if="dayRouteLink(placesOf(day.activities))"
@@ -156,7 +162,7 @@ function confirmDelete() {
             rel="noopener noreferrer"
             data-testid="day-route-link"
           >
-            Day route ↗
+            {{ t('schedule.days.dayRoute') }}
           </a>
         </div>
       </header>
@@ -182,8 +188,8 @@ function confirmDelete() {
         data-testid="day-empty"
         @click="emit('add', day.date)"
       >
-        Nothing planned yet.
-        <span class="day-empty-action">+ Add an activity</span>
+        {{ t('schedule.days.empty') }}
+        <span class="day-empty-action">{{ t('schedule.days.emptyAction') }}</span>
       </button>
       <ul v-else class="timeline">
         <template v-for="(activity, activityIndex) in day.activities" :key="activity.id">
@@ -198,14 +204,17 @@ function confirmDelete() {
               rel="noopener noreferrer"
               data-testid="directions-link"
             >
-              <span class="directions-full"
-                >Directions from {{ previousPlaceName(day.activities, activityIndex) }}</span
-              >
-              <span class="directions-short">🧭 Directions</span> ↗
+              <span class="directions-full">{{
+                t('schedule.days.directionsFrom', {
+                  name: previousPlaceName(day.activities, activityIndex),
+                })
+              }}</span>
+              <span class="directions-short">{{ t('schedule.days.directions') }}</span> ↗
             </a>
           </li>
           <ActivityItem
             :activity="activity"
+            :area="area"
             :editing="activity.id === editingId"
             :highlighted="activity.id === highlightedId"
             :deleting="deletingId === activity.id"
@@ -228,9 +237,9 @@ function confirmDelete() {
 
   <ConfirmDialog
     :open="activityToDelete !== null"
-    title="Delete activity?"
+    :title="t('schedule.days.deleteTitle')"
     :message="confirmMessage"
-    confirm-label="Delete"
+    :confirm-label="t('schedule.actions.delete')"
     @confirm="confirmDelete"
     @cancel="activityToDelete = null"
   />

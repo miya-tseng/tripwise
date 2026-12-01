@@ -25,6 +25,11 @@ export function placeLink(place: Place): string {
   return `${MAPS_SEARCH_URL}?${params}`
 }
 
+export function searchLink(text: string): string {
+  const params = new URLSearchParams({ api: '1', query: text })
+  return `${MAPS_SEARCH_URL}?${params}`
+}
+
 export function directionsLink(from: Place, to: Place): string {
   const params = new URLSearchParams({
     api: '1',
