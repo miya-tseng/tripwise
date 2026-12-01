@@ -172,10 +172,17 @@ cd frontend
 npm run test:unit
 ```
 
-## Roadmap (MVP)
+## Features
 
-- [x] Development environment and project structure
-- [ ] Trip management (create, list, delete)
-- [ ] Activity scheduling with overlap prevention
-- [ ] Budget tracking
-- [ ] CI with GitHub Actions (unit → integration → E2E)
+- [x] Trips: create, edit, delete, destination, all trips by month
+- [x] Activities with time slots, overlap prevention, drag to move, categories, booking status, notes and links
+- [x] Timeline, board and table views with filters
+- [x] Stays per night, "same as last night", quick check-outs
+- [x] Budget in each currency, converted to TWD; overview of spend and what still needs attention
+- [x] Checklist of things to book and to pack
+- [x] Real places with Google Places, Google Maps links, day map
+- [x] Travel time and distance between places, best route for a day
+- [x] Nearby ideas and alternatives when a place falls through
+- [x] AI assistant on every page (Gemini function calling): plan or change trips, answer questions about the page
+- [x] Traditional Chinese and English
+- [x] CI with GitHub Actions (unit → integration → E2E)
