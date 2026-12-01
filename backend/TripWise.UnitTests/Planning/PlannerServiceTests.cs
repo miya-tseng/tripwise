@@ -172,7 +172,7 @@ public class PlannerServiceTests
         }));
         Assert.That(prompt.Tools.Select(tool => tool.Name), Is.EquivalentTo(new[] { "add_activity", "move_activity", "remove_activity" }));
         Assert.That(prompt.Instructions, Does.Contain("Today is 2026-11-27"));
-        Assert.That(prompt.Instructions, Does.Contain("language of the traveller's latest message"));
+        Assert.That(prompt.Instructions, Does.Contain("The traveller is writing in English"));
         Assert.That(prompt.Instructions, Does.Contain("Traditional Chinese"));
     }
 
@@ -201,18 +201,20 @@ public class PlannerServiceTests
         Assert.That(reply.Message, Does.Contain("draft"));
     }
 
-    [TestCase("zh-TW", true)]
-    [TestCase("en", false)]
-    [TestCase(null, false)]
-    public async Task PlanAsync_AsksForChineseNamesWhenTheAppIsInChinese(string? locale, bool chinese)
+    [TestCase("Plan day 1", "zh-TW", "English")]
+    [TestCase("把淺草寺加到第 1 天", "en", "Traditional Chinese")]
+    [TestCase("2027-03-01", "zh-TW", "Traditional Chinese")]
+    [TestCase("2027-03-01", "en", "English")]
+    [TestCase("2027-03-01", null, "English")]
+    public async Task PlanAsync_UsesTheLanguageOfTheMessage(string message, string? locale, string language)
     {
         ModelReplies(PlannerModelTurn.Reply("OK"));
-        var request = Ask("Plan day 1");
+        var request = Ask(message);
         request.Locale = locale;
 
         await _sut.PlanAsync(_trip.Id, request);
 
-        Assert.That(_prompts.Single().Instructions.Contains("The app is shown in Traditional Chinese."), Is.EqualTo(chinese));
+        Assert.That(_prompts.Single().Instructions, Does.Contain($"The traveller is writing in {language}"));
     }
 
     [Test]

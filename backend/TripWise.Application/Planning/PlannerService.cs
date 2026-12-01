@@ -77,6 +77,7 @@ public class PlannerService(
         var page = request.Page ?? (session.IsNewTrip ? PlannerPage.Home : PlannerPage.Itinerary);
         var rates = await exchangeRateProvider.GetLatestAsync(cancellationToken);
         var today = DateOnly.FromDateTime(timeProvider.GetLocalNow().DateTime);
+        var language = PlannerLanguage.Of(message, request.Locale);
         var messages = request.History
             .Select<PlannerMessageDto, PlannerMessage>(item => item.Role == PlannerRole.User
                 ? new UserMessage(item.Text)
@@ -99,7 +100,7 @@ public class PlannerService(
             var snapshot = session.Snapshot();
             var turn = await model.NextAsync(
                 new PlannerPrompt(
-                    PlannerInstructions.Build(snapshot, today, session.IsNewTrip, IsChinese(request.Locale)) + Environment.NewLine + context,
+                    PlannerInstructions.Build(snapshot, today, session.IsNewTrip, language) + Environment.NewLine + context,
                     [.. messages],
                     PlannerTools.DefinitionsFor(session),
                     snapshot,
@@ -207,8 +208,6 @@ public class PlannerService(
         Changes = [.. session.Draft?.Changes ?? []],
     };
 
-    private static bool IsChinese(string? locale) =>
-        locale is not null && locale.StartsWith("zh", StringComparison.OrdinalIgnoreCase);
 
     private static Guid ExistingId(string reference) =>
         Guid.TryParse(reference, out var id)
