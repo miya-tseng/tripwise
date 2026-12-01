@@ -22,6 +22,14 @@ Feature: Plan with AI
     And the trip has only the activities "Breakfast, Senso-ji"
     And the activity "Senso-ji" is on 2021-05-02 from 09:00 to 10:30 at the place "fake-senso-ji"
 
+  Scenario: The planner is told when there is not enough time to get to the next place
+    Given the trip has the place "fake-tokyo-tower" on 2021-05-01 from 09:30 to 11:00
+    When I ask the planner "Add Senso-ji on day 1"
+    Then the response status is 200
+    And the planner proposes "Add Senso-ji 2021-05-01 11:30-13:00"
+    And a planner tool said "Travel from Tokyo Tower: 40 min by transit, but only 30 min between them, not enough time."
+    And the planner was told "| Senso-ji* | NOT ENOUGH TIME from Tokyo Tower: 40 min by transit, 30 min gap"
+
   Scenario: The planner moves an activity
     Given I asked the planner "Move Breakfast to day 2 at 08:30"
     When I apply the proposal

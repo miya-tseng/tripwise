@@ -54,6 +54,17 @@ public class PlannerStepDefinitions(
         Assert.That(factory.Planner.Prompts[^1].Instructions, Does.Contain(text));
     }
 
+    [Then("a planner tool said {string}")]
+    public void ThenAPlannerToolSaid(string text)
+    {
+        var results = factory.Planner.Prompts[^1].Messages
+            .OfType<ToolResults>()
+            .SelectMany(message => message.Results)
+            .Select(result => result.Message);
+
+        Assert.That(results, Has.Some.Contains(text));
+    }
+
     [When("I ask the planner {string} {int} times")]
     public async Task WhenIAskThePlannerTimes(string message, int times)
     {

@@ -60,6 +60,22 @@ public sealed class PlanDraft
             stays);
     }
 
+    public IReadOnlyList<PlannedStop> StopsOn(DateOnly date) =>
+        _activitiesByRef
+            .Where(pair => pair.Value.Date == date)
+            .OrderBy(pair => pair.Value.TimeSlot.Start)
+            .Select(pair => new PlannedStop(pair.Key, pair.Value))
+            .ToList();
+
+    public Stay? StayBefore(DateOnly date) => _trip.StayForNight(date.AddDays(-1));
+
+    public IReadOnlyList<DateOnly> ChangedDays() =>
+        _changes
+            .SelectMany(change => change.FromDate is { } from ? [change.Date, from] : new[] { change.Date })
+            .Distinct()
+            .Order()
+            .ToList();
+
     public PlannedActivity Add(
         string name,
         Place? place,
@@ -161,13 +177,20 @@ public sealed class PlanDraft
 
         foreach (var original in _trip.Activities)
         {
-            activitiesByRef[original.Id.ToString()] = sandbox.AddActivity(
+            var copy = sandbox.AddActivity(
                 original.Name,
                 original.Date,
                 original.TimeSlot,
                 original.Cost,
                 original.Place,
                 original.Details);
+
+            if (original.ArrivalMode is not null)
+            {
+                sandbox.SetArrivalMode(copy.Id, original.ArrivalMode);
+            }
+
+            activitiesByRef[original.Id.ToString()] = copy;
         }
 
         var replayed = new List<PlanChangeDto>();

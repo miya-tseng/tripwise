@@ -8,7 +8,7 @@ using TripWise.Domain;
 
 namespace TripWise.Application.Planning;
 
-public sealed class PlannerTools(IPlaceSearch placeSearch)
+public sealed class PlannerTools(IPlaceSearch placeSearch, PlannerTravel travel)
 {
     public const string CreateTrip = "create_trip";
     public const string AddActivity = "add_activity";
@@ -73,7 +73,7 @@ public sealed class PlannerTools(IPlaceSearch placeSearch)
             {
                 CreateTrip => await CreateTripAsync(call.Arguments, session, cancellationToken),
                 AddActivity => await AddAsync(call.Arguments, session.RequireDraft(), session.Near, rates, cancellationToken),
-                MoveActivity => Move(call.Arguments, session.RequireDraft()),
+                MoveActivity => await MoveAsync(call.Arguments, session.RequireDraft(), cancellationToken),
                 RemoveActivity => Remove(call.Arguments, session.RequireDraft()),
                 _ => throw new DomainException($"Unknown tool {call.Name}."),
             };
@@ -163,17 +163,23 @@ public sealed class PlannerTools(IPlaceSearch placeSearch)
             ? $" at {place.Name}, {place.Address}"
             : placeQuery is not null ? $" without a map location (\"{placeQuery}\" was not found on the map)" : string.Empty;
 
-        return $"Proposed {added.Ref}: \"{added.Name}\"{where} on {Describe(added)}.";
+        return await WithTravelAsync($"Proposed {added.Ref}: \"{added.Name}\"{where} on {Describe(added)}.", draft, added, cancellationToken);
     }
 
-    private static string Move(IReadOnlyDictionary<string, JsonElement> arguments, PlanDraft draft)
+    private async Task<string> MoveAsync(IReadOnlyDictionary<string, JsonElement> arguments, PlanDraft draft, CancellationToken cancellationToken)
     {
         var moved = draft.Move(
             RequiredString(arguments, "ref"),
             RequiredDate(arguments, "date"),
             RequiredTime(arguments, "start_time"));
 
-        return $"Proposed moving \"{moved.Name}\" to {Describe(moved)}.";
+        return await WithTravelAsync($"Proposed moving \"{moved.Name}\" to {Describe(moved)}.", draft, moved, cancellationToken);
+    }
+
+    private async Task<string> WithTravelAsync(string message, PlanDraft draft, PlannedActivity activity, CancellationToken cancellationToken)
+    {
+        var travelText = await travel.DescribeAsync(draft, activity, cancellationToken);
+        return travelText.Length == 0 ? message : $"{message} {travelText}";
     }
 
     private static string Remove(IReadOnlyDictionary<string, JsonElement> arguments, PlanDraft draft)

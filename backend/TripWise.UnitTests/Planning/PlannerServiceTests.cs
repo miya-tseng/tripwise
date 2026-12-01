@@ -5,6 +5,7 @@ using TripWise.Application.Dtos;
 using TripWise.Application.Places;
 using TripWise.Application.Planning;
 using TripWise.Application.Services;
+using TripWise.Application.Travel;
 using TripWise.Domain;
 
 namespace TripWise.UnitTests.Planning;
@@ -30,7 +31,14 @@ public class PlannerServiceTests
     private static readonly Place SensoJi = new(
         "senso-ji-id", "Senso-ji", "Asakusa, Tokyo", 35.7148, 139.7967, "https://maps.google.com/?cid=1");
 
+    private static readonly Place TokyoTower = new(
+        "tokyo-tower-id", "Tokyo Tower", "Minato, Tokyo", 35.6586, 139.7454, "https://maps.google.com/?cid=3");
+
+    private static readonly Place Hotel = new(
+        "hotel-id", "Hotel Gracery", "Shinjuku, Tokyo", 35.6946, 139.7020, "https://maps.google.com/?cid=4");
+
     private ITripRepository _repository = null!;
+    private IRouteProvider _routes = null!;
     private IPlaceSearch _placeSearch = null!;
     private IPlannerModel _model = null!;
     private IPlannerPageContext _pageContext = null!;
@@ -44,11 +52,11 @@ public class PlannerServiceTests
             .EnumerateObject()
             .ToDictionary(property => property.Name, property => property.Value));
 
-    private static PlannerToolCall AddSensoJi(string start = "10:00", string end = "11:30") =>
+    private static PlannerToolCall AddSensoJi(string start = "10:00", string end = "11:30", string date = "2026-12-01") =>
         Call(PlannerTools.AddActivity, new
         {
             place = "Senso-ji",
-            date = "2026-12-01",
+            date,
             start_time = start,
             end_time = end,
             category = "Sightseeing",
@@ -89,12 +97,15 @@ public class PlannerServiceTests
         _pageContext.DescribeAsync(Arg.Any<PlannerPage>(), Arg.Any<Guid?>(), Arg.Any<CancellationToken>())
             .Returns(call => $"PAGE {call.Arg<PlannerPage>()}");
         _prompts = [];
+        _routes = Substitute.For<IRouteProvider>();
+        var travel = new PlannerTravel(_routes);
 
         _sut = new PlannerService(
             _repository,
             exchangeRates,
             _model,
-            new PlannerTools(_placeSearch),
+            new PlannerTools(_placeSearch, travel),
+            travel,
             new PlaceResolver(_placeSearch),
             _pageContext,
             new PlannerBudget(new PlannerLimits { DailyModelCalls = 1000 }, TimeProvider.System),
@@ -263,6 +274,121 @@ public class PlannerServiceTests
         var reply = await _sut.PlanAsync(_trip.Id, Ask("一直重複"));
 
         Assert.That(reply.Message, Does.Contain("草稿"));
+    }
+
+    private void RouteTakes(Place from, Place to, TravelMode mode, int minutes) =>
+        _routes.GetLegAsync(PointOf(from), PointOf(to), mode, Arg.Any<CancellationToken>())
+            .Returns(new TravelLeg(mode, 5000, TimeSpan.FromMinutes(minutes)));
+
+    private static GeoPoint PointOf(Place place) => new(place.Latitude, place.Longitude);
+
+    private Activity AddPlace(Place place, DateOnly date, int startHour, int startMinute, int endHour, int endMinute) =>
+        _trip.AddActivity(place.Name, date, new TimeSlot(new TimeOnly(startHour, startMinute), new TimeOnly(endHour, endMinute)), place: place);
+
+    private string FirstToolResult() => _prompts[1].Messages.OfType<ToolResults>().Single().Results.Single().Message;
+
+    [Test]
+    public async Task PlanAsync_AddingWithEnoughTimeToTheNextPlace_TellsTheModelTheTravelTime()
+    {
+        AddPlace(TokyoTower, FirstDay, 12, 30, 14, 0);
+        RouteTakes(SensoJi, TokyoTower, TravelMode.Transit, 40);
+        ModelReplies(PlannerModelTurn.Call(AddSensoJi()), PlannerModelTurn.Reply("Added."));
+
+        await _sut.PlanAsync(_trip.Id, Ask("Senso-ji in the morning"));
+
+        var result = FirstToolResult();
+        Assert.That(result, Does.Contain("Travel to Tokyo Tower: 40 min by transit, 60 min between them."));
+        Assert.That(result, Does.Not.Contain("not enough time"));
+        Assert.That(_prompts[1].Instructions, Does.Not.Contain("NOT ENOUGH TIME from"));
+    }
+
+    [Test]
+    public async Task PlanAsync_AddingWithoutEnoughTimeToTheNextPlace_WarnsTheModelAndMarksThePlan()
+    {
+        var tower = AddPlace(TokyoTower, FirstDay, 11, 40, 13, 0);
+        RouteTakes(SensoJi, TokyoTower, TravelMode.Transit, 40);
+        ModelReplies(PlannerModelTurn.Call(AddSensoJi()), PlannerModelTurn.Reply("Added."));
+
+        await _sut.PlanAsync(_trip.Id, Ask("Senso-ji in the morning"));
+
+        Assert.That(FirstToolResult(), Does.Contain("Travel to Tokyo Tower: 40 min by transit, but only 10 min between them, not enough time."));
+        Assert.That(
+            _prompts[1].Instructions,
+            Does.Contain($"{tower.Id} | 11:40-13:00 | Tokyo Tower | NOT ENOUGH TIME from Senso-ji: 40 min by transit, 10 min gap"));
+    }
+
+    [Test]
+    public async Task PlanAsync_MovingRightAfterAnotherPlace_WarnsWhenThereIsNotEnoughTime()
+    {
+        AddPlace(SensoJi, FirstDay, 10, 0, 11, 30);
+        var tower = AddPlace(TokyoTower, FirstDay.AddDays(1), 13, 0, 14, 0);
+        RouteTakes(SensoJi, TokyoTower, TravelMode.Transit, 40);
+        ModelReplies(
+            PlannerModelTurn.Call(Call(PlannerTools.MoveActivity, new { @ref = tower.Id.ToString(), date = "2026-12-01", start_time = "11:45" })),
+            PlannerModelTurn.Reply("Moved."));
+
+        await _sut.PlanAsync(_trip.Id, Ask("Tokyo Tower after Senso-ji"));
+
+        Assert.That(FirstToolResult(), Does.Contain("Travel from Senso-ji: 40 min by transit, but only 15 min between them, not enough time."));
+        Assert.That(_prompts[1].Instructions, Does.Contain("| Tokyo Tower* | NOT ENOUGH TIME from Senso-ji"));
+    }
+
+    [Test]
+    public async Task PlanAsync_TheFirstPlaceOfTheDay_IsReachedFromLastNightsStay()
+    {
+        _trip.AddStay(new StayDetails("Hotel Gracery", FirstDay, FirstDay.AddDays(1), Hotel));
+        RouteTakes(Hotel, SensoJi, TravelMode.Transit, 25);
+        ModelReplies(PlannerModelTurn.Call(AddSensoJi(date: "2026-12-02")), PlannerModelTurn.Reply("Added."));
+
+        await _sut.PlanAsync(_trip.Id, Ask("Senso-ji on day 2"));
+
+        Assert.That(FirstToolResult(), Does.EndWith("Travel from Hotel Gracery (last night's stay): 25 min by transit."));
+    }
+
+    [Test]
+    public async Task PlanAsync_WithoutATransitRoute_FallsBackLikeTheItinerary()
+    {
+        AddPlace(TokyoTower, FirstDay, 12, 30, 14, 0);
+        RouteTakes(SensoJi, TokyoTower, TravelMode.Drive, 20);
+        ModelReplies(PlannerModelTurn.Call(AddSensoJi()), PlannerModelTurn.Reply("Added."));
+
+        await _sut.PlanAsync(_trip.Id, Ask("Senso-ji in the morning"));
+
+        Assert.That(FirstToolResult(), Does.Contain("Travel to Tokyo Tower: 20 min by car, 60 min between them."));
+    }
+
+    [Test]
+    public async Task PlanAsync_AnActivityWithoutAPlace_HasNoTravelTime()
+    {
+        AddPlace(TokyoTower, FirstDay, 12, 30, 14, 0);
+        ModelReplies(
+            PlannerModelTurn.Call(Call(PlannerTools.AddActivity, new
+            {
+                title = "Free time",
+                date = "2026-12-01",
+                start_time = "10:00",
+                end_time = "11:00",
+                category = "Other",
+            })),
+            PlannerModelTurn.Reply("Added."));
+
+        await _sut.PlanAsync(_trip.Id, Ask("Some free time"));
+
+        Assert.That(FirstToolResult(), Is.EqualTo("Proposed new-1: \"Free time\" on 2026-12-01 10:00-11:00."));
+        await _routes.DidNotReceiveWithAnyArgs().GetLegAsync(default!, default!, default, default);
+    }
+
+    [Test]
+    public async Task PlanAsync_WithoutChanges_DoesNotLookUpRoutes()
+    {
+        AddPlace(SensoJi, FirstDay, 10, 0, 11, 30);
+        AddPlace(TokyoTower, FirstDay, 11, 40, 13, 0);
+        ModelReplies(PlannerModelTurn.Reply("Hi"));
+
+        await _sut.PlanAsync(_trip.Id, Ask("Hi"));
+
+        await _routes.DidNotReceiveWithAnyArgs().GetLegAsync(default!, default!, default, default);
+        Assert.That(_prompts.Single().Instructions, Does.Not.Contain("NOT ENOUGH TIME from"));
     }
 
     [TestCase("")]

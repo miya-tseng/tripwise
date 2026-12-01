@@ -11,6 +11,7 @@ public class PlannerService(
     IExchangeRateProvider exchangeRateProvider,
     IPlannerModel model,
     PlannerTools tools,
+    PlannerTravel travel,
     PlaceResolver placeResolver,
     IPlannerPageContext pageContext,
     PlannerBudget budget,
@@ -98,9 +99,12 @@ public class PlannerService(
             }
 
             var snapshot = session.Snapshot();
+            var tightConnections = session.Draft is null
+                ? new Dictionary<string, string>()
+                : await travel.TightConnectionsAsync(session.Draft, cancellationToken);
             var turn = await model.NextAsync(
                 new PlannerPrompt(
-                    PlannerInstructions.Build(snapshot, today, session.IsNewTrip, language) + Environment.NewLine + context,
+                    PlannerInstructions.Build(snapshot, today, session.IsNewTrip, language, tightConnections) + Environment.NewLine + context,
                     [.. messages],
                     PlannerTools.DefinitionsFor(session),
                     snapshot,

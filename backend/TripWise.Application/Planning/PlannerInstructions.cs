@@ -5,7 +5,12 @@ namespace TripWise.Application.Planning;
 
 public static class PlannerInstructions
 {
-    public static string Build(PlannerSnapshot? snapshot, DateOnly today, bool isNewTrip, string language = PlannerLanguage.English)
+    public static string Build(
+        PlannerSnapshot? snapshot,
+        DateOnly today,
+        bool isNewTrip,
+        string language = PlannerLanguage.English,
+        IReadOnlyDictionary<string, string>? tightConnections = null)
     {
         var text = new StringBuilder();
         text.AppendLine("You are TripWise, a friendly travel assistant. You answer questions about the traveller's trips and what they see in the app, and you build and edit their day-by-day itinerary.");
@@ -19,7 +24,9 @@ public static class PlannerInstructions
         text.AppendLine("How to work:");
         text.AppendLine("- Change the plan only by calling the tools. Every change is a proposal; the traveller reviews it and presses Apply. Never say a change is saved.");
         text.AppendLine("- Use real places that exist on Google Maps, close to each other on the same day, in a sensible order.");
-        text.AppendLine("- Keep days realistic: roughly 09:00 to 21:00, travel time between places, meals around 12:00 and 18:30, nothing overlapping.");
+        text.AppendLine("- Keep days realistic: roughly 09:00 to 21:00, meals around 12:00 and 18:30, nothing overlapping.");
+        text.AppendLine("- Leave enough time to get from one place to the next: the travel time plus about 10 minutes. add_activity and move_activity tell you the real travel time from the previous place (or last night's stay) and to the next place.");
+        text.AppendLine("- When a tool result says \"not enough time\", or the current plan marks an activity with NOT ENOUGH TIME, fix it before you finish: start the activity later, shorten or move the one before, or choose a closer place.");
         text.AppendLine("- Respect what the traveller asks for (interests, pace, budget, mornings) and keep activities they did not ask to change.");
         text.AppendLine("- Give a typical cost per traveller in the local currency, 0 when free.");
         text.AppendLine("- When a tool returns an error, fix the call and try again, or explain why it is not possible.");
@@ -54,7 +61,7 @@ public static class PlannerInstructions
         var days = snapshot.EndDate.DayNumber - snapshot.StartDate.DayNumber + 1;
         text.AppendLine($"Dates: {snapshot.StartDate:yyyy-MM-dd} to {snapshot.EndDate:yyyy-MM-dd} ({days} days)");
         text.AppendLine();
-        text.AppendLine("Current plan (ref | day | time | name; * = proposed in this chat):");
+        text.AppendLine("Current plan (ref | time | name; * = proposed in this chat; NOT ENOUGH TIME = the gap after the previous place is shorter than the travel time):");
 
         for (var day = 0; day < days; day++)
         {
@@ -72,7 +79,8 @@ public static class PlannerInstructions
             foreach (var activity in activities)
             {
                 var marker = activity.IsProposed ? "*" : string.Empty;
-                text.AppendLine($"  {activity.Ref} | {activity.StartTime:HH\\:mm}-{activity.EndTime:HH\\:mm} | {activity.Name}{marker}");
+                var warning = tightConnections is not null && tightConnections.TryGetValue(activity.Ref, out var tight) ? $" | {tight}" : string.Empty;
+                text.AppendLine($"  {activity.Ref} | {activity.StartTime:HH\\:mm}-{activity.EndTime:HH\\:mm} | {activity.Name}{marker}{warning}");
             }
         }
 

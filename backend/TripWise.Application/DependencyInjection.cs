@@ -21,6 +21,7 @@ public static class DependencyInjection
         services.AddScoped<SuggestionService>();
         services.AddScoped<AlternativeService>();
         services.TryAddSingleton(TimeProvider.System);
+        services.AddScoped<PlannerTravel>();
         services.AddScoped<PlannerTools>();
         services.AddScoped<IPlannerPageContext, PlannerPageContext>();
         services.TryAddSingleton(new PlannerLimits());

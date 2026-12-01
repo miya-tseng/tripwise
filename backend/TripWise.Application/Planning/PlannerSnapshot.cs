@@ -1,3 +1,5 @@
+using TripWise.Domain;
+
 namespace TripWise.Application.Planning;
 
 public sealed record PlannedActivity(
@@ -7,6 +9,8 @@ public sealed record PlannedActivity(
     TimeOnly StartTime,
     TimeOnly EndTime,
     bool IsProposed);
+
+public sealed record PlannedStop(string Ref, Activity Activity);
 
 public sealed record PlannedStay(string Name, DateOnly CheckIn, DateOnly CheckOut);
 
