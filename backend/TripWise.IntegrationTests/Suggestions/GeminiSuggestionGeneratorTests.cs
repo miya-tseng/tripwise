@@ -3,6 +3,7 @@ using System.Text.Json;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using TripWise.Application.Suggestions;
+using TripWise.Infrastructure.Gemini;
 using TripWise.Infrastructure.Suggestions;
 using TripWise.IntegrationTests.Support;
 
@@ -37,7 +38,9 @@ public class GeminiSuggestionGeneratorTests
             RetryDelay = TimeSpan.Zero,
         };
         var httpClient = new HttpClient(_handler) { BaseAddress = options.BaseUrl };
-        _generator = new GeminiSuggestionGenerator(httpClient, Options.Create(options), NullLogger<GeminiSuggestionGenerator>.Instance);
+        _generator = new GeminiSuggestionGenerator(
+            new GeminiClient(httpClient, Options.Create(options), NullLogger<GeminiClient>.Instance),
+            Options.Create(options));
     }
 
     [TearDown]

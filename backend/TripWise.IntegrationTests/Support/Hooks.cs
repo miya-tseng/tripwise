@@ -29,5 +29,6 @@ public class Hooks(IObjectContainer container)
         _factory.ExchangeRates.Available = true;
         _factory.PlaceSearch.Reset();
         _factory.Suggestions.Reset();
+        _factory.Planner.Reset();
     }
 }

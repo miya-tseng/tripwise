@@ -15,6 +15,11 @@ public class GeminiOptions
     public TimeSpan RetryDelay { get; set; } = TimeSpan.FromSeconds(1);
     public TimeSpan Timeout { get; set; } = TimeSpan.FromSeconds(20);
     public TimeSpan CacheDuration { get; set; } = TimeSpan.FromHours(24);
+    public string? PlannerModel { get; set; }
+    public string[]? PlannerFallbackModels { get; set; }
+
+    public IEnumerable<string> PlannerModels() =>
+        (PlannerFallbackModels ?? FallbackModels).Prepend(PlannerModel ?? Model);
 
     public bool UsesGemini => Provider != FakeProvider && !string.IsNullOrWhiteSpace(ApiKey);
 }

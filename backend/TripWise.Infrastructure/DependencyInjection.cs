@@ -5,12 +5,15 @@ using TripWise.Application.Currencies;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Options;
 using TripWise.Application.Places;
+using TripWise.Application.Planning;
 using TripWise.Application.Suggestions;
 using TripWise.Domain;
 using TripWise.Infrastructure.Currencies;
 using TripWise.Infrastructure.Data;
 using TripWise.Infrastructure.Data.Repositories;
 using TripWise.Infrastructure.Places;
+using TripWise.Infrastructure.Gemini;
+using TripWise.Infrastructure.Planning;
 using TripWise.Infrastructure.Suggestions;
 
 namespace TripWise.Infrastructure;
@@ -84,18 +87,21 @@ public static class DependencyInjection
         if (!geminiOptions.UsesGemini)
         {
             services.AddSingleton<ISuggestionGenerator, FakeSuggestionGenerator>();
+            services.AddSingleton<IPlannerModel, FakePlannerModel>();
             return;
         }
 
         services.AddMemoryCache();
-        services.AddHttpClient<GeminiSuggestionGenerator>(client =>
+        services.AddHttpClient<GeminiClient>(client =>
         {
             client.BaseAddress = geminiOptions.BaseUrl;
             client.Timeout = geminiOptions.Timeout;
         });
+        services.AddScoped<GeminiSuggestionGenerator>();
         services.AddScoped<ISuggestionGenerator>(provider => new CachedSuggestionGenerator(
             provider.GetRequiredService<GeminiSuggestionGenerator>(),
             provider.GetRequiredService<IMemoryCache>(),
             provider.GetRequiredService<IOptions<GeminiOptions>>()));
+        services.AddScoped<IPlannerModel, GeminiPlannerModel>();
     }
 }

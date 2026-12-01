@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Testcontainers.PostgreSql;
 using TripWise.Application.Currencies;
 using TripWise.Application.Places;
+using TripWise.Application.Planning;
 using TripWise.Application.Suggestions;
 using TripWise.Infrastructure.Data;
 
@@ -21,6 +22,8 @@ public class TripWiseApiFactory : WebApplicationFactory<Program>
     public TestPlaceSearch PlaceSearch { get; } = new();
 
     public TestSuggestionGenerator Suggestions { get; } = new();
+
+    public TestPlannerModel Planner { get; } = new();
 
     public async Task InitializeAsync()
     {
@@ -39,6 +42,7 @@ public class TripWiseApiFactory : WebApplicationFactory<Program>
             services.Replace(ServiceDescriptor.Singleton<IExchangeRateProvider>(ExchangeRates));
             services.Replace(ServiceDescriptor.Singleton<IPlaceSearch>(PlaceSearch));
             services.Replace(ServiceDescriptor.Singleton<ISuggestionGenerator>(Suggestions));
+            services.Replace(ServiceDescriptor.Singleton<IPlannerModel>(Planner));
         });
     }
 
