@@ -153,15 +153,16 @@ describe('quick stay helpers', () => {
     ])
   })
 
-  it('only offers choices that fit before the next stay', () => {
+  it('fills the nights up to the next stay in one choice', () => {
     expect(quickCheckOuts('2026-12-01', '2026-12-08', '2026-12-03')).toEqual([
       { label: '1 night', checkOut: '2026-12-02' },
-      { label: '2 nights', checkOut: '2026-12-03' },
+      { label: 'Until the next stay', checkOut: '2026-12-03' },
     ])
     expect(quickCheckOuts('2026-12-01', '2026-12-08', '2026-12-06')).toEqual([
       { label: '1 night', checkOut: '2026-12-02' },
       { label: '2 nights', checkOut: '2026-12-03' },
       { label: '3 nights', checkOut: '2026-12-04' },
+      { label: 'Until the next stay', checkOut: '2026-12-06' },
     ])
   })
 

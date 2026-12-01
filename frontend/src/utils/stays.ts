@@ -73,9 +73,13 @@ export function quickCheckOuts(
   const reachesTripEnd = limit === tripEnd
   const choices = [1, 2, 3]
     .map((nights) => ({ label: nightsLabel(nights), checkOut: addDays(checkIn, nights) }))
-    .filter((choice) => (reachesTripEnd ? choice.checkOut < tripEnd : choice.checkOut <= limit))
+    .filter((choice) => choice.checkOut < limit)
 
-  return reachesTripEnd
-    ? [...choices, { label: t('stay.dialog.untilTripEnd'), checkOut: tripEnd }]
-    : choices
+  return [
+    ...choices,
+    {
+      label: reachesTripEnd ? t('stay.dialog.untilTripEnd') : t('stay.dialog.untilNextStay'),
+      checkOut: limit,
+    },
+  ]
 }

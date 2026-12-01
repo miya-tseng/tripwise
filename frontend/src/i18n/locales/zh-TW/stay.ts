@@ -31,6 +31,7 @@ export default {
     checkOut: '退房',
     quickCheckOut: '快速選擇退房日',
     untilTripEnd: '住到行程結束',
+    untilNextStay: '住到下一間住宿前',
     totalCost: '總費用',
     perNight: '每晚 {amount}',
     perNightWithTotal: '{perNight} · 總計約 {total}',

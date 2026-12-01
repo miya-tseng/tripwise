@@ -29,6 +29,7 @@ export default {
     checkOut: 'Check-out',
     quickCheckOut: 'Quick check-out',
     untilTripEnd: 'Until the end of the trip',
+    untilNextStay: 'Until the next stay',
     totalCost: 'Total cost',
     perNight: '{amount} / night',
     perNightWithTotal: '{perNight} · ≈ {total} total',

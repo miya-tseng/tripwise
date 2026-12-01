@@ -181,7 +181,7 @@ describe('StayDialog', () => {
     })
     const chips = wrapper.findAll('[data-testid="quick-check-out"]')
 
-    expect(chips.map((chip) => chip.text())).toEqual(['1 night', '2 nights'])
+    expect(chips.map((chip) => chip.text())).toEqual(['1 night', 'Until the next stay'])
 
     await chips[1]!.trigger('click')
 
