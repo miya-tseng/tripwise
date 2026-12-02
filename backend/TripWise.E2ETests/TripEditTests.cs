@@ -49,6 +49,7 @@ public class TripEditTests : SchedulePageTest
         await ActivityItem("Tokyo Tower").GetByTestId("edit-activity").ClickAsync();
         await ChooseDayAsync(1);
         await SubmitButton("Save").ClickAsync();
+        await Expect(Dialog()).ToBeHiddenAsync();
         await Expect(ActivityNames(day: 1)).ToHaveTextAsync(["Tokyo Tower"]);
 
         await OpenEditDialogAsync();
