@@ -105,7 +105,7 @@ jobs:
       - name: Wait for API and frontend
         run: |
           for attempt in $(seq 1 60); do
-            if curl -sf http://localhost:5173/ > /dev/null && curl -sf http://localhost:5173/api/trips > /dev/null; then
+            if curl -sf http://localhost:5173/ > /dev/null && curl -sf http://localhost:5173/api/auth/providers > /dev/null; then
               echo "ready"
               exit 0
             fi
@@ -115,6 +115,8 @@ jobs:
           exit 1
 
       - name: Run E2E tests
+        env:
+          E2E_MAIL_LOG: ${{ github.workspace }}/api.log
         run: dotnet test backend/TripWise.E2ETests --no-build
 
       - name: Show server logs
