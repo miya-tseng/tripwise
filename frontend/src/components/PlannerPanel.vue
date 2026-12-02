@@ -130,9 +130,32 @@ function useExample(example: string) {
   draft.value = example
   input.value?.focus()
 }
+
+const SWIPE_TO_CLOSE = 60
+let swipeStartY: number | null = null
+
+function startSwipe(event: TouchEvent) {
+  swipeStartY = event.touches[0]?.clientY ?? null
+}
+
+function endSwipe(event: TouchEvent) {
+  const endY = event.changedTouches[0]?.clientY
+  if (swipeStartY !== null && endY !== undefined && endY - swipeStartY > SWIPE_TO_CLOSE) {
+    emit('close')
+  }
+  swipeStartY = null
+}
 </script>
 
 <template>
+  <Transition name="backdrop">
+    <div
+      v-if="open"
+      class="planner-backdrop"
+      data-testid="planner-backdrop"
+      @click="emit('close')"
+    />
+  </Transition>
   <Transition name="widget">
     <section
       v-if="open"
@@ -143,7 +166,13 @@ function useExample(example: string) {
       data-testid="planner-panel"
       @keydown="onPanelKeydown"
     >
-      <header class="planner-header">
+      <div
+        class="sheet-handle"
+        aria-hidden="true"
+        @touchstart.passive="startSwipe"
+        @touchend="endSwipe"
+      ></div>
+      <header class="planner-header" @touchstart.passive="startSwipe" @touchend="endSwipe">
         <div>
           <span class="eyebrow">{{ t('planner.eyebrow') }}</span>
           <h2 :id="titleId" class="section-title">{{ t('planner.title') }}</h2>
@@ -318,6 +347,11 @@ function useExample(example: string) {
 </template>
 
 <style scoped>
+.planner-backdrop,
+.sheet-handle {
+  display: none;
+}
+
 .planner-widget {
   position: fixed;
   right: 1.5rem;
@@ -364,6 +398,7 @@ function useExample(example: string) {
 
 .thread {
   flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
@@ -616,13 +651,44 @@ function useExample(example: string) {
 }
 
 @media (max-width: 720px) {
+  .planner-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 79;
+    display: block;
+    background: rgb(22 30 40 / 0.32);
+  }
+
+  .backdrop-enter-active,
+  .backdrop-leave-active {
+    transition: opacity 0.18s ease;
+  }
+
+  .backdrop-enter-from,
+  .backdrop-leave-to {
+    opacity: 0;
+  }
+
   .planner-widget {
-    inset: 8vh 0 0;
+    inset: auto 0 0;
     width: auto;
     height: auto;
+    min-height: min(55dvh, 460px);
+    max-height: 85dvh;
+    padding-bottom: env(safe-area-inset-bottom);
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     border-bottom: 0;
     transform-origin: bottom center;
+  }
+
+  .sheet-handle {
+    display: block;
+    flex-shrink: 0;
+    width: 2.5rem;
+    height: 0.3rem;
+    margin: 0.55rem auto 0;
+    background: var(--color-border-strong, rgb(27 36 49 / 0.18));
+    border-radius: 999px;
   }
 
   .widget-enter-from,

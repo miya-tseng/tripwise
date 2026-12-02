@@ -154,6 +154,24 @@ public class PhoneTests : SchedulePageTest
     }
 
     [Test]
+    public async Task AiPlanner_OpensAsASheetThatLeavesThePageInView()
+    {
+        await Page.GetByTestId("plan-with-ai").TapAsync();
+        var planner = Page.GetByTestId("planner-panel");
+        await Expect(planner).ToBeVisibleAsync();
+        await Page.WaitForFunctionAsync(
+            "() => getComputedStyle(document.querySelector('[data-testid=planner-panel]')).transform === 'none'");
+
+        var sheet = (await planner.BoundingBoxAsync())!;
+        var viewport = Page.ViewportSize!;
+        Assert.That(sheet.Y, Is.GreaterThan(viewport.Height * 0.14));
+        Assert.That(sheet.Y + sheet.Height, Is.EqualTo(viewport.Height).Within(1));
+
+        await Page.Mouse.ClickAsync(viewport.Width / 2f, sheet.Y / 2);
+        await Expect(planner).ToHaveCountAsync(0);
+    }
+
+    [Test]
     public async Task TripPages_LetYouSignOut()
     {
         var account = Page.GetByTestId("trip-bar").GetByTestId("account-menu");

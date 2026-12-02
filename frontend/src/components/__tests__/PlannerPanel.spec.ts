@@ -204,6 +204,27 @@ describe('PlannerPanel', () => {
     expect(panel.emitted('close')).toHaveLength(1)
   })
 
+  it('closes when the dimmed page behind it is tapped', () => {
+    const panel = mountPanel()
+
+    find('planner-backdrop')!.click()
+
+    expect(panel.emitted('close')).toHaveLength(1)
+  })
+
+  it('closes when pulled down by its header but not by a small nudge', async () => {
+    const panel = mountPanel()
+    const header = panel.find('.planner-header')
+
+    await header.trigger('touchstart', { touches: [{ clientY: 100 }] })
+    await header.trigger('touchend', { changedTouches: [{ clientY: 130 }] })
+    expect(panel.emitted('close')).toBeUndefined()
+
+    await header.trigger('touchstart', { touches: [{ clientY: 100 }] })
+    await header.trigger('touchend', { changedTouches: [{ clientY: 200 }] })
+    expect(panel.emitted('close')).toHaveLength(1)
+  })
+
   it('is not shown when closed', () => {
     mountPanel({ open: false })
 
