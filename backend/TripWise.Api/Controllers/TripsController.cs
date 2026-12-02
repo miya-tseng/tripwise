@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using TripWise.Api.Access;
 using TripWise.Application.Dtos;
 using TripWise.Application.Services;
 
@@ -34,6 +35,7 @@ public class TripsController(TripService tripService) : ControllerBase
         return await tripService.UpdateAsync(id, dto, cancellationToken);
     }
 
+    [TripOwnerOnly]
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {

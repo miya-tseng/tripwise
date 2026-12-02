@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using TripWise.Application.Access;
 using TripWise.Application.Currencies;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Options;
@@ -11,6 +12,7 @@ using TripWise.Application.Travel;
 using TripWise.Domain;
 using TripWise.Infrastructure.Currencies;
 using TripWise.Infrastructure.Data;
+using TripWise.Infrastructure.Data.Identity;
 using TripWise.Infrastructure.Data.Planning;
 using TripWise.Infrastructure.Data.Repositories;
 using TripWise.Infrastructure.Places;
@@ -32,6 +34,8 @@ public static class DependencyInjection
 
         services.AddScoped<ITripRepository, TripRepository>();
         services.AddScoped<IPlannerConversationStore, PlannerConversationStore>();
+        services.AddScoped<ITripAccess, TripAccess>();
+        services.AddScoped<IUserDirectory, UserDirectory>();
 
         AddExchangeRates(services, configuration);
         AddPlaceSearch(services, configuration);

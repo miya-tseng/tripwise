@@ -1,9 +1,16 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '@/views/HomeView.vue'
+import { installAuth, LOGIN_ROUTE } from './auth'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
+    {
+      path: '/login',
+      name: LOGIN_ROUTE,
+      component: () => import('@/views/LoginView.vue'),
+      props: (route) => ({ returnUrl: route.query.returnUrl, failure: route.query.error }),
+    },
     {
       path: '/',
       name: 'home',
@@ -35,5 +42,7 @@ const router = createRouter({
     },
   ],
 })
+
+installAuth(router)
 
 export default router

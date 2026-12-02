@@ -13,7 +13,10 @@ export default defineConfig({
   },
   server: {
     proxy: {
-      '/api': 'http://localhost:5022',
+      '/api': {
+        target: 'http://localhost:5022',
+        xfwd: true,
+      },
     },
   },
 })

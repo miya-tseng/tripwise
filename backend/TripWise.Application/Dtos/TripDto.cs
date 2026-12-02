@@ -1,3 +1,5 @@
+using TripWise.Domain;
+
 namespace TripWise.Application.Dtos;
 
 public class TripDto
@@ -8,4 +10,5 @@ public class TripDto
     public DateOnly EndDate { get; set; }
     public int Days { get; set; }
     public PlaceDto? Destination { get; set; }
+    public TripRole? Role { get; set; }
 }

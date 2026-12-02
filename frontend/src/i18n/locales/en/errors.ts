@@ -74,4 +74,11 @@ export default {
   planTooManyChanges: 'A plan cannot have more than {maxChanges} changes.',
   unknownPlanChange: 'Unknown plan change.',
   notATripActivity: '"{reference}" is not an activity of this trip.',
+  emailTaken: 'An account with this email already exists. Try signing in instead.',
+  weakPassword: 'Choose a stronger password with at least {minLength} characters.',
+  invalidCredentials: 'The email or password is incorrect.',
+  inviteNotFound: 'This invite link no longer works. Ask the trip owner for a new one.',
+  tripReadOnly: 'You can only view this trip.',
+  tripOwnerOnly: 'Only the trip owner can do this.',
+  notSignedIn: 'Please sign in to continue.',
 }

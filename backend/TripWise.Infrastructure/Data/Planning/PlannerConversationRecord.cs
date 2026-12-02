@@ -9,5 +9,5 @@ public class PlannerConversationRecord
     public string Messages { get; set; } = "[]";
     public DateTimeOffset UpdatedAt { get; set; }
 
-    public static string ScopeOf(Guid? tripId) => tripId?.ToString() ?? NewTripScope;
+    public static string ScopeOf(Guid userId, Guid? tripId) => $"{userId}:{tripId?.ToString() ?? NewTripScope}";
 }

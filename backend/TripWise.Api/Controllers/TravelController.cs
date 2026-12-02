@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using TripWise.Api.Access;
 using TripWise.Application.Dtos;
 using TripWise.Application.Travel;
 
@@ -8,6 +9,7 @@ namespace TripWise.Api.Controllers;
 [Route("api/trips/{tripId:guid}")]
 public class TravelController(TravelService travelService, BestRouteService bestRoute) : ControllerBase
 {
+    [ViewersAllowed]
     [HttpPost("days/{date}/best-route")]
     public async Task<ActionResult<BestRouteDto>> ProposeBestRoute(Guid tripId, DateOnly date, CancellationToken cancellationToken)
     {

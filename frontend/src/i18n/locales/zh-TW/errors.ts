@@ -73,4 +73,11 @@ export default {
   planTooManyChanges: '一次最多只能有 {maxChanges} 項變更。',
   unknownPlanChange: '不明的變更項目。',
   notATripActivity: '「{reference}」不是這趟旅程的活動。',
+  emailTaken: '這個電子郵件已經註冊過了，請直接登入。',
+  weakPassword: '密碼強度不足，請至少使用 {minLength} 個字元。',
+  invalidCredentials: '電子郵件或密碼不正確。',
+  inviteNotFound: '這個邀請連結已經失效，請向行程擁有者索取新的連結。',
+  tripReadOnly: '你只能檢視這趟行程。',
+  tripOwnerOnly: '只有行程擁有者可以這麼做。',
+  notSignedIn: '請先登入再繼續。',
 } satisfies typeof en

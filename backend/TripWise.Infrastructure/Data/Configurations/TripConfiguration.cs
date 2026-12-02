@@ -56,5 +56,23 @@ public class TripConfiguration : IEntityTypeConfiguration<Trip>
 
         builder.Navigation(trip => trip.Checklist)
             .UsePropertyAccessMode(PropertyAccessMode.Field);
+
+        builder.HasMany(trip => trip.Members)
+            .WithOne()
+            .HasForeignKey(ActivityConfiguration.TripIdColumn)
+            .IsRequired()
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Navigation(trip => trip.Members)
+            .UsePropertyAccessMode(PropertyAccessMode.Field);
+
+        builder.Property(trip => trip.InviteToken).HasMaxLength(Trip.InviteTokenLength);
+
+        builder.HasIndex(trip => trip.InviteToken).IsUnique();
+
+        builder.Property(trip => trip.InviteRole)
+            .HasConversion<string>()
+            .HasMaxLength(20)
+            .HasDefaultValue(TripRole.Viewer);
     }
 }

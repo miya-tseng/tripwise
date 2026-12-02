@@ -77,6 +77,17 @@ npm run dev
 
 Check the API is connected to the database: http://localhost:5022/health should return `Healthy`.
 
+### Accounts
+
+Everyone signs in before using TripWise: with an email and password, or with Google when it is set up. Each trip belongs to the person who made it, and AI chats are personal.
+
+To turn on Google sign-in, create an OAuth client in the Google Cloud console (APIs & Services → Credentials → Create credentials → OAuth client ID → Web application) with the authorized redirect URI `http://localhost:5173/api/auth/google/callback`, then:
+
+```bash
+dotnet user-secrets set "Authentication:Google:ClientId" "<client id>" --project backend/TripWise.Api
+dotnet user-secrets set "Authentication:Google:ClientSecret" "<client secret>" --project backend/TripWise.Api
+```
+
 ### Exchange rates
 
 Costs are converted to TWD with the latest rates from [open.er-api.com](https://www.exchangerate-api.com) (no API key, cached for 6 hours). To work offline or run E2E tests without calling the real API, start the API with fixed rates:

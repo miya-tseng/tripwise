@@ -13,7 +13,7 @@ public class PlannerConversationConfiguration : IEntityTypeConfiguration<Planner
 
         builder.HasKey(conversation => conversation.Scope);
 
-        builder.Property(conversation => conversation.Scope).HasMaxLength(40);
+        builder.Property(conversation => conversation.Scope).HasMaxLength(80);
 
         builder.Property(conversation => conversation.Messages)
             .HasColumnType("jsonb")

@@ -23,6 +23,11 @@ public class DomainExceptionHandler(IProblemDetailsService problemDetailsService
             StayNotFoundException => (StatusCodes.Status404NotFound, "Stay not found"),
             ChecklistItemNotFoundException => (StatusCodes.Status404NotFound, "Checklist item not found"),
             PlannerLimitReachedException => (StatusCodes.Status429TooManyRequests, "Planner limit reached"),
+            TripAccessDeniedException => (StatusCodes.Status403Forbidden, "Not allowed"),
+            InviteNotFoundException => (StatusCodes.Status404NotFound, "Invite not found"),
+            _ when domainException.Code == ErrorCodes.NotSignedIn => (StatusCodes.Status401Unauthorized, "Not signed in"),
+            _ when domainException.Code == ErrorCodes.InvalidCredentials => (StatusCodes.Status401Unauthorized, "Invalid credentials"),
+            _ when domainException.Code == ErrorCodes.MemberNotFound => (StatusCodes.Status404NotFound, "Member not found"),
             _ => (StatusCodes.Status400BadRequest, "Business rule violation"),
         };
 

@@ -1,11 +1,12 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using TripWise.Application.Access;
 using TripWise.Application.Dtos;
 using TripWise.Application.Planning;
 
 namespace TripWise.Infrastructure.Data.Planning;
 
-public class PlannerConversationStore(AppDbContext dbContext, TimeProvider timeProvider) : IPlannerConversationStore
+public class PlannerConversationStore(AppDbContext dbContext, TimeProvider timeProvider, ICurrentUser currentUser) : IPlannerConversationStore
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
@@ -13,7 +14,7 @@ public class PlannerConversationStore(AppDbContext dbContext, TimeProvider timeP
     {
         var record = await dbContext.Set<PlannerConversationRecord>()
             .AsNoTracking()
-            .FirstOrDefaultAsync(item => item.Scope == PlannerConversationRecord.ScopeOf(tripId), cancellationToken);
+            .FirstOrDefaultAsync(item => item.Scope == PlannerConversationRecord.ScopeOf(currentUser.RequiredId, tripId), cancellationToken);
 
         return record is null
             ? []
@@ -22,7 +23,7 @@ public class PlannerConversationStore(AppDbContext dbContext, TimeProvider timeP
 
     public async Task SaveAsync(Guid? tripId, IReadOnlyList<PlannerMessageDto> messages, CancellationToken cancellationToken = default)
     {
-        var scope = PlannerConversationRecord.ScopeOf(tripId);
+        var scope = PlannerConversationRecord.ScopeOf(currentUser.RequiredId, tripId);
         var conversations = dbContext.Set<PlannerConversationRecord>();
         var record = await conversations.FirstOrDefaultAsync(item => item.Scope == scope, cancellationToken);
 

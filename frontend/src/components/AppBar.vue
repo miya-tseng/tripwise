@@ -2,6 +2,7 @@
 import { RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import AppLogo from '@/components/AppLogo.vue'
+import AccountMenu from '@/components/AccountMenu.vue'
 import LanguageSwitch from '@/components/LanguageSwitch.vue'
 
 const { t } = useI18n()
@@ -20,18 +21,21 @@ const { t } = useI18n()
       <div class="actions">
         <slot />
         <LanguageSwitch class="bar-language" />
+        <AccountMenu class="bar-account" />
       </div>
     </div>
   </header>
 </template>
 
 <style scoped>
-.bar-language {
+.bar-language,
+.bar-account {
   display: none;
 }
 
 @media (max-width: 720px) {
-  .bar-language {
+  .bar-language,
+  .bar-account {
     display: inline-flex;
   }
 }

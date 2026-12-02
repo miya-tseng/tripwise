@@ -14,7 +14,9 @@ public static class PlannerRateLimiting
         return services.AddRateLimiter(options =>
         {
             options.AddPolicy(Policy, context => RateLimitPartition.GetFixedWindowLimiter(
-                context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                context.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value
+                    ?? context.Connection.RemoteIpAddress?.ToString()
+                    ?? "unknown",
                 _ => new FixedWindowRateLimiterOptions
                 {
                     PermitLimit = limits.RequestsPerMinute,

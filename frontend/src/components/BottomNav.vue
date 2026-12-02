@@ -31,11 +31,15 @@ const { t } = useI18n()
       <span class="nav-label">{{ tripSectionLabel(item.section) }}</span>
     </RouterLink>
     <LanguageSwitch class="nav-language" />
+    <div v-if="$slots.default" class="nav-account">
+      <slot />
+    </div>
   </nav>
 </template>
 
 <style scoped>
-.nav-language {
+.nav-language,
+.nav-account {
   display: none;
 }
 
@@ -44,6 +48,13 @@ const { t } = useI18n()
     display: inline-flex;
     align-self: center;
     margin-top: auto;
+  }
+
+  .nav-account {
+    display: flex;
+    justify-content: center;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--color-border);
   }
 }
 

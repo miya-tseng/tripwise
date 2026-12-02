@@ -5,8 +5,9 @@ namespace TripWise.Application.Mappings;
 
 public static class TripMapping
 {
-    public static TripDto ToDto(this Trip trip) => new()
+    public static TripDto ToDto(this Trip trip, Guid? userId = null) => new()
     {
+        Role = userId is { } id ? trip.RoleOf(id) : null,
         Id = trip.Id,
         Name = trip.Name,
         StartDate = trip.Period.Start,

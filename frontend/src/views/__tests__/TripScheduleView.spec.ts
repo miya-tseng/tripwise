@@ -835,6 +835,15 @@ describe('TripScheduleView', () => {
   })
 
   describe('one day at a time on phones', () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(new Date('2026-11-20T10:00:00'))
+    })
+
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
     function phoneScreen() {
       vi.stubGlobal('matchMedia', () => ({
         matches: true,

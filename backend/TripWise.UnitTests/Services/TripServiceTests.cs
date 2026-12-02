@@ -1,3 +1,4 @@
+using TripWise.Application.Access;
 using NSubstitute;
 using TripWise.Domain;
 using TripWise.Application.Dtos;
@@ -21,7 +22,7 @@ public class TripServiceTests
         _repository = Substitute.For<ITripRepository>();
         _placeSearch = Substitute.For<IPlaceSearch>();
         _placeSearch.GetDetailsAsync(Tokyo.PlaceId, Arg.Any<string?>(), Arg.Any<CancellationToken>()).Returns(Tokyo);
-        _sut = new TripService(_repository, new PlaceResolver(_placeSearch));
+        _sut = new TripService(_repository, new PlaceResolver(_placeSearch), Substitute.For<ICurrentUser>());
     }
 
     [Test]

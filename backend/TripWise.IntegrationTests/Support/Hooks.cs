@@ -26,6 +26,9 @@ public class Hooks(IObjectContainer container)
     {
         var client = _factory.CreateClient();
         client.DefaultRequestHeaders.Add(TestClientAddressStartupFilter.Header, TestClientAddressStartupFilter.NewAddress());
+        var user = new ScenarioUser();
+        client.DefaultRequestHeaders.Add(TestAuthHandler.Header, user.Id.ToString());
+        container.RegisterInstanceAs(user);
         container.RegisterInstanceAs(client, dispose: true);
         container.RegisterInstanceAs(_factory);
         _factory.ExchangeRates.Available = true;

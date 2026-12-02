@@ -10,6 +10,15 @@ public static class ErrorCodes
     public const string ExternalServiceUnavailable = "externalServiceUnavailable";
 
     public const string TripNotFound = "tripNotFound";
+    public const string TripReadOnly = "tripReadOnly";
+    public const string TripOwnerOnly = "tripOwnerOnly";
+    public const string UnknownTripRole = "unknownTripRole";
+    public const string MemberNotFound = "memberNotFound";
+    public const string InviteNotFound = "inviteNotFound";
+    public const string NotSignedIn = "notSignedIn";
+    public const string InvalidCredentials = "invalidCredentials";
+    public const string EmailTaken = "emailTaken";
+    public const string WeakPassword = "weakPassword";
     public const string TripNameRequired = "tripNameRequired";
     public const string TripNameTooLong = "tripNameTooLong";
     public const string TripTooLong = "tripTooLong";

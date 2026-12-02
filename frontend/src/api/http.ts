@@ -2,6 +2,9 @@ const connectionErrorMessage = 'Cannot connect to the server.'
 const connectionErrorCode = 'connectionFailed'
 const gatewayErrorStatuses = [502, 503, 504]
 
+const UNAUTHORIZED = 401
+const AUTH_URL_PREFIX = '/api/auth/'
+
 export type ErrorArguments = Record<string, string | number>
 
 interface ProblemDetails {
@@ -43,6 +46,18 @@ async function toApiError(response: Response): Promise<ApiError> {
   return new ApiError(message, response.status, problem.code, problem.arguments)
 }
 
+type UnauthorizedHandler = () => void
+
+let unauthorizedHandler: UnauthorizedHandler | null = null
+
+export function onUnauthorized(handler: UnauthorizedHandler | null): void {
+  unauthorizedHandler = handler
+}
+
+function isSignInRequest(url: string): boolean {
+  return url.startsWith(AUTH_URL_PREFIX)
+}
+
 export async function request(url: string, init?: RequestInit): Promise<Response> {
   let response: Response
 
@@ -53,6 +68,10 @@ export async function request(url: string, init?: RequestInit): Promise<Response
   }
 
   if (!response.ok) {
+    if (response.status === UNAUTHORIZED && !isSignInRequest(url)) {
+      unauthorizedHandler?.()
+    }
+
     throw await toApiError(response)
   }
 

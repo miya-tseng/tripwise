@@ -9,6 +9,7 @@ import stay from './stay'
 import overview from './overview'
 import checklist from './checklist'
 import planner from './planner'
+import auth from './auth'
 import errors from './errors'
 
 export default {
@@ -22,5 +23,6 @@ export default {
   overview,
   checklist,
   planner,
+  auth,
   errors,
 } satisfies typeof en

@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
@@ -17,6 +19,8 @@ namespace TripWise.IntegrationTests.Support;
 
 public class TripWiseApiFactory : WebApplicationFactory<Program>
 {
+    private const string TestOrCookieScheme = "TestOrCookie";
+
     private readonly PostgreSqlContainer _database = new PostgreSqlBuilder("postgres:17").Build();
 
     public TestExchangeRateProvider ExchangeRates { get; } = new();
@@ -49,6 +53,8 @@ public class TripWiseApiFactory : WebApplicationFactory<Program>
     {
         builder.UseSetting("ConnectionStrings:Default", _database.GetConnectionString());
         builder.UseSetting("Planner:RequestsPerMinute", "10");
+        builder.UseSetting("Authentication:Google:ClientId", string.Empty);
+        builder.UseSetting("Authentication:Google:ClientSecret", string.Empty);
         builder.ConfigureTestServices(services =>
         {
             services.Replace(ServiceDescriptor.Singleton<IExchangeRateProvider>(ExchangeRates));
@@ -58,6 +64,22 @@ public class TripWiseApiFactory : WebApplicationFactory<Program>
             services.Replace(ServiceDescriptor.Singleton<IRouteProvider>(Routes));
             services.Replace(ServiceDescriptor.Transient(_ => PlannerBudget));
             services.AddSingleton<IStartupFilter, TestClientAddressStartupFilter>();
+            services.AddAuthentication()
+                .AddScheme<AuthenticationSchemeOptions, TestAuthHandler>(TestAuthHandler.SchemeName, null)
+                .AddPolicyScheme(TestOrCookieScheme, TestOrCookieScheme, options =>
+                {
+                    options.ForwardDefaultSelector = context =>
+                        context.Request.Headers.ContainsKey(TestAuthHandler.Header)
+                            ? TestAuthHandler.SchemeName
+                            : IdentityConstants.ApplicationScheme;
+                });
+            services.PostConfigure<AuthenticationOptions>(options =>
+            {
+                options.DefaultScheme = TestOrCookieScheme;
+                options.DefaultAuthenticateScheme = TestOrCookieScheme;
+                options.DefaultChallengeScheme = TestOrCookieScheme;
+                options.DefaultForbidScheme = TestOrCookieScheme;
+            });
         });
     }
 

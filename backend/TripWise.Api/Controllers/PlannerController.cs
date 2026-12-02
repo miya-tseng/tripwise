@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using TripWise.Api.Access;
 using Microsoft.AspNetCore.RateLimiting;
 using TripWise.Application.Dtos;
 using TripWise.Application.Planning;
@@ -15,6 +16,7 @@ public class PlannerController(PlannerService plannerService, PlannerConversatio
         return await conversations.GetAsync(tripId, cancellationToken);
     }
 
+    [ViewersAllowed]
     [HttpPut("conversation")]
     public async Task<IActionResult> SaveConversation(Guid tripId, PlannerConversationDto conversation, CancellationToken cancellationToken)
     {
@@ -23,6 +25,7 @@ public class PlannerController(PlannerService plannerService, PlannerConversatio
         return NoContent();
     }
 
+    [ViewersAllowed]
     [HttpPost("messages")]
     [EnableRateLimiting(PlannerRateLimiting.Policy)]
     public async Task<ActionResult<PlanReplyDto>> Send(Guid tripId, PlanRequestDto request, CancellationToken cancellationToken)

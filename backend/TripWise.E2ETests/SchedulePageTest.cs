@@ -6,7 +6,7 @@ namespace TripWise.E2ETests;
 
 public abstract class SchedulePageTest : PageTest
 {
-    private static readonly string BaseUrl =
+    protected static readonly string BaseUrl =
         Environment.GetEnvironmentVariable("E2E_BASE_URL") ?? "http://localhost:5173";
 
     protected static readonly DateOnly FirstDay = new(2030, 5, 1);
@@ -14,12 +14,14 @@ public abstract class SchedulePageTest : PageTest
     protected string TripName { get; private set; } = null!;
     protected string TripId { get; private set; } = null!;
 
+    protected TestUser User { get; private set; } = null!;
+
     public override BrowserNewContextOptions ContextOptions() => new() { BaseURL = BaseUrl };
 
     [SetUp]
     public async Task CreateTripAndOpenSchedule()
     {
-        await TestBrowser.PrepareAsync(Context);
+        User = await TestBrowser.PrepareAsync(Context);
         TripName = $"E2E {Guid.NewGuid():N}"[..16];
 
         var response = await Page.APIRequest.PostAsync("/api/trips", new()
