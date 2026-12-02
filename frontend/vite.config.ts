@@ -14,7 +14,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': {
-        target: 'http://localhost:5022',
+        target: process.env.TRIPWISE_API_URL ?? 'http://localhost:5022',
         xfwd: true,
       },
     },

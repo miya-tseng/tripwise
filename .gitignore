@@ -483,3 +483,5 @@ $RECYCLE.BIN/
 
 # Reqnroll generated code-behind
 *.feature.cs
+
+.e2e/

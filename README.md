@@ -117,11 +117,7 @@ dotnet user-secrets set "GooglePlaces:ApiKey" "<server key>" --project backend/T
 
 Optional settings: `GooglePlaces:LanguageCode` (default `zh-TW`) and `GooglePlaces:Provider=Fake` to force fake places.
 
-E2E tests expect fake places and fixed rates. If you configured real keys, run the API for E2E with:
-
-```bash
-GooglePlaces__Provider=Fake ExchangeRates__Provider=Fake Gemini__Provider=Fake dotnet run --project backend/TripWise.Api
-```
+E2E tests expect fake places, fake AI and fixed rates; `scripts/e2e.sh` sets these up for you (see [Running Tests](#running-tests)).
 
 ### AI suggestions (Gemini)
 
@@ -193,6 +189,15 @@ dotnet test
 cd frontend
 npm run test:unit
 ```
+
+E2E tests run against their own API (port 5023), frontend (port 5174) and database (`tripwise_e2e`, rebuilt on every run), so they never touch your data and can run while your dev servers are up:
+
+```bash
+./scripts/e2e.sh
+./scripts/e2e.sh --filter "FullyQualifiedName~AuthTests"
+```
+
+Logs are written to `.e2e/`. Docker must be running.
 
 ## Features
 
