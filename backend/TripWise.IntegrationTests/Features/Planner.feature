@@ -105,7 +105,7 @@ Feature: Plan with AI
   Scenario: Sending too many messages in a minute is limited
     When I ask the planner "Hi" 11 times
     Then the response status is 429
-    And the error detail is "You are sending messages too fast. Please wait a minute and try again."
+    And the error detail is "That was too many tries in a short time. Please wait a little and try again."
     And the error code is "tooManyRequests"
 
   Scenario: The planner stops for the day when the daily limit is reached

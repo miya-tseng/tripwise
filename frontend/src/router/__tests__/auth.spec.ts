@@ -23,6 +23,8 @@ function makeRouter(): Router {
       { path: '/trips', name: 'all-trips', component: Page },
       { path: '/trips/:id', name: 'trip-schedule', component: Page },
       { path: '/join/:token', name: 'join', component: Page },
+      { path: '/forgot-password', name: 'forgot-password', component: Page, meta: { guest: true } },
+      { path: '/reset-password', name: 'reset-password', component: Page, meta: { guest: true } },
     ],
   })
   installAuth(router)
@@ -140,5 +142,28 @@ describe('auth routing', () => {
     await flushPromises()
 
     expect(router.currentRoute.value.fullPath).toBe('/login?returnUrl=%2Ftrips')
+  })
+
+  it('lets a signed-out visitor reset a forgotten password', async () => {
+    signedOut()
+    const router = makeRouter()
+
+    await router.push('/forgot-password')
+    expect(router.currentRoute.value.name).toBe('forgot-password')
+
+    await router.push('/reset-password?user=u1&token=t1')
+    expect(router.currentRoute.value.fullPath).toBe('/reset-password?user=u1&token=t1')
+  })
+
+  it('stays on the reset page when another request there answers 401', async () => {
+    signedOut()
+    const router = makeRouter()
+    await router.push('/reset-password?user=u1&token=t1')
+    fetchMock.mockResolvedValue(new Response(null, { status: 401 }))
+
+    await expect(request('/api/planner/conversation')).rejects.toMatchObject({ status: 401 })
+    await flushPromises()
+
+    expect(router.currentRoute.value.name).toBe('reset-password')
   })
 })

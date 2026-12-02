@@ -88,6 +88,17 @@ dotnet user-secrets set "Authentication:Google:ClientId" "<client id>" --project
 dotnet user-secrets set "Authentication:Google:ClientSecret" "<client secret>" --project backend/TripWise.Api
 ```
 
+"Forgot password?" on the sign-in page emails a link to choose a new password; the link works once, for 1 day. Without mail settings the email is written to the API log, so you can open the link from there while developing. To send real email, configure SMTP:
+
+```bash
+dotnet user-secrets set "Mail:From" "TripWise <no-reply@example.com>" --project backend/TripWise.Api
+dotnet user-secrets set "Mail:Smtp:Host" "<smtp host>" --project backend/TripWise.Api
+dotnet user-secrets set "Mail:Smtp:UserName" "<user>" --project backend/TripWise.Api
+dotnet user-secrets set "Mail:Smtp:Password" "<password>" --project backend/TripWise.Api
+```
+
+`Mail:Smtp:Port` defaults to 587 and `Mail:Smtp:EnableSsl` to `true`.
+
 ### Exchange rates
 
 Costs are converted to TWD with the latest rates from [open.er-api.com](https://www.exchangerate-api.com) (no API key, cached for 6 hours). To work offline or run E2E tests without calling the real API, start the API with fixed rates:

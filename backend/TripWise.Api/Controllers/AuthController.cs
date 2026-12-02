@@ -2,7 +2,10 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.AspNetCore.WebUtilities;
 using TripWise.Api.Access;
+using TripWise.Api.Mail;
 using TripWise.Domain;
 using TripWise.Infrastructure.Data.Identity;
 
@@ -13,7 +16,8 @@ namespace TripWise.Api.Controllers;
 public class AuthController(
     UserManager<AppUser> users,
     SignInManager<AppUser> signIn,
-    GoogleAuthOptions google) : ControllerBase
+    GoogleAuthOptions google,
+    IMailSender mail) : ControllerBase
 {
     private const string GoogleFailed = "/login?error=google";
 
@@ -68,6 +72,48 @@ public class AuthController(
     {
         await signIn.SignOutAsync();
         return NoContent();
+    }
+
+    [AllowAnonymous]
+    [HttpPost("forgot-password")]
+    [EnableRateLimiting(PlannerRateLimiting.PasswordResetPolicy)]
+    public async Task<IActionResult> ForgotPassword(ForgotPasswordDto input, CancellationToken cancellationToken)
+    {
+        var user = await users.FindByEmailAsync(input.Email.Trim());
+
+        if (user?.Email is not null)
+        {
+            var token = WebEncoders.Base64UrlEncode(System.Text.Encoding.UTF8.GetBytes(await users.GeneratePasswordResetTokenAsync(user)));
+            var link = $"{Request.Scheme}://{Request.Host}/reset-password?user={user.Id}&token={token}";
+            await mail.SendAsync(PasswordResetMail.Create(user.Email, user.DisplayName, link, input.Locale), cancellationToken);
+        }
+
+        return NoContent();
+    }
+
+    [AllowAnonymous]
+    [HttpPost("reset-password")]
+    public async Task<ActionResult<MeDto>> ResetPassword(ResetPasswordDto input)
+    {
+        var user = await users.FindByIdAsync(input.UserId.ToString());
+        var token = DecodeToken(input.Token);
+
+        if (user is null || token is null)
+        {
+            throw InvalidResetLink();
+        }
+
+        var result = await users.ResetPasswordAsync(user, token, input.Password);
+
+        if (!result.Succeeded)
+        {
+            throw result.Errors.Any(error => error.Code == "InvalidToken") ? InvalidResetLink() : RegistrationError(result);
+        }
+
+        await users.SetLockoutEndDateAsync(user, null);
+        await users.ResetAccessFailedCountAsync(user);
+        await signIn.SignInAsync(user, isPersistent: true);
+        return ToMe(user);
     }
 
     [AllowAnonymous]
@@ -141,6 +187,21 @@ public class AuthController(
         returnUrl is { Length: > 0 } && returnUrl.StartsWith('/') && !returnUrl.StartsWith("//") && !returnUrl.StartsWith("/\\")
             ? returnUrl
             : "/";
+
+    private static string? DecodeToken(string token)
+    {
+        try
+        {
+            return System.Text.Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(token));
+        }
+        catch (FormatException)
+        {
+            return null;
+        }
+    }
+
+    private static DomainException InvalidResetLink() =>
+        new("This reset link is not valid any more. Ask for a new one.", ErrorCodes.InvalidResetLink);
 
     private static MeDto ToMe(AppUser user) => new()
     {

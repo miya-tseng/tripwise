@@ -12,6 +12,19 @@ const router = createRouter({
       props: (route) => ({ returnUrl: route.query.returnUrl, failure: route.query.error }),
     },
     {
+      path: '/forgot-password',
+      name: 'forgot-password',
+      component: () => import('@/views/ForgotPasswordView.vue'),
+      meta: { guest: true },
+    },
+    {
+      path: '/reset-password',
+      name: 'reset-password',
+      component: () => import('@/views/ResetPasswordView.vue'),
+      props: (route) => ({ user: route.query.user, token: route.query.token }),
+      meta: { guest: true },
+    },
+    {
       path: '/join/:token',
       name: 'join',
       component: () => import('@/views/JoinTripView.vue'),

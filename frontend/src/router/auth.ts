@@ -18,6 +18,10 @@ export async function authGuard(to: RouteLocationNormalized): Promise<true | Rou
   const auth = useAuthStore()
   await auth.load()
 
+  if (to.meta.guest) {
+    return true
+  }
+
   if (to.name === LOGIN_ROUTE) {
     return auth.signedIn ? (safeReturnUrl(to.query.returnUrl) ?? { name: 'home' }) : true
   }
@@ -32,7 +36,7 @@ export function installAuth(router: Router): void {
     useAuthStore().markSignedOut()
     const current = router.currentRoute.value
 
-    if (current !== START_LOCATION && current.name !== LOGIN_ROUTE) {
+    if (current !== START_LOCATION && current.name !== LOGIN_ROUTE && !current.meta.guest) {
       void router.push(loginRoute(current.fullPath))
     }
   })

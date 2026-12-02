@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.HttpOverrides;
 using TripWise.Api;
 using TripWise.Api.Access;
+using TripWise.Api.Mail;
 using TripWise.Api.Middleware;
 using TripWise.Application;
 using TripWise.Application.Planning;
@@ -22,6 +23,7 @@ builder.Services.AddPlannerRateLimiting(plannerLimits);
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddTripWiseAuth(builder.Configuration);
+builder.Services.AddTripWiseMail(builder.Configuration);
 
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
     options.ForwardedHeaders = ForwardedHeaders.XForwardedHost | ForwardedHeaders.XForwardedProto);

@@ -1,7 +1,13 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
-import { fetchMe, register as registerRequest, signIn, signOut } from '@/api/auth'
-import type { RegisterInput, SignInInput, User } from '@/types/auth'
+import {
+  fetchMe,
+  register as registerRequest,
+  resetPassword as resetPasswordRequest,
+  signIn,
+  signOut,
+} from '@/api/auth'
+import type { RegisterInput, ResetPasswordInput, SignInInput, User } from '@/types/auth'
 import { errorMessage } from '@/utils/errors'
 
 export type AuthStatus = 'unknown' | 'signed-in' | 'signed-out'
@@ -62,6 +68,10 @@ export const useAuthStore = defineStore('auth', () => {
     return submit(() => registerRequest(input))
   }
 
+  function resetPassword(input: ResetPasswordInput): Promise<boolean> {
+    return submit(() => resetPasswordRequest(input))
+  }
+
   async function logout(): Promise<void> {
     await signOut().catch(() => undefined)
     setUser(null)
@@ -84,6 +94,7 @@ export const useAuthStore = defineStore('auth', () => {
     load,
     login,
     register,
+    resetPassword,
     logout,
     markSignedOut,
     clearError,

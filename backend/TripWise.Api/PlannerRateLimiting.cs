@@ -8,6 +8,7 @@ namespace TripWise.Api;
 public static class PlannerRateLimiting
 {
     public const string Policy = "planner";
+    public const string PasswordResetPolicy = "password-reset";
 
     public static IServiceCollection AddPlannerRateLimiting(this IServiceCollection services, PlannerLimits limits)
     {
@@ -21,6 +22,15 @@ public static class PlannerRateLimiting
                 {
                     PermitLimit = limits.RequestsPerMinute,
                     Window = TimeSpan.FromMinutes(1),
+                    QueueLimit = 0,
+                }));
+
+            options.AddPolicy(PasswordResetPolicy, context => RateLimitPartition.GetFixedWindowLimiter(
+                context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 5,
+                    Window = TimeSpan.FromMinutes(15),
                     QueueLimit = 0,
                 }));
 
@@ -38,7 +48,7 @@ public static class PlannerRateLimiting
                     new ProblemDetails
                     {
                         Title = "Too many requests",
-                        Detail = "You are sending messages too fast. Please wait a minute and try again.",
+                        Detail = "That was too many tries in a short time. Please wait a little and try again.",
                         Status = StatusCodes.Status429TooManyRequests,
                         Extensions = { ["code"] = ErrorCodes.TooManyRequests },
                     },

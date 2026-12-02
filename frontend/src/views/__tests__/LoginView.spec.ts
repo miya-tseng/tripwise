@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest'
-import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import { flushPromises, mount, RouterLinkStub, type VueWrapper } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { routerKey, type Router } from 'vue-router'
 import { fetchProviders, googleSignInUrl, register, signIn } from '@/api/auth'
@@ -27,6 +27,7 @@ async function mountLogin(props: Record<string, unknown> = {}, google = false) {
     global: {
       plugins: [createPinia()],
       provide: { [routerKey as symbol]: router as unknown as Router },
+      stubs: { RouterLink: RouterLinkStub },
     },
   })
   await flushPromises()
@@ -138,5 +139,15 @@ describe('LoginView', () => {
     const view = await mountLogin({ failure: 'google' })
 
     expect(view.find('[data-testid="google-error"]').text()).toContain('Google did not work')
+  })
+
+  it('links to resetting a forgotten password only when signing in', async () => {
+    const view = await mountLogin()
+
+    expect(view.findComponent(RouterLinkStub).props('to')).toEqual({ name: 'forgot-password' })
+    expect(view.find('[data-testid="forgot-password"]').text()).toBe('Forgot password?')
+
+    await view.find('[data-testid="auth-mode-register"]').trigger('click')
+    expect(view.find('[data-testid="forgot-password"]').exists()).toBe(false)
   })
 })

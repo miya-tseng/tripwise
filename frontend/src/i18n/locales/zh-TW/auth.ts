@@ -19,4 +19,22 @@ export default {
   googleFailed: 'Google 登入沒有成功，請再試一次，或改用電子郵件登入。',
   account: '帳號',
   accountOf: '帳號：{name}',
+  forgotLink: '忘記密碼？',
+  backToSignIn: '回到登入',
+  forgot: {
+    title: '重設密碼',
+    intro: '輸入你註冊時用的電子郵件，我們會寄一個連結給你設定新密碼。',
+    send: '寄送重設連結',
+    sending: '寄送中...',
+    sentTitle: '請查看你的信箱',
+    sentIntro: '如果 {email} 有註冊帳號，重設連結已經寄出，1 天內有效。沒收到的話請看看垃圾郵件。',
+  },
+  reset: {
+    title: '設定新密碼',
+    intro: '儲存後會直接幫你登入。',
+    newPassword: '新密碼',
+    save: '儲存並登入',
+    saving: '儲存中...',
+    askAgain: '重新寄送連結',
+  },
 } satisfies typeof en

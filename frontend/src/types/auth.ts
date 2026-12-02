@@ -16,3 +16,9 @@ export interface RegisterInput extends SignInInput {
 export interface AuthProviders {
   google: boolean
 }
+
+export interface ResetPasswordInput {
+  userId: string
+  token: string
+  password: string
+}

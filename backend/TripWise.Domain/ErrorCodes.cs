@@ -19,6 +19,7 @@ public static class ErrorCodes
     public const string InvalidCredentials = "invalidCredentials";
     public const string EmailTaken = "emailTaken";
     public const string WeakPassword = "weakPassword";
+    public const string InvalidResetLink = "invalidResetLink";
     public const string TripNameRequired = "tripNameRequired";
     public const string TripNameTooLong = "tripNameTooLong";
     public const string TripTooLong = "tripTooLong";

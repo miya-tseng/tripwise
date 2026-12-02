@@ -17,4 +17,24 @@ export default {
   googleFailed: 'Signing in with Google did not work. Please try again or use your email.',
   account: 'Account',
   accountOf: 'Account: {name}',
+  forgotLink: 'Forgot password?',
+  backToSignIn: 'Back to sign in',
+  forgot: {
+    title: 'Reset your password',
+    intro:
+      'Enter the email you signed up with and we will send you a link to choose a new password.',
+    send: 'Send reset link',
+    sending: 'Sending...',
+    sentTitle: 'Check your email',
+    sentIntro:
+      'If {email} has an account, a reset link is on its way. It works for 1 day. Check your spam folder if it does not arrive.',
+  },
+  reset: {
+    title: 'Choose a new password',
+    intro: 'You will be signed in once it is saved.',
+    newPassword: 'New password',
+    save: 'Save and sign in',
+    saving: 'Saving...',
+    askAgain: 'Ask for a new link',
+  },
 }

@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Testcontainers.PostgreSql;
+using TripWise.Api.Mail;
 using TripWise.Application.Currencies;
 using TripWise.Application.Places;
 using TripWise.Application.Planning;
@@ -32,6 +33,8 @@ public class TripWiseApiFactory : WebApplicationFactory<Program>
     public TestPlannerModel Planner { get; } = new();
 
     public TestRouteProvider Routes { get; } = new();
+
+    public RecordingMailSender Mail { get; } = new();
 
     public PlannerBudget PlannerBudget { get; private set; } = null!;
 
@@ -63,6 +66,7 @@ public class TripWiseApiFactory : WebApplicationFactory<Program>
             services.Replace(ServiceDescriptor.Singleton<IPlannerModel>(Planner));
             services.Replace(ServiceDescriptor.Singleton<IRouteProvider>(Routes));
             services.Replace(ServiceDescriptor.Transient(_ => PlannerBudget));
+            services.Replace(ServiceDescriptor.Singleton<IMailSender>(Mail));
             services.AddSingleton<IStartupFilter, TestClientAddressStartupFilter>();
             services.AddAuthentication()
                 .AddScheme<AuthenticationSchemeOptions, TestAuthHandler>(TestAuthHandler.SchemeName, null)
