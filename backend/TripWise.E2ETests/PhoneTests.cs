@@ -153,6 +153,23 @@ public class PhoneTests : SchedulePageTest
         await Expect(Page).ToHaveURLAsync(new Regex(@"/$"));
     }
 
+    [Test]
+    public async Task TripPages_LetYouSignOut()
+    {
+        var account = Page.GetByTestId("trip-bar").GetByTestId("account-menu");
+        await account.TapAsync();
+        await Expect(Page.GetByTestId("trip-bar").GetByTestId("account-email")).ToHaveTextAsync(User.Email);
+
+        await Page.GetByTestId("nav-overview").TapAsync();
+        var overviewAccount = Page.GetByTestId("trip-page-header").GetByTestId("account-menu");
+        await overviewAccount.TapAsync();
+        await Page.RunAndWaitForRequestFinishedAsync(
+            () => Page.GetByTestId("trip-page-header").GetByTestId("sign-out").TapAsync(),
+            new() { Predicate = request => request.ResourceType == "document" && request.Url.EndsWith("/login") });
+
+        await Expect(Page).ToHaveURLAsync(new Regex("/login$"));
+    }
+
     private async Task AddFromFabAsync(string name, string start, string end)
     {
         await Page.GetByTestId("fab").TapAsync();

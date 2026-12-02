@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import AccountMenu from '@/components/AccountMenu.vue'
 import TripShareButton from '@/components/TripShareButton.vue'
 import { useTripAccess } from '@/composables/useTripAccess'
 
@@ -36,6 +37,7 @@ const { canEdit } = useTripAccess()
         t('sharing.viewOnly')
       }}</span>
       <TripShareButton :trip-name="name" />
+      <AccountMenu class="phone-account" />
     </div>
   </header>
 </template>
@@ -104,5 +106,14 @@ const { canEdit } = useTripAccess()
 .trip-meta {
   font-size: 0.8rem;
   color: var(--color-muted);
+}
+.phone-account {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .phone-account {
+    display: block;
+  }
 }
 </style>

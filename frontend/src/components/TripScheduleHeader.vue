@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router'
 import DayStrip from '@/components/DayStrip.vue'
 import FilterMenu from '@/components/FilterMenu.vue'
 import type { SelectOption } from '@/components/SelectMenu.vue'
+import AccountMenu from '@/components/AccountMenu.vue'
 import TripShareButton from '@/components/TripShareButton.vue'
 import { useTripAccess } from '@/composables/useTripAccess'
 import { VIEW_OPTIONS } from '@/composables/useScheduleView'
@@ -111,6 +112,7 @@ const emit = defineEmits<{
           >
             {{ t('schedule.header.addActivity') }}
           </button>
+          <AccountMenu class="phone-account" />
         </div>
       </div>
 
@@ -262,7 +264,12 @@ h1 {
 
 .bar-actions {
   display: flex;
+  align-items: center;
   gap: 0.5rem;
+}
+
+.phone-account {
+  display: none;
 }
 
 .bar-bottom {
@@ -369,6 +376,10 @@ h1 {
 
   .bar-actions .add-activity {
     display: none;
+  }
+
+  .phone-account {
+    display: block;
   }
 
   .bar-bottom {

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Component } from 'vue'
 import { mount, RouterLinkStub, type VueWrapper } from '@vue/test-utils'
+import { createPinia } from 'pinia'
 import type { Activity, ScheduleDay } from '@/types/activity'
 import type { ChecklistItem } from '@/types/checklist'
 import type { TripRole } from '@/types/sharing'
@@ -94,7 +95,11 @@ function mountAs(role: TripRole | null, component: Component, props: Record<stri
   const wrapper: VueWrapper = mount(component, {
     props,
     attachTo: document.body,
-    global: { provide: provideAccess(role), stubs: { RouterLink: RouterLinkStub } },
+    global: {
+      plugins: [createPinia()],
+      provide: provideAccess(role),
+      stubs: { RouterLink: RouterLinkStub },
+    },
   })
   wrappers.push(wrapper)
   return wrapper
