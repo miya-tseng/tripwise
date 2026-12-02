@@ -53,6 +53,7 @@ const status = computed(() => {
     </span>
     <span class="status" data-testid="trip-row-status">{{ status }}</span>
     <TripActionsMenu
+      v-if="!trip.role || trip.role === 'Owner'"
       :trip-name="trip.name"
       :disabled="deleting"
       placement="side"

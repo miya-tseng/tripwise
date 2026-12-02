@@ -7,6 +7,7 @@ export interface Trip {
   endDate: string
   days: number
   destination?: Place | null
+  role?: 'Owner' | 'Editor' | 'Viewer' | null
 }
 
 export interface CreateTripInput {

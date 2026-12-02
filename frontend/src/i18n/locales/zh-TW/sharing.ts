@@ -1,0 +1,57 @@
+import type en from '../en/sharing'
+
+export default {
+  share: '分享',
+  members: '成員',
+  viewOnly: '僅供檢視',
+  shareTitle: '分享這趟行程',
+  membersTitle: '一起參與的成員',
+  close: '關閉',
+  loading: '載入中...',
+  roles: {
+    Owner: '擁有者',
+    Editor: '編輯者',
+    Viewer: '檢視者',
+  },
+  roleHints: {
+    Owner: '管理行程和分享對象',
+    Editor: '可以修改行程',
+    Viewer: '只能查看，不能修改',
+  },
+  invite: {
+    title: '邀請連結',
+    hint: '拿到連結的人登入後就能加入。',
+    role: '加入的人會是',
+    create: '建立連結',
+    creating: '建立中...',
+    url: '邀請連結',
+    copy: '複製連結',
+    copied: '已複製',
+    turnOff: '關閉連結',
+    roleChanged: '已建立新的連結，舊連結不能再使用。',
+  },
+  list: {
+    title: '成員',
+    you: '（你）',
+    roleOf: '{name} 的角色',
+    remove: '移除',
+    removeLabel: '移除 {name}',
+    removeTitle: '要移除成員嗎？',
+    removeMessage: '{name} 將無法再看到這趟行程。',
+  },
+  leave: {
+    button: '離開行程',
+    title: '要離開這趟行程嗎？',
+    message: '離開後就看不到「{name}」了，除非有人再次邀請你。',
+  },
+  join: {
+    eyebrow: '行程邀請',
+    title: '邀請你加入',
+    role: '你將以{role}身分加入',
+    button: '加入行程',
+    joining: '加入中...',
+    loading: '正在開啟邀請...',
+    home: '回到我的行程',
+  },
+  plannerViewOnly: '你只能檢視這趟行程，規劃助手可以給建議，但無法套用變更。',
+} satisfies typeof en

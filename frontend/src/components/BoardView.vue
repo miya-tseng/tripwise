@@ -7,6 +7,7 @@ import { formatCurrency } from '@/utils/money'
 import { formatTime } from '@/utils/schedule'
 import { bookingStatusMeta, categoryMeta } from '@/utils/activityDetails'
 import { insertionIndex, shiftedStartTime, startTimeForDrop } from '@/utils/board'
+import { useTripAccess } from '@/composables/useTripAccess'
 
 export interface MoveRequest {
   activityId: string
@@ -33,6 +34,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+const { canEdit } = useTripAccess()
 
 const MOVE_STEP_MINUTES = 30
 
@@ -42,6 +44,11 @@ const dropIndex = ref<number | null>(null)
 const menuFor = ref<string | null>(null)
 
 function onDragStart(event: DragEvent, activity: Activity) {
+  if (!canEdit.value) {
+    event.preventDefault()
+    return
+  }
+
   dragged.value = activity
   menuFor.value = null
   event.dataTransfer?.setData('text/plain', activity.id)
@@ -179,6 +186,7 @@ function toggleMenu(activityId: string) {
         <span class="column-tools">
           <span class="column-count">{{ day.activities.length }}</span>
           <button
+            v-if="canEdit"
             type="button"
             class="column-add"
             :aria-label="t('schedule.days.addToDay', { n: dayIndex + 1 })"
@@ -210,7 +218,7 @@ function toggleMenu(activityId: string) {
               { dragging: dragged?.id === activity.id, moving: movingId === activity.id },
             ]"
             :data-card="activity.id"
-            draggable="true"
+            :draggable="canEdit ? 'true' : 'false'"
             data-testid="board-card"
             @dragstart="onDragStart($event, activity)"
             @dragend="onDragEnd"
@@ -219,6 +227,7 @@ function toggleMenu(activityId: string) {
               {{ formatTime(activity.startTime) }} – {{ formatTime(activity.endTime) }}
             </span>
             <button
+              v-if="canEdit"
               type="button"
               class="card-name"
               data-testid="board-card-name"
@@ -226,6 +235,9 @@ function toggleMenu(activityId: string) {
             >
               {{ activity.name }}
             </button>
+            <span v-else class="card-name readonly" data-testid="board-card-name">
+              {{ activity.name }}
+            </span>
             <span class="card-meta">
               <span class="card-category">
                 {{ categoryMeta(activity.category).icon }}
@@ -243,7 +255,7 @@ function toggleMenu(activityId: string) {
             <span v-if="activity.cost > 0" class="card-cost">
               {{ formatCurrency(activity.cost, activity.currency) }}
             </span>
-            <div class="card-move">
+            <div v-if="canEdit" class="card-move">
               <button
                 type="button"
                 class="btn btn-ghost btn-small"
@@ -457,6 +469,14 @@ function toggleMenu(activityId: string) {
 
 .card-name:hover {
   color: var(--color-primary);
+}
+
+.card-name.readonly {
+  cursor: default;
+}
+
+.card-name.readonly:hover {
+  color: var(--color-text);
 }
 
 .card-meta {

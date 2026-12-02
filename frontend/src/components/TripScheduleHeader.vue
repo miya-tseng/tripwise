@@ -4,6 +4,8 @@ import { RouterLink } from 'vue-router'
 import DayStrip from '@/components/DayStrip.vue'
 import FilterMenu from '@/components/FilterMenu.vue'
 import type { SelectOption } from '@/components/SelectMenu.vue'
+import TripShareButton from '@/components/TripShareButton.vue'
+import { useTripAccess } from '@/composables/useTripAccess'
 import { VIEW_OPTIONS } from '@/composables/useScheduleView'
 import type { Trip } from '@/types/trip'
 import type { ScheduleView } from '@/utils/activityTable'
@@ -11,6 +13,7 @@ import type { CategoryMeta } from '@/utils/activityDetails'
 import { formatDateRange } from '@/utils/date'
 
 const { t } = useI18n()
+const { canEdit } = useTripAccess()
 
 defineProps<{
   trip: Trip
@@ -59,7 +62,12 @@ const emit = defineEmits<{
           </svg>
         </RouterLink>
         <div class="trip-title">
-          <h1 class="display">{{ trip.name }}</h1>
+          <div class="title-row">
+            <h1 class="display">{{ trip.name }}</h1>
+            <span v-if="!canEdit" class="chip view-only" data-testid="view-only-badge">{{
+              t('sharing.viewOnly')
+            }}</span>
+          </div>
           <p class="trip-meta">
             <span data-testid="trip-dates">{{
               formatDateRange(trip.startDate, trip.endDate)
@@ -81,7 +89,9 @@ const emit = defineEmits<{
           <span class="budget-value" data-testid="trip-total">{{ budget }}</span>
         </div>
         <div class="bar-actions">
+          <TripShareButton :trip-name="trip.name" />
           <button
+            v-if="canEdit"
             type="button"
             class="btn btn-secondary btn-small edit-trip"
             :aria-label="t('schedule.header.editTrip')"
@@ -93,6 +103,7 @@ const emit = defineEmits<{
             <span class="edit-trip-label">{{ t('schedule.header.editTrip') }}</span>
           </button>
           <button
+            v-if="canEdit"
             type="button"
             class="btn btn-primary btn-small add-activity"
             data-testid="add-activity"
@@ -190,6 +201,25 @@ const emit = defineEmits<{
 .trip-title {
   flex: 1;
   min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.title-row h1 {
+  min-width: 0;
+}
+
+.view-only {
+  flex-shrink: 0;
+  padding: 0.1rem 0.55rem;
+  font-size: 0.7rem;
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
 }
 
 h1 {

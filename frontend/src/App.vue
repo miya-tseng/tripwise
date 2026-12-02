@@ -5,12 +5,15 @@ import AccountMenu from '@/components/AccountMenu.vue'
 import AiAssistant from '@/components/AiAssistant.vue'
 import AppNav from '@/components/AppNav.vue'
 import BottomNav from '@/components/BottomNav.vue'
+import { provideTripAccess } from '@/composables/useTripAccess'
 import { sectionOfRoute } from '@/utils/tripNav'
 
 const route = useRoute()
 
 const section = computed(() => sectionOfRoute(route.name))
 const tripId = computed(() => (typeof route.params.id === 'string' ? route.params.id : null))
+provideTripAccess(tripId)
+
 const appSection = computed(() =>
   route.name === 'home' || route.name === 'all-trips' ? route.name : null,
 )

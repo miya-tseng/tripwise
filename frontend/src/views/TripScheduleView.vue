@@ -20,6 +20,7 @@ import { useActivityFilters } from '@/composables/useActivityFilters'
 import { useElementHeight } from '@/composables/useElementHeight'
 import { useMediaQuery } from '@/composables/useMediaQuery'
 import { useScheduleView } from '@/composables/useScheduleView'
+import { useTripAccess } from '@/composables/useTripAccess'
 import { usePlannerStore } from '@/stores/planner'
 import { useScheduleStore } from '@/stores/schedule'
 import type { Activity, SaveActivityInput } from '@/types/activity'
@@ -58,6 +59,7 @@ const RATES_DATE: Intl.DateTimeFormatOptions = {
 }
 
 const { t } = useI18n()
+const { canEdit } = useTripAccess()
 
 const store = useScheduleStore()
 const {
@@ -225,6 +227,10 @@ function rememberCurrencyOf(cost: number, currency: string) {
 }
 
 function openDialog(options: { activity?: Activity; date?: string; prefill?: ActivityPrefill }) {
+  if (!canEdit.value) {
+    return
+  }
+
   store.clearError()
   editing.value = options.activity ?? null
   addingDate.value = options.date ?? null
@@ -308,6 +314,10 @@ function addSuggestion(suggestion: Suggestion) {
 }
 
 function openTripEditor() {
+  if (!canEdit.value) {
+    return
+  }
+
   store.clearEditTripError()
   tripEditorOpen.value = true
 }
@@ -324,6 +334,10 @@ function showStayDialog(stay: Stay | null, checkIn: string | null, checkOut: str
 }
 
 function openStayDialog(options: { stay?: Stay; checkIn?: string }) {
+  if (!canEdit.value) {
+    return
+  }
+
   store.clearStayError()
   const checkIn =
     options.checkIn ?? firstFreeNight(dates.value, stays.value) ?? dates.value[0] ?? null
@@ -409,7 +423,7 @@ async function saveTrip(input: UpdateTripInput): Promise<boolean> {
           {{ ratesNote }}
         </p>
         <div
-          v-if="placeless.length > 0 || linkResult"
+          v-if="canEdit && (placeless.length > 0 || linkResult)"
           class="route-notice"
           data-testid="link-places"
         >
@@ -558,6 +572,7 @@ async function saveTrip(input: UpdateTripInput): Promise<boolean> {
       </Transition>
 
       <AddFab
+        v-if="canEdit"
         @add-activity="addToDay(currentDayDate)"
         @add-stay="openStayDialog({ checkIn: currentDayDate })"
       />

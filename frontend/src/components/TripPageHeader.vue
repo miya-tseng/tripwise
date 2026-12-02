@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import TripShareButton from '@/components/TripShareButton.vue'
+import { useTripAccess } from '@/composables/useTripAccess'
 
 defineProps<{
   name: string
@@ -8,6 +10,7 @@ defineProps<{
 }>()
 
 const { t } = useI18n()
+const { canEdit } = useTripAccess()
 </script>
 
 <template>
@@ -29,6 +32,10 @@ const { t } = useI18n()
         <p class="trip-name" data-testid="header-trip-name">{{ name }}</p>
         <p v-if="meta" class="trip-meta">{{ meta }}</p>
       </div>
+      <span v-if="!canEdit" class="chip view-only" data-testid="view-only-badge">{{
+        t('sharing.viewOnly')
+      }}</span>
+      <TripShareButton :trip-name="name" />
     </div>
   </header>
 </template>
@@ -84,6 +91,14 @@ const { t } = useI18n()
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.view-only {
+  flex-shrink: 0;
+  padding: 0.1rem 0.55rem;
+  font-size: 0.7rem;
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
 }
 
 .trip-meta {

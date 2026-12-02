@@ -6,6 +6,7 @@ import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import DayStayRow from '@/components/DayStayRow.vue'
 import DayMap, { type DayMapStop } from '@/components/DayMap.vue'
 import TravelLegRow from '@/components/TravelLegRow.vue'
+import { useTripAccess } from '@/composables/useTripAccess'
 import type { Activity, ScheduleDay } from '@/types/activity'
 import type { Place } from '@/types/place'
 import type { Stay } from '@/types/stay'
@@ -50,6 +51,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+const { canEdit } = useTripAccess()
 
 const activityToDelete = ref<Activity | null>(null)
 const mapsAvailable = hasMapsKey()
@@ -173,6 +175,7 @@ function confirmDelete() {
           <h3 class="day-date" data-testid="day-date">{{ formatDayLabel(day.date) }}</h3>
         </div>
         <button
+          v-if="canEdit"
           type="button"
           class="btn btn-secondary btn-small add-to-day"
           :aria-label="t('schedule.days.addToDay', { n: index + 1 })"
@@ -197,7 +200,7 @@ function confirmDelete() {
             {{ openMaps.has(day.date) ? t('schedule.days.hideMap') : t('schedule.days.showMap') }}
           </button>
           <button
-            v-if="canFindBestRoute(day)"
+            v-if="canEdit && canFindBestRoute(day)"
             type="button"
             class="map-toggle"
             :aria-label="t('schedule.bestRoute.buttonLabel', { n: index + 1 })"
@@ -234,7 +237,7 @@ function confirmDelete() {
       />
 
       <button
-        v-if="day.activities.length === 0"
+        v-if="day.activities.length === 0 && canEdit"
         type="button"
         class="day-empty"
         data-testid="day-empty"
@@ -243,6 +246,9 @@ function confirmDelete() {
         {{ t('schedule.days.empty') }}
         <span class="day-empty-action">{{ t('schedule.days.emptyAction') }}</span>
       </button>
+      <p v-else-if="day.activities.length === 0" class="day-empty" data-testid="day-empty">
+        {{ t('schedule.days.empty') }}
+      </p>
       <ul v-else class="timeline">
         <template v-for="(activity, activityIndex) in day.activities" :key="activity.id">
           <li v-if="directionsFor(day, activityIndex)" class="directions" data-testid="directions">
@@ -428,6 +434,10 @@ function confirmDelete() {
   color: var(--color-subtle);
   border: 1.5px dashed var(--color-border);
   border-radius: var(--radius-sm);
+}
+
+p.day-empty {
+  cursor: default;
 }
 
 .timeline {

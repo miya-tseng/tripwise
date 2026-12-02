@@ -10,6 +10,7 @@ import overview from './overview'
 import checklist from './checklist'
 import planner from './planner'
 import auth from './auth'
+import sharing from './sharing'
 import errors from './errors'
 
 export default {
@@ -24,5 +25,6 @@ export default {
   checklist,
   planner,
   auth,
+  sharing,
   errors,
 } satisfies typeof en

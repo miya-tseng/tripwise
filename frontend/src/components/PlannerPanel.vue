@@ -8,6 +8,7 @@ import {
 } from '@/types/planner'
 import { changesLabel, planChangeView, planTripSummary, sortedChanges } from '@/utils/planner'
 import { I18nT, useI18n } from 'vue-i18n'
+import { useTripAccess } from '@/composables/useTripAccess'
 
 const props = withDefaults(
   defineProps<{
@@ -41,6 +42,7 @@ const emit = defineEmits<{
 const EXAMPLE_INDEXES = [0, 1, 2]
 
 const { t } = useI18n()
+const { canEdit } = useTripAccess()
 
 const titleId = useId()
 const draft = ref('')
@@ -258,6 +260,7 @@ function useExample(example: string) {
               {{ t('planner.discard') }}
             </button>
             <button
+              v-if="canEdit"
               type="button"
               class="btn btn-primary"
               data-testid="planner-apply"
@@ -267,6 +270,9 @@ function useExample(example: string) {
               {{ applyLabel }}
             </button>
           </div>
+          <p v-if="!canEdit" class="view-only-note" data-testid="planner-view-only">
+            {{ t('sharing.plannerViewOnly') }}
+          </p>
         </section>
       </div>
 
@@ -564,6 +570,11 @@ function useExample(example: string) {
 
 .proposal-actions .btn {
   flex: 1;
+}
+
+.view-only-note {
+  font-size: 0.82rem;
+  color: var(--color-muted);
 }
 
 .planner-error {

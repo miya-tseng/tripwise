@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import SelectMenu, { type SelectOption } from '@/components/SelectMenu.vue'
 import { useI18n } from 'vue-i18n'
+import { useTripAccess } from '@/composables/useTripAccess'
 import { TRAVEL_MODES, type TravelLeg, type TravelMode } from '@/types/travel'
 import { formatDuration, legSummary, TRAVEL_ICONS } from '@/utils/travel'
 
@@ -18,6 +19,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+const { canEdit } = useTripAccess()
 
 const mode = computed(() => props.leg?.mode ?? 'Transit')
 
@@ -36,7 +38,7 @@ function onModeChange(value: string) {
 <template>
   <div class="travel" :class="{ tight: leg?.notEnoughTime }" data-testid="travel-leg">
     <template v-if="leg">
-      <span v-if="fixedMode" class="fixed-mode" data-testid="travel-fixed-mode">{{
+      <span v-if="fixedMode || !canEdit" class="fixed-mode" data-testid="travel-fixed-mode">{{
         modeOptions.find((option) => option.value === mode)?.label
       }}</span>
       <div v-else class="mode" data-testid="travel-mode">

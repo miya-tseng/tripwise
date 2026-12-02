@@ -2,6 +2,7 @@
 import { useI18n } from 'vue-i18n'
 import { computed, ref } from 'vue'
 import AlternativesDialog from '@/components/AlternativesDialog.vue'
+import { useTripAccess } from '@/composables/useTripAccess'
 import type { Activity, ActivityCategory } from '@/types/activity'
 import { HOME_CURRENCY } from '@/types/currency'
 import { bookingStatusMeta, categoryMeta, notesPreview } from '@/utils/activityDetails'
@@ -32,6 +33,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+const { canEdit } = useTripAccess()
 
 const SEARCHABLE_CATEGORIES: ActivityCategory[] = ['Sightseeing', 'Food', 'Shopping', 'Experience']
 
@@ -56,7 +58,7 @@ const isForeign = computed(
 function onRowClick(event: MouseEvent) {
   const target = event.target as HTMLElement
 
-  if (!target.closest('a, button, input, label')) {
+  if (canEdit.value && !target.closest('a, button, input, label')) {
     emit('edit', props.activity)
   }
 }
@@ -183,7 +185,7 @@ function onRowClick(event: MouseEvent) {
         ≈ {{ formatTwd(activity.costInTwd) }}
       </span>
     </span>
-    <div class="activity-actions">
+    <div v-if="canEdit" class="activity-actions">
       <button
         v-if="activity.place"
         type="button"

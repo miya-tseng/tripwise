@@ -20,6 +20,7 @@ import {
 } from '@/utils/checklist'
 import { formatDayLabel } from '@/utils/date'
 import { useI18n } from 'vue-i18n'
+import { useTripAccess } from '@/composables/useTripAccess'
 
 const props = withDefaults(
   defineProps<{
@@ -45,6 +46,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+const { canEdit } = useTripAccess()
 
 const newText = ref('')
 const editingId = ref<string | null>(null)
@@ -88,6 +90,10 @@ function submitNew() {
 }
 
 async function startEditing(item: ChecklistItem) {
+  if (!canEdit.value) {
+    return
+  }
+
   editingId.value = item.id
   editText.value = item.text
   editSection.value = item.section
@@ -126,6 +132,11 @@ function move(item: ChecklistItem, step: number) {
 }
 
 function onDragStart(event: DragEvent, item: ChecklistItem) {
+  if (!canEdit.value) {
+    event.preventDefault()
+    return
+  }
+
   draggingId.value = item.id
   event.dataTransfer?.setData('text/plain', item.id)
 
@@ -193,6 +204,7 @@ function onDragEnd() {
           <input
             type="checkbox"
             :checked="booking.done"
+            :disabled="!canEdit"
             :aria-label="t('checklist.bookingBooked', { name: booking.name })"
             data-testid="booking-checkbox"
             @change="emit('toggleBooking', booking, ($event.target as HTMLInputElement).checked)"
@@ -230,7 +242,7 @@ function onDragEnd() {
           'drop-before': dropIndex === index && draggingId !== item.id,
           'drop-after': dropIndex === index + 1 && index === items.length - 1,
         }"
-        :draggable="editingId !== item.id"
+        :draggable="canEdit && editingId !== item.id"
         data-testid="checklist-item"
         @dragstart="onDragStart($event, item)"
         @dragover="onDragOver($event, index)"
@@ -295,15 +307,18 @@ function onDragEnd() {
             <input
               type="checkbox"
               :checked="item.done"
+              :disabled="!canEdit"
               :aria-label="item.text"
               data-testid="item-checkbox"
               @change="emit('toggle', item.id, ($event.target as HTMLInputElement).checked)"
             />
             <span class="box" aria-hidden="true" />
           </label>
-          <button
-            type="button"
+          <component
+            :is="canEdit ? 'button' : 'span'"
+            :type="canEdit ? 'button' : undefined"
             class="item-body item-button"
+            :class="{ readonly: !canEdit }"
             data-testid="edit-item"
             @click="startEditing(item)"
           >
@@ -316,8 +331,9 @@ function onDragEnd() {
             >
               {{ dueLabel(item.dueDate, today) }}
             </span>
-          </button>
+          </component>
           <span
+            v-if="canEdit"
             class="handle"
             role="button"
             tabindex="0"
@@ -332,7 +348,7 @@ function onDragEnd() {
       </li>
     </ul>
 
-    <form class="quick-add" @submit.prevent="submitNew">
+    <form v-if="canEdit" class="quick-add" @submit.prevent="submitNew">
       <input
         v-model="newText"
         class="text-input"
@@ -352,7 +368,11 @@ function onDragEnd() {
       </button>
     </form>
 
-    <div v-if="visibleSuggestions.length > 0" class="suggestions" data-testid="suggestions">
+    <div
+      v-if="canEdit && visibleSuggestions.length > 0"
+      class="suggestions"
+      data-testid="suggestions"
+    >
       <span class="suggestions-label">{{ t('checklist.quickAdd') }}</span>
       <button
         v-for="suggestion in visibleSuggestions"
@@ -509,6 +529,10 @@ function onDragEnd() {
   background: none;
   border: 0;
   cursor: pointer;
+}
+
+.item-button.readonly {
+  cursor: default;
 }
 
 .item-text {

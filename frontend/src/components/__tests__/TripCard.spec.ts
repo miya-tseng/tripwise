@@ -99,6 +99,18 @@ describe('TripCard', () => {
     expect(card.find('[data-testid="trip-progress"]').exists()).toBe(false)
   })
 
+  it.each(['Editor', 'Viewer'] as const)('does not offer to delete a trip shared as %s', (role) => {
+    const card = mountCard('upcoming', '2026-11-01', { ...tokyo, role })
+
+    expect(card.find('[data-testid="trip-menu"]').exists()).toBe(false)
+  })
+
+  it('offers the owner to delete the trip', () => {
+    const card = mountCard('upcoming', '2026-11-01', { ...tokyo, role: 'Owner' })
+
+    expect(card.find('[data-testid="trip-menu"]').exists()).toBe(true)
+  })
+
   it('keeps delete inside the actions menu', async () => {
     const card = mountCard('upcoming', '2026-12-01')
 

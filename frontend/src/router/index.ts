@@ -12,6 +12,12 @@ const router = createRouter({
       props: (route) => ({ returnUrl: route.query.returnUrl, failure: route.query.error }),
     },
     {
+      path: '/join/:token',
+      name: 'join',
+      component: () => import('@/views/JoinTripView.vue'),
+      props: true,
+    },
+    {
       path: '/',
       name: 'home',
       component: HomeView,

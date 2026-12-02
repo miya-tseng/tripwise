@@ -77,9 +77,9 @@ npm run dev
 
 Check the API is connected to the database: http://localhost:5022/health should return `Healthy`.
 
-### Accounts
+### Accounts and sharing
 
-Everyone signs in before using TripWise: with an email and password, or with Google when it is set up. Each trip belongs to the person who made it, and AI chats are personal.
+Everyone signs in before using TripWise: with an email and password, or with Google when it is set up. Each trip has an owner, who can share it with an invite link that adds people as **editors** (can change the plan) or **viewers** (can only look), see the members, change their roles, remove them and turn the link off. AI chats are personal.
 
 To turn on Google sign-in, create an OAuth client in the Google Cloud console (APIs & Services → Credentials → Create credentials → OAuth client ID → Web application) with the authorized redirect URI `http://localhost:5173/api/auth/google/callback`, then:
 

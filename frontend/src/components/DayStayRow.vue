@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import { useTripAccess } from '@/composables/useTripAccess'
 import type { ScheduleDay } from '@/types/activity'
 import type { Stay } from '@/types/stay'
 import { bookingStatusMeta } from '@/utils/activityDetails'
@@ -17,26 +18,38 @@ const emit = defineEmits<{
   editStay: [stay: Stay]
   extendStay: [stay: Stay]
 }>()
+
+const { canEdit } = useTripAccess()
+
+function edit(stay: Stay) {
+  if (canEdit.value) {
+    emit('editStay', stay)
+  }
+}
 </script>
 
 <template>
-  <button
+  <component
+    :is="canEdit ? 'button' : 'div'"
     v-if="kind === 'checkout' && day.checkingOut"
-    type="button"
+    :type="canEdit ? 'button' : undefined"
     class="stay-row checkout"
+    :class="{ readonly: !canEdit }"
     data-testid="day-checkout"
-    @click="emit('editStay', day.checkingOut)"
+    @click="edit(day.checkingOut)"
   >
     <span class="stay-icon" aria-hidden="true">🧳</span>
     <span class="stay-label">{{ t('stay.day.checkOut') }}</span>
     <span class="stay-name">{{ day.checkingOut.name }}</span>
-  </button>
-  <button
+  </component>
+  <component
+    :is="canEdit ? 'button' : 'div'"
     v-else-if="kind === 'tonight' && day.stay"
-    type="button"
+    :type="canEdit ? 'button' : undefined"
     class="stay-row tonight"
+    :class="{ readonly: !canEdit }"
     data-testid="day-stay"
-    @click="emit('editStay', day.stay)"
+    @click="edit(day.stay)"
   >
     <span class="stay-icon" aria-hidden="true">🌙</span>
     <span class="stay-label">{{ t('stay.day.tonight') }}</span>
@@ -51,7 +64,16 @@ const emit = defineEmits<{
     >
       {{ bookingStatusMeta(day.stay.bookingStatus).label }}
     </span>
-  </button>
+  </component>
+  <div
+    v-else-if="kind === 'tonight' && !canEdit"
+    class="stay-row missing readonly"
+    data-testid="day-no-stay"
+  >
+    <span class="stay-icon" aria-hidden="true">🌙</span>
+    <span class="stay-label">{{ t('stay.day.tonight') }}</span>
+    <span class="stay-name">{{ t('stay.day.noStay') }}</span>
+  </div>
   <div
     v-else-if="kind === 'tonight' && day.checkingOut"
     class="stay-row missing quick"
@@ -155,12 +177,18 @@ const emit = defineEmits<{
   color: var(--color-primary);
 }
 
-.stay-row.quick {
+.stay-row.quick,
+.stay-row.readonly {
   cursor: default;
 }
 
-.stay-row.quick:hover {
+.stay-row.quick:hover,
+.stay-row.readonly:hover {
   border-color: var(--color-border);
+}
+
+.stay-row.tonight.readonly:hover {
+  border-color: rgb(46 74 98 / 0.18);
 }
 
 .extend-stay {

@@ -13,6 +13,7 @@ import { bookingStatusMeta, categoryMeta } from '@/utils/activityDetails'
 import { formatDayLabel } from '@/utils/date'
 import { formatCurrency, formatTwd } from '@/utils/money'
 import { formatTime } from '@/utils/schedule'
+import { useTripAccess } from '@/composables/useTripAccess'
 
 const props = defineProps<{
   days: ScheduleDay[]
@@ -28,6 +29,13 @@ const groups = computed(() => tableGroups(props.days, sort.value))
 const grouped = computed(() => sort.value.key === 'date')
 
 const { t } = useI18n()
+const { canEdit } = useTripAccess()
+
+function edit(activity: Activity) {
+  if (canEdit.value) {
+    emit('edit', activity)
+  }
+}
 
 const columns: { key: SortKey | null; id: SortKey | 'place' }[] = [
   { key: 'date', id: 'date' },
@@ -109,10 +117,11 @@ function isForeign(activity: Activity): boolean {
           v-for="row in group.rows"
           :key="row.activity.id"
           class="activity-row"
-          tabindex="0"
+          :class="{ readonly: !canEdit }"
+          :tabindex="canEdit ? 0 : undefined"
           data-testid="table-row"
-          @click="emit('edit', row.activity)"
-          @keydown.enter="emit('edit', row.activity)"
+          @click="edit(row.activity)"
+          @keydown.enter="edit(row.activity)"
         >
           <td class="when">
             <span v-if="!grouped" class="row-day">{{
@@ -254,6 +263,10 @@ th.numeric .sort-button {
 .activity-row:focus-visible {
   background: rgb(31 92 86 / 0.05);
   outline: none;
+}
+
+.activity-row.readonly {
+  cursor: default;
 }
 
 .when {

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import { useTripAccess } from '@/composables/useTripAccess'
 import { ref } from 'vue'
 import type { Stay } from '@/types/stay'
 import { bookingStatusMeta } from '@/utils/activityDetails'
@@ -17,6 +18,13 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+const { canEdit } = useTripAccess()
+
+function edit(stay: Stay) {
+  if (canEdit.value) {
+    emit('edit', stay)
+  }
+}
 
 const staysOpen = ref(false)
 </script>
@@ -42,6 +50,7 @@ const staysOpen = ref(false)
         {{ t('stay.summary.withoutStay', { nights: nightsLabel(nightsWithoutStay) }) }}
       </span>
       <button
+        v-if="canEdit"
         type="button"
         class="btn btn-secondary btn-small add-stay"
         data-testid="add-stay"
@@ -52,7 +61,14 @@ const staysOpen = ref(false)
     </div>
     <ul v-if="stays.length > 0" class="stay-cards" :class="{ collapsed: !staysOpen }">
       <li v-for="stay in stays" :key="stay.id">
-        <button type="button" class="stay-card" data-testid="stay-card" @click="emit('edit', stay)">
+        <component
+          :is="canEdit ? 'button' : 'div'"
+          :type="canEdit ? 'button' : undefined"
+          class="stay-card"
+          :class="{ readonly: !canEdit }"
+          data-testid="stay-card"
+          @click="edit(stay)"
+        >
           <span class="stay-card-name" data-testid="stay-card-name">🛏 {{ stay.name }}</span>
           <span class="stay-card-dates">
             {{ stayRangeLabel(stay) }} · {{ nightsLabel(stay.nights) }}
@@ -69,7 +85,7 @@ const staysOpen = ref(false)
               {{ bookingStatusMeta(stay.bookingStatus).label }}
             </span>
           </span>
-        </button>
+        </component>
       </li>
     </ul>
   </section>
@@ -126,6 +142,14 @@ const staysOpen = ref(false)
 
 .stay-card:hover {
   border-color: var(--color-primary);
+}
+
+.stay-card.readonly {
+  cursor: default;
+}
+
+.stay-card.readonly:hover {
+  border-color: var(--color-border);
 }
 
 .stay-card-name {

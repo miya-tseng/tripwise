@@ -122,6 +122,7 @@ const todayLink = computed(() => ({ ...tripLink.value, query: { day: String(dayN
     </RouterLink>
 
     <TripActionsMenu
+      v-if="!trip.role || trip.role === 'Owner'"
       :trip-name="trip.name"
       :disabled="deleting"
       :placement="phase === 'ongoing' ? 'below' : 'side'"

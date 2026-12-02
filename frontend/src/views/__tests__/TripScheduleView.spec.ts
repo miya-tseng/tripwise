@@ -25,6 +25,7 @@ import { createMemoryStorage } from '@/test/memoryStorage'
 import TableView from '@/components/TableView.vue'
 import TripScheduleView from '../TripScheduleView.vue'
 import { fetchTravel, linkPlaces } from '@/api/travel'
+import { provideAccess } from '@/test/tripAccess'
 
 vi.mock('@/api/activities')
 vi.mock('@/api/trips')
@@ -1340,6 +1341,33 @@ describe('TripScheduleView add flow', () => {
       const wrapper = await mountView()
 
       expect(wrapper.find('[data-testid="link-places"]').exists()).toBe(false)
+    })
+  })
+
+  describe('for a viewer', () => {
+    it('offers no way to add or change anything', async () => {
+      mockLoadedTrip()
+      const wrapper = mount(TripScheduleView, {
+        props: { id: 'tokyo-id', today: '2026-11-01' },
+        global: {
+          plugins: [createPinia()],
+          stubs: { RouterLink: RouterLinkStub },
+          provide: provideAccess('Viewer', 'tokyo-id'),
+        },
+      })
+      await flushPromises()
+
+      expect(wrapper.find('[data-testid="view-only-badge"]').exists()).toBe(true)
+      for (const testid of ['fab', 'add-activity', 'edit-trip', 'add-stay', 'add-to-day']) {
+        expect({ testid, shown: wrapper.find(`[data-testid="${testid}"]`).exists() }).toEqual({
+          testid,
+          shown: false,
+        })
+      }
+
+      await wrapper.find('[data-testid="activity-item"]').trigger('click')
+      expect(wrapper.findComponent(ActivityDialog).props('open')).toBe(false)
+      wrapper.unmount()
     })
   })
 })
