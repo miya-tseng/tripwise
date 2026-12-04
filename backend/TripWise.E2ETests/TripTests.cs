@@ -64,6 +64,21 @@ public class TripTests : PageTest
     }
 
     [Test]
+    public async Task CreateTrip_ForASingleDay()
+    {
+        var name = UniqueTripName();
+        var day = FirstDayOfNextMonth.AddDays(5);
+
+        await OpenNewTripDialogAsync();
+        await NameInput().FillAsync(name);
+        await SelectDatesAsync(day, day);
+        await CreateAsync(name);
+
+        var row = await FindInAllTripsAsync(name);
+        await Expect(row.GetByTestId("trip-row-status")).ToHaveTextAsync(new Regex("^In "));
+    }
+
+    [Test]
     public async Task CreateTrip_FromADestination_FillsTheNameAndShowsThePlace()
     {
         await RequireFakePlacesAsync();
